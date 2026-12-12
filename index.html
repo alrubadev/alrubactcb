@@ -760,7 +760,7 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
   </div>
 </section>
 <footer><span><span class="ar">© 2026 مركز الربى للتدريب وبناء القدرات. جميع الحقوق محفوظة.</span><span class="en">© 2026 Al-Ruba Center for Training &amp; Capacity Building. All rights reserved.</span></span><span class="ftlic"><span class="ar">رخصة تدريب <b>11012</b> · سجل تجاري <b>9244</b></span><span class="en">Training licence <b>11012</b> · Commercial reg. <b>9244</b></span></span><span dir="ltr">alrubactcb.com</span></footer>
-<div class="dua" dir="rtl" lang="ar" aria-label="دعاء لأم ربى رحمها الله"><div class="duat"><span class="duai"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span><span class="duai" aria-hidden="true"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span></div></div>
+<div class="dua" id="dua" dir="rtl" lang="ar" aria-label="دعاء لأم ربى رحمها الله"><div class="duat"><span class="duai"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span><span class="duai" aria-hidden="true"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span></div></div>
 <style>
 .dua{background:#0a1d16;color:#d9e6e1;border-top:1px solid #c3a33840;overflow:hidden;padding:9px 0;font-size:14px;white-space:nowrap}
 .duat{display:inline-flex;animation:duam 70s linear infinite}
@@ -1191,6 +1191,8 @@ function applySet(S){if(!S)return;
   if(S.email){MAIL=S.email;document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+S.email;const b=a.querySelector('b');if(b)b.textContent=S.email;else if(/@/.test(a.textContent))a.textContent=S.email})}
   const pr=(id,v)=>{if(v&&(v[0]||v[1]))$(id).innerHTML=`<span class="ar">${esc(v[0]||v[1])}</span><span class="en">${esc(v[1]||v[0])}</span>`};
   pr('setAddr',S.addr);pr('setHours',S.hours);
+  if(S.duaOff)$('dua').hidden=true;
+  else if(S.dua&&S.dua.trim()){const it=a=>`<span class="duai"${a?' aria-hidden="true"':''}>${S.duaT?`<b>${esc(S.duaT)}</b> ✦ `:''}${esc(S.dua.trim())}</span>`;$('dua').querySelector('.duat').innerHTML=it(0)+it(1);$('dua').hidden=false}
 }
 function applyContent(c){if(!c||typeof c!=='object')return;
   const arr=(a,v)=>{if(Array.isArray(v))a.splice(0,a.length,...v)},obj=(o,v)=>{if(v&&typeof v==='object'){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,v)}};
