@@ -20,11 +20,13 @@ export async function sendMail(env, { subject, text, replyTo }) {
 
 export async function db(env, path, init = {}) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
-  const r = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
+  const key = String(env.SUPABASE_SERVICE_ROLE_KEY).trim();
+  const r = await fetch(`${String(env.SUPABASE_URL).trim().replace(/\/+$/, '')}/rest/v1/${path}`, {
     ...init,
     headers: {
-      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      apikey: key,
+      // المفاتيح الجديدة (sb_secret_...) تُرسل في apikey فقط، والقديمة (JWT) في الاثنين
+      ...(key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` }),
       'Content-Type': 'application/json',
       Prefer: 'return=representation',
       ...(init.headers || {}),
