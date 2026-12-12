@@ -8,3 +8,10 @@
 
 /assets/*
   Cache-Control: public, max-age=604800
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/data/defaults.json
+  Cache-Control: no-store

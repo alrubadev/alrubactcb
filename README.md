@@ -94,3 +94,27 @@ GitHub (الكود) → Cloudflare Pages (الاستضافة + الدومين + 
 - لا تضع مفاتيح Resend أو Supabase داخل أي ملف في GitHub، بل في متغيرات Cloudflare فقط.
 - الجداول محمية (RLS)، ولا يصل إليها إلا الدوال عبر مفتاح الخدمة.
 - ملفات `send.php` و`reviews.php` خاصة باستضافة هوستنغر فقط، ولا تُرفع إلى GitHub.
+
+---
+
+## لوحة التحكم: https://alrubactcb.com/admin
+
+### التفعيل (مرة واحدة)
+1. **Supabase** ← مشروع alrubadev ← **SQL Editor** ← **New query**: الصق محتوى `supabase/admin.sql` ثم **Run**.
+2. **Supabase** ← **Authentication** ← **Users** ← **Add user** ← **Create new user**:
+   بريدك وكلمة مرور قوية، مع تفعيل **Auto Confirm User**.
+3. **Supabase** ← ⚙️ **Project Settings** ← **API Keys**: انسخ **Publishable key** (يبدأ بـ `sb_publishable_`)؛ هذا مفتاح عام غير سري.
+4. **Cloudflare** ← مشروع alrubactcb ← **Settings** ← **Variables and Secrets** ← أضف:
+   - `SUPABASE_PUBLISHABLE_KEY` (Text) = المفتاح العام من الخطوة 3
+   - `ADMIN_EMAILS` (Text) = بريدك نفسه من الخطوة 2 (ولأكثر من شخص: افصل بفاصلة)
+   ثم **Deployments** ← **Retry deployment**.
+
+### ما يمكن إدارته
+الطلبات والحجوزات (مع تنزيل Excel)، التقييمات، الدورات القادمة، شريط الأخبار، البرامج المنفذة (مع رفع الصور)،
+الشهادات (مع استيراد مجموعة من Excel)، البرامج التدريبية، المدربون، المدونة، الخدمات، والإعدادات العامة.
+أي حفظ يظهر على الموقع خلال دقيقة تقريباً، دون رفع ملفات إلى GitHub.
+
+### الأمان
+- لا يدخل إلى اللوحة إلا بريد مذكور في `ADMIN_EMAILS` وله حساب في Supabase.
+- لتغيير كلمة المرور: Supabase ← Authentication ← Users ← (المستخدم) ← Send password recovery، أو احذف المستخدم وأنشئه من جديد.
+- الصور المرفوعة تُحفظ في Supabase Storage (المخزن ctcb).

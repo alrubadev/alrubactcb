@@ -5,7 +5,8 @@ export const json = (data, status = 200) =>
 export const clean = (v, max) => String(v ?? '').replace(/[\u0000\r]/g, '').replace(/<[^>]*>/g, '').trim().slice(0, max);
 
 export async function sendMail(env, { subject, text, replyTo }) {
-  const r = await fetch('https://api.resend.com/emails', {
+  try {
+  const r = await fetch(env.RESEND_API_URL || 'https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -16,6 +17,7 @@ export async function sendMail(env, { subject, text, replyTo }) {
     }),
   });
   return r.ok;
+  } catch (e) { return false; }
 }
 
 export async function db(env, path, init = {}) {
@@ -33,9 +35,37 @@ export async function db(env, path, init = {}) {
     },
   });
   if (!r.ok) throw new Error('db ' + r.status);
-  return r.status === 204 ? [] : r.json();
+  const txt = await r.text();
+  return txt ? JSON.parse(txt) : [];
 }
 
 export const page = (msg) =>
   new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;direction:rtl;padding:40px;text-align:center"><h2>${msg}</h2><p><a href="/">العودة إلى الموقع</a></p>`,
     { headers: { 'content-type': 'text/html; charset=utf-8' } });
+
+const sbBase = (env) => String(env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+const sbHeaders = (key) => ({ apikey: key, ...(key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` }) });
+
+// رفع ملف إلى مخزن الصور العام ctcb وإرجاع رابطه
+export async function upload(env, path, body, type) {
+  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const r = await fetch(`${sbBase(env)}/storage/v1/object/ctcb/${path}`, {
+    method: 'POST', body,
+    headers: { ...sbHeaders(key), 'content-type': type, 'x-upsert': 'true', 'cache-control': '31536000' },
+  });
+  if (!r.ok) throw new Error('upload ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return `${sbBase(env)}/storage/v1/object/public/ctcb/${path}`;
+}
+
+// التحقق من دخول المدير: رمز Supabase صالح + بريد ضمن ADMIN_EMAILS
+export async function authAdmin(env, request) {
+  const tok = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!tok || !env.SUPABASE_URL) return null;
+  const pub = String(env.SUPABASE_PUBLISHABLE_KEY || env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const r = await fetch(`${sbBase(env)}/auth/v1/user`, { headers: { apikey: pub, Authorization: `Bearer ${tok}` } });
+  if (!r.ok) return null;
+  const u = await r.json();
+  const allow = String(env.ADMIN_EMAILS || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
+  const email = String(u.email || '').toLowerCase();
+  return allow.includes(email) ? { email } : null;
+}

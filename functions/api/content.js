@@ -1,0 +1,13 @@
+// محتوى الموقع المعدَّل من لوحة التحكم (عام للقراءة فقط)
+import { json, db } from '../_lib.js';
+
+export async function onRequestGet({ env }) {
+  try {
+    const rows = await db(env, 'ctcb_content?select=key,data,updated_at');
+    const content = {};
+    for (const r of rows || []) content[r.key] = r.data;
+    return new Response(JSON.stringify({ ok: true, content }), {
+      headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=30' },
+    });
+  } catch (e) { return json({ ok: true, content: {} }); }
+}

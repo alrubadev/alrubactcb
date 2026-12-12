@@ -24,3 +24,7 @@ create table if not exists public.ctcb_requests (
 -- لا وصول عام مباشر: الموقع يتعامل مع الجداول عبر دوال Cloudflare بمفتاح الخدمة فقط
 alter table public.ctcb_reviews  enable row level security;
 alter table public.ctcb_requests enable row level security;
+
+-- منح الصلاحيات لمفتاح الخدمة
+grant all on public.ctcb_reviews  to service_role;
+grant all on public.ctcb_requests to service_role;
