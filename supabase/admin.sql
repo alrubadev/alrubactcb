@@ -32,3 +32,6 @@ grant all on public.ctcb_certs   to service_role;
 insert into storage.buckets (id, name, public)
 values ('ctcb', 'ctcb', true)
 on conflict (id) do nothing;
+
+-- 5) ملف الشهادة (PDF أو صورة) لكل شهادة
+alter table public.ctcb_certs add column if not exists file text;

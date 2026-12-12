@@ -56,7 +56,7 @@ export async function onRequest({ request, env, params }) {
       if (m === 'GET') return json({ ok: true, items: await db(env, 'ctcb_certs?select=*&order=created_at.desc&limit=5000') });
       if (m === 'PUT') {
         const b = await body();
-        const r = { code: clean(b.code, 40).toUpperCase(), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 80), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: clean(b.note, 400) };
+        const r = { code: clean(b.code, 40).toUpperCase(), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 80), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: clean(b.note, 400), file: /^https:\/\/[^\s"'<>]+$/.test(b.file || '') ? String(b.file).slice(0, 500) : null };
         if (!/^[A-Z0-9-]{3,40}$/.test(r.code) || !r.name) return json({ ok: false, error: 'invalid' }, 400);
         if (b.old && b.old !== r.code) await db(env, `ctcb_certs?code=eq.${encodeURIComponent(b.old)}`, { method: 'DELETE' });
         await db(env, 'ctcb_certs', { method: 'POST', body: JSON.stringify(r), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
@@ -68,10 +68,10 @@ export async function onRequest({ request, env, params }) {
     if (route === 'upload' && m === 'POST') {
       const f = (await request.formData()).get('file');
       if (!f || typeof f === 'string') return json({ ok: false, error: 'file' }, 400);
-      if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) return json({ ok: false, error: 'type' }, 400);
-      if (f.size > 6 * 1024 * 1024) return json({ ok: false, error: 'size' }, 400);
+      if (!/^(image\/(jpeg|png|webp|gif)|application\/pdf)$/.test(f.type)) return json({ ok: false, error: 'type' }, 400);
+      if (f.size > 10 * 1024 * 1024) return json({ ok: false, error: 'size' }, 400);
       const folder = /^[a-z]+$/.test(q('folder') || '') ? q('folder') : 'misc';
-      const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }[f.type];
+      const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'application/pdf': 'pdf' }[f.type];
       const name = `${folder}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       return json({ ok: true, url: await upload(env, name, await f.arrayBuffer(), f.type) });
     }

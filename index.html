@@ -1210,7 +1210,7 @@ $('q').addEventListener('input',progs);$('lvl').addEventListener('change',progs)
 $('vform').addEventListener('submit',e=>{
   e.preventDefault();const v=$('cert').value.trim().toUpperCase();
   if(!v){$('vres').innerHTML=`<p class="bad">${t('أدخل رقم الشهادة أولاً.','Enter a certificate number first.')}</p>`;return}
-  const show=c=>{$('vres').innerHTML=`<p class="ok">${t('شهادة صالحة','Valid certificate','证书有效')}${c.demo?t(' (سجل تجريبي)',' (sample record)'):''}</p><dl><dt>${t('الرقم','Number')}</dt><dd dir="ltr">${esc(c.code)}</dd><dt>${t('الاسم','Name')}</dt><dd dir="auto">${esc(c.name)}</dd>${c.program?`<dt>${t('البرنامج','Program')}</dt><dd dir="auto">${esc(c.program)}</dd>`:''}${c.duration?`<dt>${t('المدة','Duration')}</dt><dd dir="auto">${esc(c.duration)}</dd>`:''}${c.issued?`<dt>${t('تاريخ الإصدار','Issued')}</dt><dd>${fmtD(c.issued)}</dd>`:''}</dl>`};
+  const show=c=>{$('vres').innerHTML=`<p class="ok">${t('شهادة صالحة','Valid certificate','证书有效')}${c.demo?t(' (سجل تجريبي)',' (sample record)'):''}</p><dl><dt>${t('الرقم','Number')}</dt><dd dir="ltr">${esc(c.code)}</dd><dt>${t('الاسم','Name')}</dt><dd dir="auto">${esc(c.name)}</dd>${c.program?`<dt>${t('البرنامج','Program')}</dt><dd dir="auto">${esc(c.program)}</dd>`:''}${c.duration?`<dt>${t('المدة','Duration')}</dt><dd dir="auto">${esc(c.duration)}</dd>`:''}${c.issued?`<dt>${t('تاريخ الإصدار','Issued')}</dt><dd>${fmtD(c.issued)}</dd>`:''}</dl>${c.file&&/^https:\/\//.test(c.file)?`<p style="margin:10px 0 0"><a class="btn" href="${esc(c.file)}" target="_blank" rel="noopener">${t('عرض الشهادة وتحميلها','View & download certificate','查看并下载证书')} ↗</a></p>`:''}`};
   const none=()=>{$('vres').innerHTML=`<p class="bad">${t('لم نجد شهادة بهذا الرقم.','No certificate found with this number.')}</p><p style="margin:0">${t('تأكد من كتابة الرقم كما هو مطبوع، أو راسلنا على واتساب.','Check the number as printed, or message us on WhatsApp.')}</p>`};
   if(!LIVE){if(v==='RCB-26-0147'){const p=P[22];show({demo:1,code:v,name:t('متدرب تجريبي','Sample Trainee'),program:t(p[3],p[4]),duration:days(p[1]),issued:'2026-10-01'})}else none();return}
   $('vres').innerHTML=`<p>${t('جارٍ التحقق…','Checking…','正在查询…')}</p>`;
@@ -1245,6 +1245,7 @@ $('rform').addEventListener('submit',e=>{
 });
 $('nProg').textContent=P.filter((p,i)=>vis(i)).length;
 setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();
+try{const qc=new URLSearchParams(location.search).get('cert');if(qc){$('cert').value=qc;setTimeout(()=>{$('vform').requestSubmit();document.getElementById('verify').scrollIntoView({block:'center'})},400)}}catch(e){}
 if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{if(d&&d.content&&Object.keys(d.content).length)applyContent(d.content)}).catch(()=>{});route(true);
 }
 </script>
