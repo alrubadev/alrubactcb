@@ -770,7 +770,8 @@ window.ZH={
 "Recorded course": "录播课程",
 "No lessons yet.": "暂无课程内容。",
 "Preview only: real courses unlock with their codes once added from the admin panel.": "仅为预览：正式课程由管理后台添加后，凭访问码解锁。",
-"This code is not valid for this course.": "该访问码不适用于本课程。"
+"This code is not valid for this course.": "该访问码不适用于本课程。",
+"Quote of the week": "本周名言"
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],
