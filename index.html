@@ -195,9 +195,9 @@ a.st{text-decoration:none;color:inherit}a.st:hover i{background:#f5ad48;color:#1
 <section class="stats" aria-label="figures">
   <div class="wrap">
     <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5v13c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg></i><div><b id="nProg">26</b><span><span class="ar">برنامجاً تدريبياً</span><span class="en">training programs</span></span></div></div>
-    <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.6"/><path d="M2.5 20v-3.5A4.5 4.5 0 0 1 7 12h1.5l4-3"/><rect x="12" y="3.5" width="9.5" height="7.5" rx="1"/><path d="M15 14.5h4M16.8 11v3.5"/></svg></i><div><b dir="ltr">25+</b><span><span class="ar">مدرباً متخصصاً</span><span class="en">specialist trainers</span></span></div></div>
+    <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.6"/><path d="M2.5 20v-3.5A4.5 4.5 0 0 1 7 12h1.5l4-3"/><rect x="12" y="3.5" width="9.5" height="7.5" rx="1"/><path d="M15 14.5h4M16.8 11v3.5"/></svg></i><div><b dir="ltr" id="nTr">25+</b><span><span class="ar">مدرباً متخصصاً</span><span class="en">specialist trainers</span></span></div></div>
     <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.2V16c2 2 10 2 12 0v-4.8"/><path d="M22 9v5.5"/></svg></i><div><b dir="ltr" id="nGrad">200+</b><span><span class="ar">خريج</span><span class="en">graduates</span></span></div></div>
-    <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg></i><div><b>6</b><span><span class="ar">مجالات تدريبية</span><span class="en">training fields</span></span></div></div>
+    <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5 12 21l9-4.5"/></svg></i><div><b dir="ltr" id="nFld">6</b><span><span class="ar">مجالات تدريبية</span><span class="en">training fields</span></span></div></div>
     <a class="st str" href="#reviews"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg></i><div><b><span id="rAvg"></span><span class="stars" id="rStars" style="--v:0%" aria-hidden="true"></span></b><span id="rCnt"><span class="ar">قيّم تجربتك معنا</span><span class="en">Rate your experience</span></span></div></a>
   </div>
 </section>
@@ -1245,8 +1245,9 @@ $('csform').addEventListener('submit',e=>{
 
 // محتوى لوحة التحكم: يستبدل البيانات المدمجة إن وُجد
 let CPOSTS=false;
-function applySet(S){if(!S)return;
-  if(S.grads)$('nGrad').textContent=S.grads;
+let STS={};
+function applySet(S){if(!S)return;STS=S;
+  if(S.grads)$('nGrad').textContent=S.grads;if(S.trainers)$('nTr').textContent=S.trainers;if(S.fields)$('nFld').textContent=S.fields;
   if(S.wa){WA=String(S.wa).replace(/\D/g,'');document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a=>a.href=a.href.replace(/wa\.me\/\d+/,'wa.me/'+WA))}
   if(S.phone){const d=String(S.phone).replace(/[^\d+]/g,'');document.querySelectorAll('a[href^="tel:"]').forEach(a=>{a.href='tel:'+d;a.textContent=S.phone});const b=document.querySelector('.ci2 [href^="tel:"] b, a.ci2[href^="https://wa.me/"] b');if(b)b.textContent=S.phone}
   if(S.email){MAIL=S.email;document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+S.email;const b=a.querySelector('b');if(b)b.textContent=S.email;else if(/@/.test(a.textContent))a.textContent=S.email})}
@@ -1262,7 +1263,7 @@ function applyContent(c){if(!c||typeof c!=='object')return;
   if(Array.isArray(c.QUOTES))QUOTES.splice(0,QUOTES.length,...c.QUOTES);if(c.SET)QSET=c.SET;
   if(Array.isArray(c.POSTS)){POSTS=c.POSTS;CPOSTS=true}
   applySet(c.SET);
-  $('nProg').textContent=P.filter((p,i)=>vis(i)).length;
+  $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
   setLang(lang);if(CPOSTS){$('blog-home').hidden=!POSTS.length}
 }
 
@@ -1363,7 +1364,7 @@ $('rform').addEventListener('submit',e=>{
   const old=sb.innerHTML;sb.disabled=true;sb.textContent=t('جارٍ الإرسال…','Sending…');
   api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?ok():alt(true)).catch(()=>alt(true)).finally(()=>{sb.disabled=false;sb.innerHTML=old});
 });
-$('nProg').textContent=P.filter((p,i)=>vis(i)).length;
+$('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
 setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();crLoad();
 try{const qc=new URLSearchParams(location.search).get('cert');if(qc){$('cert').value=qc;setTimeout(()=>{$('vform').requestSubmit();document.getElementById('verify').scrollIntoView({block:'center'})},400)}}catch(e){}
 if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{if(d&&d.content&&Object.keys(d.content).length)applyContent(d.content)}).catch(()=>{});route(true);
