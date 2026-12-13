@@ -109,7 +109,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=e
 async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
-  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:DEF[k]));
+  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:DEF[k]));
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
 const progName=i=>DATA.P[i]?DATA.P[i][3]:'';
@@ -129,6 +129,7 @@ function fld(f,v){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}</lab
     case 'chk':{const sel=new Set((v||[]).map(String));return `<div class="f w">${L}<div class="chk" data-k="${f.k}">${f.o().map(([a,b])=>`<label><input type="checkbox" value="${esc(a)}"${sel.has(String(a))?' checked':''}>${esc(b)}</label>`).join('')}</div>${hint}</div>`}
     case 'image':return `<div class="f w">${L}<div class="img"><img data-prev="${f.k}" src="${esc(v||f.ph||'')}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div style="flex:1;display:flex;flex-direction:column;gap:6px"><input id="${id}" data-k="${f.k}" dir="ltr" placeholder="رابط الصورة، أو ارفع صورة" value="${esc(v)}"><span><label class="btn sm gh" style="cursor:pointer">رفع صورة<input type="file" accept="image/*" data-up="${f.k}" data-folder="${f.folder||'misc'}" hidden></label></span></div></div>${hint}</div>`;
     case 'file':return `<div class="f w">${L}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="${id}" data-k="${f.k}" dir="ltr" placeholder="ارفع ملف الشهادة (PDF أو صورة)" value="${esc(v)}" style="flex:1;min-width:220px"><label class="btn sm gh" style="cursor:pointer">رفع ملف<input type="file" accept="image/*,application/pdf" data-up="${f.k}" data-folder="${f.folder||'misc'}" hidden></label><a class="btn sm gh" data-prev="${f.k}" href="${esc(v||'#')}" target="_blank"${v?'':' hidden'}>فتح الملف ↗</a></div>${hint}</div>`;
+    case 'lessons':return `<div class="f w">${L}<div class="rows" data-list="${f.k}" data-type="les">${(v||[]).map(x=>rowLes(x)).join('')}</div><span><button type="button" class="btn sm gh" data-add="${f.k}" data-type="les">+ إضافة درس</button></span>${hint}</div>`;
     case 'images':return `<div class="f w">${L}<div class="rows" data-list="${f.k}" data-type="url">${(v||[]).map(u=>rowUrl(u)).join('')}</div><span><button type="button" class="btn sm gh" data-add="${f.k}" data-type="url">+ إضافة رابط</button> <label class="btn sm gh" style="cursor:pointer">رفع صور<input type="file" accept="image/*" multiple data-upm="${f.k}" data-folder="${f.folder||'misc'}" hidden></label></span>${hint}</div>`;
     case 'pairs':return `<div class="f w">${L}<div class="rows" data-list="${f.k}" data-type="pair">${(v||[]).map(x=>rowPair(x)).join('')}</div><span><button type="button" class="btn sm gh" data-add="${f.k}" data-type="pair">+ إضافة سطر</button></span>${hint}</div>`;
     case 'blocks':return `<div class="f w">${L}<div class="rows" data-list="${f.k}" data-type="blk">${(v||[]).map(x=>rowBlk(x)).join('')}</div><span><button type="button" class="btn sm gh" data-add="${f.k}" data-type="blk">+ إضافة فقرة</button></span>${hint}</div>`;
@@ -136,6 +137,7 @@ function fld(f,v){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}</lab
   }}
 const mv=`<button type="button" class="btn sm gh" data-up1 title="أعلى">↑</button><button type="button" class="btn sm gh" data-dn1 title="أسفل">↓</button><button type="button" class="btn sm red" data-del1 title="حذف">✕</button>`;
 const rowPair=x=>`<div class="row"><input placeholder="بالعربية" value="${esc(x?.[0])}"><input dir="ltr" placeholder="English" value="${esc(x?.[1])}">${mv}</div>`;
+const rowLes=x=>`<div class="row les" style="grid-template-columns:1fr 1fr 110px auto auto auto;align-items:center"><input placeholder="عنوان الدرس بالعربية" value="${esc(x?.t?.[0])}"><input dir="ltr" placeholder="Lesson title" value="${esc(x?.t?.[1])}"><select><option value="video"${x?.kind!=='file'&&x?.kind!=='link'?' selected':''}>فيديو</option><option value="file"${x?.kind==='file'?' selected':''}>ملف PDF</option><option value="link"${x?.kind==='link'?' selected':''}>رابط</option></select>${mv}<input dir="ltr" placeholder="رابط يوتيوب/فيميو/درايف أو ارفع ملفاً" value="${esc(x?.url)}" style="grid-column:1/3"><input placeholder="المدة 12:30" value="${esc(x?.dur)}" dir="ltr"><label class="btn sm gh" style="cursor:pointer;grid-column:span 3">رفع ملف<input type="file" accept="application/pdf,video/mp4,image/*" data-upl hidden></label></div>`;
 const rowUrl=u=>`<div class="row" style="grid-template-columns:60px 1fr auto auto auto"><img class="thumb" src="${esc(u)}" alt=""><input dir="ltr" value="${esc(u)}">${mv}</div>`;
 const rowBlk=x=>{const ty=x?.ul?'ul':x?.h?'h':'p';const ar=ty==='ul'?x.ul.map(u=>u[0]).join('\n'):(x?.[ty]||[])[0]||'';const en=ty==='ul'?x.ul.map(u=>u[1]).join('\n'):(x?.[ty]||[])[1]||'';
   return `<div class="row blk"><select><option value="p"${ty==='p'?' selected':''}>فقرة</option><option value="h"${ty==='h'?' selected':''}>عنوان فرعي</option><option value="ul"${ty==='ul'?' selected':''}>قائمة نقاط</option></select><textarea rows="3" placeholder="بالعربية (في القائمة: كل نقطة في سطر)">${esc(ar)}</textarea><textarea rows="3" dir="ltr" placeholder="English (one bullet per line)">${esc(en)}</textarea>${mv}</div>`};
@@ -145,6 +147,7 @@ function readForm(box,fields){const o={};for(const f of fields){
   else if(f.t==='check')o[f.k]=box.querySelector(`[data-k="${f.k}"]`).checked;
   else if(f.t==='chk')o[f.k]=[...box.querySelectorAll(`.chk[data-k="${f.k}"] input:checked`)].map(i=>i.value);
   else if(f.t==='pairs')o[f.k]=[...box.querySelectorAll(`[data-list="${f.k}"] .row`)].map(r=>{const i=r.querySelectorAll('input');return [i[0].value.trim(),i[1].value.trim()]}).filter(x=>x[0]||x[1]);
+  else if(f.t==='lessons')o[f.k]=[...box.querySelectorAll(`[data-list="${f.k}"] .row`)].map(r=>{const i=r.querySelectorAll('input:not([type=file])');return {t:[i[0].value.trim(),i[1].value.trim()],kind:r.querySelector('select').value,url:i[2].value.trim(),dur:i[3].value.trim()}}).filter(x=>x.t[0]||x.url);
   else if(f.t==='images')o[f.k]=[...box.querySelectorAll(`[data-list="${f.k}"] .row input`)].map(i=>i.value.trim()).filter(Boolean);
   else if(f.t==='blocks')o[f.k]=[...box.querySelectorAll(`[data-list="${f.k}"] .row`)].map(r=>{const ty=r.querySelector('select').value,[a,e]=[...r.querySelectorAll('textarea')].map(x=>x.value.trim());if(!a&&!e)return null;
       if(ty==='ul'){const A=a.split('\n').map(s=>s.trim()).filter(Boolean),B=e.split('\n').map(s=>s.trim()).filter(Boolean);return {ul:A.map((x,i)=>[x,B[i]||x]).concat(B.slice(A.length).map(x=>[x,x]))}}return {[ty]:[a,e]}}).filter(Boolean);
@@ -161,8 +164,9 @@ function editor(title,fields,val,onSave,onDelete){
     if(e.target.matches('[data-del1]'))r.remove();
     else if(e.target.matches('[data-up1]')&&r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);
     else if(e.target.matches('[data-dn1]')&&r.nextElementSibling)r.parentNode.insertBefore(r.nextElementSibling,r);
-    else if(e.target.dataset.add){const l=box.querySelector(`[data-list="${e.target.dataset.add}"]`),ty=e.target.dataset.type;l.insertAdjacentHTML('beforeend',ty==='pair'?rowPair():ty==='url'?rowUrl(''):rowBlk())}});
+    else if(e.target.dataset.add){const l=box.querySelector(`[data-list="${e.target.dataset.add}"]`),ty=e.target.dataset.type;l.insertAdjacentHTML('beforeend',ty==='pair'?rowPair():ty==='url'?rowUrl(''):ty==='les'?rowLes():rowBlk())}});
   box.addEventListener('change',async e=>{const inp=e.target;
+    if(inp.matches('[data-upl]')){const fl=inp.files[0];if(!fl)return;if(fl.size>50*1024*1024){toast('الحد الأقصى 50 ميجابايت؛ للفيديوهات الطويلة استخدم رابط يوتيوب غير مُدرج',1);inp.value='';return}toast('جارٍ الرفع…');try{const url=await uploadFile(fl,'courses');const r=inp.closest('.row');r.querySelectorAll('input:not([type=file])')[2].value=url;if(fl.type==='application/pdf')r.querySelector('select').value='file';toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+err.message,1)}inp.value='';return}
     if(inp.dataset.up||inp.dataset.upm){const files=[...inp.files];if(!files.length)return;toast('جارٍ رفع الصور…');
       try{for(const fl of files){const url=await uploadFile(fl,inp.dataset.folder);
         if(inp.dataset.up){box.querySelector(`[data-k="${inp.dataset.up}"]`).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv.tagName==='A'){pv.href=url;pv.hidden=false}else pv.src=url}
@@ -173,12 +177,12 @@ function editor(title,fields,val,onSave,onDelete){
 }
 async function uploadFile(file,folder){
   // تصغير الصورة قبل الرفع (أقصى عرض 1600)
-  let blob=file;if(file.type!=='application/pdf')try{const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/bmp.width);if(sc<1||file.size>900000){const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}}catch(e){}
-  const fd=new FormData();fd.append('file',blob,file.type==='application/pdf'?'cert.pdf':'image.jpg');return (await api('upload?folder='+encodeURIComponent(folder||'misc'),{method:'POST',body:fd})).url}
+  let blob=file;if(/^image\//.test(file.type))try{const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/bmp.width);if(sc<1||file.size>900000){const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86))}}catch(e){}
+  const fd=new FormData();fd.append('file',blob,file.type==='application/pdf'?'file.pdf':file.type==='video/mp4'?'video.mp4':'image.jpg');return (await api('upload?folder='+encodeURIComponent(folder||'misc'),{method:'POST',body:fd})).url}
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reviews','التقييمات','pendingReviews'],['g','المحتوى المتجدد'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','الشهادات'],['g','محتوى الموقع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['settings','الإعدادات العامة']];
+const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reviews','التقييمات','pendingReviews'],['g','المحتوى المتجدد'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','الشهادات'],['g','محتوى الموقع'],['courses','الكورسات المسجلة'],['quotes','حكمة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['settings','الإعدادات العامة']];
 function nav(){$('nav').innerHTML=NAV.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
@@ -279,6 +283,40 @@ V.certs=async()=>{let {items}=await api('certs');let q='';
       items=(await api('certs')).items;draw();toast(`تم استيراد ${ok} شهادة`);$('cgo').disabled=false}};
   draw()};
 
+
+/* حكمة الأسبوع */
+V.quotes=async()=>listView({title:'حكمة الأسبوع',key:'QUOTES',note:'تظهر على شكل مخطوطة قديمة في الواجهة الرئيسية، وتتبدّل تلقائياً كل أسبوع بالترتيب. لتثبيت حكمة معينة أو إخفاء المخطوطة: الإعدادات العامة.',newTitle:'حكمة جديدة',
+  cols:[['#',(x,i)=>i+1],['الحكمة',x=>`<span style="font-family:Amiri,serif;font-size:16px">${esc(x.q[0])}</span>`],['المصدر',x=>esc(x.s?.[0]||'')]],
+  fields:[{k:'q',l:'النص',t:'pairarea',r:3,h:'العربي يظهر في المخطوطة؛ والإنجليزي يظهر تحته لزوار الإنجليزية والصينية'},{k:'s',l:'المصدر',t:'pair',h:'مثل: رواه مسلم / سورة طه: 114'}],
+  blank:()=>({q:['',''],s:['','']}),toObj:x=>({q:x.q,s:x.s||['','']}),fromObj:o=>o.q[0]?{q:[o.q[0],o.q[1]],s:[o.s[0],o.s[1]||o.s[0]]}:false});
+
+/* الكورسات المسجلة */
+V.courses=async()=>{let {items}=await api('courses');
+  const fields=[{k:'t',l:'عنوان الكورس',t:'pair'},{k:'d',l:'وصف الكورس',t:'pairarea',r:3},{k:'img',l:'صورة الكورس',t:'image',folder:'courses',h:'اتركها فارغة لاستخدام صورة البرنامج المرتبط'},
+    {k:'tr',l:'المدرب',t:'select',o:trOpts,empty:'— بدون —'},{k:'p',l:'البرنامج المرتبط',t:'select',o:()=>progOpts(1),empty:'— بدون —'},{k:'dur',l:'المدة الإجمالية (اختياري)',t:'pair',h:'مثل: 6 ساعات / 6 hours'},
+    {k:'lessons',l:'الدروس والملفات',t:'lessons',h:'للفيديو: رابط يوتيوب «غير مُدرج» (Unlisted) أو فيميو أو جوجل درايف، أو ارفع ملف MP4 حتى 50 ميجابايت. للملفات: ارفع PDF. الروابط لا تظهر إلا لمن أدخل كوداً صحيحاً.'},
+    {k:'published',l:'منشور على الموقع',t:'check'},{k:'sort',l:'الترتيب',t:'num',h:'الأصغر يظهر أولاً'},{k:'id',l:'اسم الرابط',t:'text',dir:'ltr',h:'بالإنجليزية بلا مسافات؛ يُنشأ تلقائياً إن تركته فارغاً'}];
+  const draw=()=>{$('cv').innerHTML=items.length?`<div class="tw"><table><thead><tr><th></th><th>الكورس</th><th>الدروس</th><th>الحالة</th><th></th></tr></thead><tbody>${items.map((c,i)=>`<tr><td>${c.info.img?`<img class="thumb" src="${esc(c.info.img)}" alt="">`:''}</td><td><b>${esc(c.info.t?.[0]||c.id)}</b><br><span class="note" dir="ltr">/#course-${esc(c.id)}</span></td><td>${(c.lessons||[]).length}</td><td>${c.published?'<span class="pill done">منشور</span>':'<span class="pill hid">مخفي</span>'}</td><td><div class="acts"><button class="btn sm" data-ed="${i}">تعديل</button><button class="btn sm o" data-codes="${i}">أكواد الدخول</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد كورسات بعد. اضغط «+ كورس» لإضافة أول كورس.</p>'};
+  const open=i=>{const c=i===undefined?null:items[i];const v=c?{...c.info,t:c.info.t||['',''],d:c.info.d||['',''],dur:c.info.dur||['',''],img:c.info.img||'',tr:c.info.tr||'',p:c.info.p===undefined?'':String(c.info.p),lessons:c.lessons||[],published:c.published,sort:c.sort||0,id:c.id}:{t:['',''],d:['',''],dur:['',''],img:'',tr:'',p:'',lessons:[],published:true,sort:0,id:''};
+    editor(c?'تعديل كورس':'كورس جديد',fields,v,async o=>{if(!o.t[0])throw new Error('عنوان الكورس مطلوب');const info={t:[o.t[0],o.t[1]||o.t[0]]};if(o.d[0])info.d=[o.d[0],o.d[1]||o.d[0]];if(o.dur[0])info.dur=[o.dur[0],o.dur[1]||o.dur[0]];if(o.img)info.img=o.img;if(o.tr)info.tr=o.tr;if(o.p!=='')info.p=+o.p;
+      const id=slugify(o.id)||slugify(o.t[1])||('course-'+Date.now().toString(36));await api('courses',{method:'PUT',json:{id,old:c?.id,info,lessons:o.lessons,published:o.published,sort:o.sort}});items=(await api('courses')).items;toast('تم الحفظ ونُشر ✓');draw()},
+      c?{label:'حذف الكورس',confirm:'حذف الكورس وكل أكواده نهائياً؟',fn:async()=>{await api('courses?id='+encodeURIComponent(c.id),{method:'DELETE'});items=(await api('courses')).items;toast('تم الحذف');draw()}}:null)};
+  const codes=async i=>{const c=items[i];let L=(await api('codes?course='+encodeURIComponent(c.id))).items;const d=$('dlg');
+    const paint=()=>{d.innerHTML=`<div class="dh"><h2>أكواد الدخول: ${esc(c.info.t?.[0]||c.id)}</h2><button class="btn sm o" data-x>إغلاق ✕</button></div><div style="padding:16px 18px">
+      <p class="note">أعطِ كل متدرب كوداً خاصاً به؛ يفتح به الكورس من صفحته على الموقع: <span dir="ltr">${esc(location.origin)}/#course-${esc(c.id)}</span></p>
+      <div class="card" style="margin-bottom:12px"><b>إنشاء أكواد جديدة</b><p class="note" style="margin:4px 0 8px">اكتب أسماء المتدربين (اسم في كل سطر) لإنشاء كود لكل واحد، أو اترك الخانة فارغة واختر العدد.</p><textarea id="cn" rows="3" placeholder="محمد أحمد&#10;سارة علي"></textarea><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span>العدد:</span><input id="cc" type="number" min="1" max="500" value="1" style="width:90px"><button class="btn" id="cg">إنشاء</button></div></div>
+      <div class="tools"><button class="btn sm gh" id="ccp">نسخ كل الأكواد</button><button class="btn sm gh" id="ccsv">تنزيل Excel (CSV)</button><span class="note">${L.length} كود</span></div>
+      ${L.length?`<div class="tw"><table><thead><tr><th>الكود</th><th>المتدرب</th><th>الاستخدام</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td dir="ltr" style="text-align:right;font-family:monospace;font-size:15px"><b>${esc(x.code)}</b></td><td>${esc(x.name||'')}</td><td>${x.uses?`${x.uses} مرة<br><span class="note">${esc(fmt(x.last_used))}</span>`:'<span class="note">لم يُستخدم</span>'}</td><td><button class="btn sm red" data-dc="${esc(x.code)}">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد أكواد بعد.</p>'}</div>`;
+      d.querySelector('[data-x]').onclick=()=>d.close();
+      $('cg').onclick=async()=>{const names=$('cn').value.split('\n').map(x=>x.trim()).filter(Boolean);$('cg').disabled=true;try{const r=await api('codes',{method:'POST',json:{course:c.id,names,n:+$('cc').value||1}});toast(`أُنشئ ${r.items.length} كود ✓`);L=(await api('codes?course='+encodeURIComponent(c.id))).items;paint()}catch(err){toast('تعذّر: '+err.message,1);$('cg').disabled=false}};
+      $('ccp').onclick=()=>{const txt=L.map(x=>`${x.name?x.name+': ':''}${x.code}`).join('\n');(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('نُسخت الأكواد')).catch(()=>prompt('انسخ:',txt))};
+      $('ccsv').onclick=()=>{const csv='﻿'+[['الكود','المتدرب','مرات الاستخدام'],...L.map(x=>[x.code,x.name||'',x.uses||0])].map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=`codes-${c.id}.csv`;a.click()};
+      d.querySelectorAll('[data-dc]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف هذا الكود؟ لن يستطيع صاحبه فتح الكورس.'))return;await api('codes?code='+encodeURIComponent(b.dataset.dc),{method:'DELETE'});L=L.filter(x=>x.code!==b.dataset.dc);paint()})};
+    paint();try{d.showModal()}catch(e){d.setAttribute('open','')}};
+  $('main').innerHTML=head('الكورسات المسجلة',`<button class="btn o" id="add">+ كورس</button>`)+`<p class="note">كورسات مسجلة تُفتح للمتدربين بكود دخول خاص. يظهر كل كورس أيضاً في صفحة مدربه.</p><div id="cv"></div>`;
+  $('add').onclick=()=>open();$('cv').onclick=e=>{if(e.target.dataset.ed!==undefined)open(+e.target.dataset.ed);if(e.target.dataset.codes!==undefined)codes(+e.target.dataset.codes)};
+  draw()};
+
 /* البرامج */
 V.programs=async()=>{const P=DATA.P;
   const fields=[{k:'ar',l:'اسم البرنامج',t:'pair'},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'level',l:'المستوى',t:'select',o:()=>Object.entries(META.LV).map(([k,v])=>[k,v[0]])},
@@ -328,11 +366,12 @@ V.services=async()=>listView({title:'الخدمات المتقدمة للمؤس�
   fromObj:o=>o.t[0]?{ic:o.ic,...(o.free?{free:1}:{}),t:[o.t[0],o.t[1]||o.t[0]],s:[o.s[0],o.s[1]||o.s[0]],b:[o.b[0],o.b[1]||o.b[0]],p:o.p}:false});
 
 /* الإعدادات */
-V.settings=async()=>{const S0={duaT:'رحم الله أم رُبى',dua:'اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.',...(DATA.SET||{})};const fields=[{k:'grads',l:'عدد الخريجين (في شريط الأرقام)',t:'text',h:'مثل 200+'},{k:'phone',l:'رقم الهاتف كما يظهر',t:'text',dir:'ltr'},{k:'wa',l:'رقم واتساب (أرقام فقط مع رمز الدولة)',t:'text',dir:'ltr',h:'مثل 249127128740'},
+V.settings=async()=>{const S0={...{quotePin:'auto'},duaT:'رحم الله أم رُبى',dua:'اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.',...(DATA.SET||{})};const fields=[{k:'grads',l:'عدد الخريجين (في شريط الأرقام)',t:'text',h:'مثل 200+'},{k:'phone',l:'رقم الهاتف كما يظهر',t:'text',dir:'ltr'},{k:'wa',l:'رقم واتساب (أرقام فقط مع رمز الدولة)',t:'text',dir:'ltr',h:'مثل 249127128740'},
   {k:'email',l:'البريد الإلكتروني الظاهر',t:'text',dir:'ltr'},{k:'addr',l:'العنوان',t:'pair'},{k:'hours',l:'ساعات العمل',t:'pair'},
-  {k:'duaT',l:'عنوان شريط الدعاء أسفل الموقع',t:'text',w:1,h:'يظهر بالذهبي في بداية الشريط'},{k:'dua',l:'نص الدعاء',t:'area',r:4,h:'يتحرك ببطء في آخر سطر من الموقع، ويبقى بالعربية في كل اللغات'},{k:'duaOff',l:'إخفاء شريط الدعاء',t:'check'}];
+  {k:'duaT',l:'عنوان شريط الدعاء أسفل الموقع',t:'text',w:1,h:'يظهر بالذهبي في بداية الشريط'},{k:'dua',l:'نص الدعاء',t:'area',r:4,h:'يتحرك ببطء في آخر سطر من الموقع، ويبقى بالعربية في كل اللغات'},{k:'duaOff',l:'إخفاء شريط الدعاء',t:'check'},
+  {k:'quotePin',l:'حكمة الأسبوع',t:'select',o:()=>[['auto','تلقائياً: حكمة مختلفة كل أسبوع'],...(DATA.QUOTES||[]).map((q,i)=>[String(i),'تثبيت: '+q.q[0].slice(0,60)])]},{k:'quoteOff',l:'إخفاء مخطوطة الحكمة',t:'check'}];
   $('main').innerHTML=head('الإعدادات العامة')+`<div class="card"><form id="sf"><div class="db" style="padding:0">${fields.map(f=>fld(f,S0[f.k])).join('')}</div><div style="margin-top:14px"><button class="btn" type="submit">حفظ ونشر</button></div></form></div>`;
-  $('sf').onsubmit=async e=>{e.preventDefault();try{DATA.SET=readForm($('sf'),fields);await save('SET')}catch(err){toast('تعذّر: '+err.message,1)}}};
+  $('sf').onsubmit=async e=>{e.preventDefault();try{const o=readForm($('sf'),fields);o.quotePin=o.quotePin==='auto'?null:+o.quotePin;DATA.SET=o;await save('SET')}catch(err){toast('تعذّر: '+err.message,1)}}};
 
 /* ---------- البدء ---------- */
 async function start(){await api('me').then(j=>$('me').textContent=j.email);$('login').style.display='none';$('app').classList.add('on');await loadAll();go('home')}

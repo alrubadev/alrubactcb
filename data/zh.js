@@ -752,7 +752,25 @@ window.ZH={
 "Session format": "咨询方式",
 "About you and what you want to discuss (optional)": "个人简介及希望讨论的内容（选填）",
 "Send booking request": "提交预约申请",
-"Enter your name and a valid phone number and email.": "请填写姓名以及有效的电话和电子邮箱。"
+"Enter your name and a valid phone number and email.": "请填写姓名以及有效的电话和电子邮箱。",
+"Book a session with a specialist career advisor": "预约专业职业顾问咨询",
+"Wisdom of the week": "本周箴言",
+"Learn anytime": "随时学习",
+"Recorded courses": "录播课程",
+"Recorded lessons for the center's trainees, unlocked with the access code you receive on enrolment.": "面向本中心学员的录播课程，凭报名时获得的访问码解锁。",
+"Sample course: CIL gold processing basics": "示例课程：CIL炭浸提金基础",
+" (sample record)": "（示例记录）",
+"Code required": "需访问码",
+"lessons": "节课",
+"No link for this lesson yet.": "本课暂无链接。",
+"Open lesson": "打开课程",
+"This course is for enrolled trainees only": "本课程仅向已报名学员开放",
+"Enter the access code you received from the center": "请输入中心发给您的访问码",
+"Unlock": "解锁",
+"Recorded course": "录播课程",
+"No lessons yet.": "暂无课程内容。",
+"Preview only: real courses unlock with their codes once added from the admin panel.": "仅为预览：正式课程由管理后台添加后，凭访问码解锁。",
+"This code is not valid for this course.": "该访问码不适用于本课程。"
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],
