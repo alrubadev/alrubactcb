@@ -591,7 +591,7 @@ html.en .sv>div::after{content:"→"}
 </section>
 <section class="opps" id="opps" aria-label="opportunities">
   <div class="wrap opbar">
-    <div class="opi"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5"/><circle cx="12" cy="10.5" r="1.6"/></svg></i><div class="opt"><b id="ftT"><span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span></b><span id="ftintro"><span class="ar">تدريب عملي في مواقع التعدين ومصانع المعالجة والمختبرات لطلاب السنوات النهائية وحديثي التخرج.</span><span class="en">Hands-on training at mine sites, plants and labs for final-year students and fresh graduates.</span></span></div><button class="btn" type="button" id="ftopen"><span class="ar">قدّم الآن</span><span class="en">Apply now</span></button><span class="opclosed" id="ftclosed" hidden><span class="ar">التقديم مغلق حالياً</span><span class="en">Applications closed</span></span></div>
+    <div class="opi"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5"/><circle cx="12" cy="10.5" r="1.6"/></svg></i><div class="opt"><b id="ftT"><span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span></b><span id="ftintro"><span class="ar">تدريب عملي في مواقع التعدين ومصانع المعالجة والمختبرات لطلاب السنوات النهائية وحديثي التخرج.</span><span class="en">Hands-on training at mine sites, plants and labs for final-year students and fresh graduates.</span></span></div><button class="btn" type="button" id="ftopen"><span class="ar">التفاصيل والتقديم</span><span class="en">Details &amp; apply</span></button><span class="opclosed" id="ftclosed" hidden><span class="ar">التقديم مغلق حالياً</span><span class="en">Applications closed</span></span></div>
     <div class="opi"><i class="o2"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg></i><div class="opt"><b id="schT"><span class="ar">المنح الدراسية والدراسة في الخارج</span><span class="en">Scholarships &amp; study abroad</span></b><span id="schD"><span class="ar">أحدث المنح المعلنة وإرشاد كامل في التقديم والقبول.</span><span class="en">The latest scholarships and full guidance on applying and admission.</span></span></div><a class="btn ghost" href="#scholarships"><span class="ar">تصفّح المنح</span><span class="en">Browse scholarships</span></a></div>
   </div>
 </section>
@@ -664,7 +664,33 @@ html[dir=rtl] .opps{background:linear-gradient(270deg,#c3a338 0%,#8a8232 22%,#3c
 .svc .mmore .btn{color:#fff;border-color:#ffffff70}
 @media(max-width:900px){.opbar{grid-template-columns:1fr}.opi{padding:6px 4px}.opi+.opi{border-inline-start:0;border-top:1px solid #ffffff30;padding-top:10px}}
 @media(max-width:480px){.opi i{width:38px;height:38px}.opt b{font-size:15px}.opi .btn{padding:5px 11px;font-size:13px;min-height:36px}}
-.ftdlg{width:min(720px,calc(100vw - 20px))}
+.ftdlg{width:min(760px,calc(100vw - 20px))}
+.fti{padding:16px 20px 20px}
+.ftag{margin:0 0 12px;text-align:center;font:700 15px "Readex Pro",sans-serif;color:#a0700a;letter-spacing:.02em}
+.fts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fts>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 8px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.fts i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f5ad48;color:#16362d}
+.fts b{font:800 30px/1.1 "Readex Pro",sans-serif;color:#16362d}
+.fts span{font-size:13px;line-height:1.5;color:var(--mut)}
+.fts .who{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;padding:10px;background:#16362d;color:#fff;border:0}
+.fts .who i{width:36px;height:36px}.fts .who span{color:#cfe0da}.fts .who b{font-size:16px!important;font-weight:700;line-height:1.4;color:#fff;font-family:inherit}
+.fth{font-size:17px;margin:18px 0 10px;display:flex;align-items:center;gap:8px}.fth::before{content:"";width:5px;height:20px;border-radius:3px;background:#f5ad48}.fth small{color:var(--mut);font-weight:500}
+.ftco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ftco span{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;line-height:1.35;background:var(--bg)}
+.ftco i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:color-mix(in srgb,#16362d 10%,transparent);color:#16362d;font:700 14px inherit;font-style:normal;flex:none}
+.ftb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ftb span{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;background:color-mix(in srgb,#f5ad48 12%,transparent);font-size:14px;font-weight:600}
+.ftb i{color:#a0700a;display:grid}
+.ftout{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:14px;background:linear-gradient(120deg,#16362d,#2c5240);color:#fff}
+html[dir=rtl] .ftout{background:linear-gradient(240deg,#16362d,#2c5240)}
+.ftout i{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#f5ad48;color:#16362d;flex:none}
+.ftout p{margin:0;line-height:1.7;font-weight:600}
+.ftgo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px;text-align:center}
+.ftgo span{font-size:13px;color:var(--mut)}
+.ftgo .btn{font-size:16px;padding:10px 26px}
+#ftform[hidden],#ftinfo[hidden]{display:none!important}
+@media(max-width:640px){.fts{grid-template-columns:repeat(2,minmax(0,1fr))}.ftco,.ftb{grid-template-columns:repeat(2,minmax(0,1fr))}.fti{padding:12px 14px 16px}.fts b{font-size:26px}}
+@media(max-width:380px){.ftco,.ftb{grid-template-columns:1fr}}
 .ftsame{font-size:12.5px;color:var(--mut)}.ftsame label{flex-direction:row!important;align-items:center;gap:6px!important;font-size:12.5px!important}
 /* الدورات القادمة: صفوف عريضة قصيرة */
 .evl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px}
@@ -778,7 +804,8 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
 </dialog>
 <dialog class="pm acdlg" id="acdlg" aria-labelledby="ach"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">حسابك في موقع الربى</span><span class="en">Your Al-Ruba account</span></span><h2 id="ach" style="margin:4px 0 0;font-size:20px"></h2></div><button class="pmx" type="button" data-acx aria-label="close">×</button></div><div id="acbody"></div></dialog>
 <dialog class="pm ftdlg" id="ftdlg" aria-labelledby="fth"><div class="pmh" style="--c:#2f7d5b"><div><span class="tag"><span class="ar">فرص للطلاب والخريجين</span><span class="en">For students &amp; graduates</span></span><h2 id="fth" style="margin:4px 0 0;font-size:20px"><span class="ar">طلب تدريب ميداني عملي</span><span class="en">Field training application</span></h2></div><button class="pmx" type="button" data-ftx aria-label="close">×</button></div>
-  <form class="rvf" id="ftform" novalidate>
+  <div class="fti" id="ftinfo"></div>
+  <form class="rvf" id="ftform" novalidate hidden>
     <label class="w"><span><span class="ar">الاسم الكامل</span><span class="en">Full name</span> *</span><input id="ft-name" maxlength="120" required autocomplete="name"></label>
     <label><span><span class="ar">الجامعة</span><span class="en">University</span> *</span><input id="ft-uni" maxlength="160" required></label>
     <label><span><span class="ar">التخصص</span><span class="en">Major</span> *</span><input id="ft-major" maxlength="160" required></label>
@@ -790,7 +817,7 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
     <label class="w"><span><span class="ar">مجال التدريب المفضّل</span><span class="en">Preferred training area</span></span><select id="ft-area"></select></label>
     <label class="w"><span><span class="ar">سيرة مختصرة عنك (اختياري)</span><span class="en">Short bio (optional)</span></span><textarea id="ft-bio" rows="3" maxlength="1500"></textarea></label>
     <input type="text" id="ft-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="w rvfe"><button class="btn" type="submit"><span class="ar">إرسال الطلب</span><span class="en">Send application</span></button><p class="err" id="fterr" aria-live="polite"></p></div>
+    <div class="w rvfe"><button class="btn" type="submit"><span class="ar">إرسال الطلب</span><span class="en">Send application</span></button><button class="aclink" type="button" id="ftback"><span class="ar">→ العودة إلى تفاصيل المبادرة</span><span class="en">← Back to the initiative</span></button><p class="err" id="fterr" aria-live="polite"></p></div>
   </form>
 </dialog>
 <dialog class="srdlg" id="srdlg" aria-label="search"><div class="srh"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="srq" type="search" autocomplete="off" enterkeyhint="search"><button type="button" class="srx" data-srx aria-label="close">×</button></div><div class="srr" id="srr" aria-live="polite"></div></dialog>
@@ -1527,7 +1554,7 @@ function applyContent(c){if(!c||typeof c!=='object')return;
   if(Array.isArray(c.DONE))window.DONE=c.DONE;
   if(Array.isArray(c.QUOTES))QUOTES.splice(0,QUOTES.length,...c.QUOTES);if(c.SET)QSET=c.SET;
   if(Array.isArray(c.POSTS)){POSTS=c.POSTS;CPOSTS=true}
-  if(c.SCH&&typeof c.SCH==='object')SCH=c.SCH;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
+  if(c.SCH&&typeof c.SCH==='object')SCH=c.SCH;if(c.FT&&typeof c.FT==='object')FTI=c.FT;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
   applySet(c.SET);ftApply(c.SET);
   $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
   setLang(lang);if(CPOSTS){$('blog-home').hidden=!POSTS.length}
@@ -1784,19 +1811,33 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='acedit')return;e.
   Object.assign(ME,{name,cc,phone});if(!LIVE)try{sessionStorage.setItem('ctcb-demo-me',JSON.stringify(ME))}catch(x){}acNav();acPage()});
 
 /* ---- التدريب الميداني ---- */
+let FTI={"stats": [{"n": "332", "l": ["متدرباً قدّموا عبر استمارة التدريب", "applicants through the training form"]}, {"n": "12", "l": ["شركة انضمت للمبادرة", "companies joined the initiative"]}, {"n": "70", "l": ["متدرباً أكملوا فترتهم، و6 آخرون تحت التدريب", "trainees completed their placement, 6 more in training"]}, {"n": "30", "l": ["يوماً (شهر واحد) الفترة المقترحة للتدريب", "days (one month) proposed placement period"]}], "who": ["خريجو هندسة التعدين ومعالجة الخامات", "Graduates of mining engineering and mineral processing"], "co": [["بان سودان للتعدين", "Pan Sudan Mining (PSR)"], ["صحاري للتعدين", "Sahari Mining"], ["أم القرى للتعدين", "Um Algura Mining"], ["الاختيار الأفضل الهندسية", "Best Choice Engineering"], ["أبوسنينة للتعدين", "Abo Snaina Gold Mining"], ["ود البطانة للتعدين", "Wad Albutana Mining"], ["رواء لمخلفات التعدين", "Rawaa Mining Waste"], ["الشركة السودانية للموارد المعدنية المحدودة", "Sudanese Mineral Resources Co. (SMRC)"], ["المرسال للتعدين المحدودة", "Almursal Mining Co."], ["دلقو للتعدين", "Delgo Mining Co."], ["أبورقية للتعدين", "Abo Rugia Mining"], ["سهل البطانة للتعدين", "Sahil Elbutana Mining"]], "ben": [["اكتساب الخبرة العملية", "Gaining practical experience"], ["تطوير المهارات التقنية والمهنية", "Developing technical and professional skills"], ["زيادة فرص التوظيف", "Better employment chances"], ["توسيع الشبكات المهنية", "Growing your professional network"], ["التأهيل لمتطلبات سوق العمل", "Readiness for the job market"], ["تشجيع الابتكار وحل المشكلات", "Innovation and problem solving"]], "out": ["15 متدرباً من المبادرة أنهوا تدريبهم بالتوظيف، و27 تم استيعابهم في برنامج التدريب بالشركة السودانية للموارد المعدنية.", "15 trainees from the initiative finished their training with a job, and 27 joined the training program of the Sudanese Mineral Resources Company."], "tag": ["تدريب اليوم… فرص الغد", "Training Today, Opportunities Tomorrow"]};
 let FTOFF=false,FTY=[2020,2030],MOBN={tr:2,sv:3,cr:2};
 function ftSel(){fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.value,Y=new Date().getFullYear(),y1=Math.min(FTY[0],FTY[1]),y2=Math.max(FTY[0],FTY[1]);
   y.innerHTML=`<option value="">${t('اختر السنة','Choose year')}</option>`+Array.from({length:y2-y1+1},(_,k)=>y2-k).map(n=>`<option value="${n}">${n}${n>Y?' '+t('(متوقعة)','(expected)'):''}</option>`).join('');if(v)y.value=v;
   const a=$('ft-area'),av=a.value;a.innerHTML=`<option value="">${t('غير محدد','Not specified')}</option>`+Object.entries(C).filter(([k])=>k!=='all').map(([k,c])=>`<option value="${esc(c[0])}">${esc(t(c[0],c[1]))}</option>`).join('');if(av)a.value=av;}
-function ftApply(S){S=S||{};FTOFF=!!S.ftOff;$('ftopen').hidden=FTOFF;$('ftclosed').hidden=!FTOFF;
+function ftApply(S){S=S||{};FTOFF=!!S.ftOff;$('ftclosed').hidden=!FTOFF;
   const tx=(id,v)=>{if(v&&v[0])$(id).innerHTML=`<span class="ar">${esc(v[0])}</span><span class="en">${esc(v[1]||v[0])}</span>`};
   tx('ftintro',S.ftIntro);tx('ftT',S.ftT);tx('schT',S.schT);tx('schD',S.schD);
   $('opps').hidden=!!S.opsOff;document.querySelectorAll('a[href="#opps"]').forEach(a=>{const li=a.closest('li');if(li)li.hidden=!!S.opsOff});
   const n=(v,d,lo,hi)=>{v=parseInt(v,10);return v>=lo&&v<=hi?v:d};
   FTY=[n(S.ftY1,2020,1950,2100),n(S.ftY2,2030,1950,2100)];EVN=n(S.evN,4,1,50);MOBN={tr:n(S.mobTr,2,1,20),sv:n(S.mobSv,3,1,20),cr:n(S.mobTr,2,1,20)};
   FEATD=n(S.featDelay,2,0,60)*1000;}
-function ftOpen(){if(FTOFF)return;acPrefill();try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
-$('ftopen').addEventListener('click',ftOpen);
+
+const FTIC=['<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h4"/>','<path d="M3 21h18"/><path d="M5 21V8l6-4v17"/><path d="M11 21V10l8 3v8"/><path d="M8 10v.01M8 13v.01M8 16v.01M15 15v.01M15 18v.01"/>','<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c2.8-.6 6 1.2 6 4.5"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','<path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'];
+const FTBI=['<path d="M14 7l-5 5 5 5"/><path d="M4 12h5"/><circle cx="17" cy="12" r="4"/>','<path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/>','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>','<circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M12 7v4M12 11l-6 5.5M12 11l6 5.5"/>','<path d="M4 20l4-4 3 3 6-8 3 3"/><path d="M4 4v16h16"/>','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'];
+const ftSvg=(p,n=22)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+function ftInfo(){const F=FTI||{},st=F.stats||[],co=F.co||[],be=F.ben||[];
+  $('ftinfo').innerHTML=`${F.tag&&F.tag[0]?`<p class="ftag">${esc(t(...F.tag))}</p>`:''}
+  ${st.length||F.who?`<div class="fts">${st.map((x,k)=>`<div><i>${ftSvg(FTIC[k%4])}</i><b dir="ltr">${esc(x.n)}</b><span>${esc(t(...x.l))}</span></div>`).join('')}${F.who&&F.who[0]?`<div class="who"><i>${ftSvg(FTIC[4])}</i><span>${t('الفئة المستهدفة','Who can apply')}</span><b>${esc(t(...F.who))}</b></div>`:''}</div>`:''}
+  ${co.length?`<h3 class="fth">${t('الشركات المساهمة في تنفيذ المبادرة حتى الآن','Companies taking part in the initiative so far')} <small>(${co.length})</small></h3><div class="ftco">${co.map(c=>`<span><i>${esc(t(...c).replace(/^(شركة|الشركة)\s+/,'').replace(/^ال/,'').trim().charAt(0))}</i>${esc(t(...c))}</span>`).join('')}</div>`:''}
+  ${be.length?`<h3 class="fth">${t('أهم الفوائد من المبادرة للمتدربين','Key benefits for trainees')}</h3><div class="ftb">${be.map((b,k)=>`<span><i>${ftSvg(FTBI[k%6],18)}</i>${esc(t(...b))}</span>`).join('')}</div>`:''}
+  ${F.out&&F.out[0]?`<div class="ftout"><i>${ftSvg('<circle cx="12" cy="8" r="5"/><path d="m8.5 12.5-1.5 8.5 5-3 5 3-1.5-8.5"/>',26)}</i><p>${esc(t(...F.out))}</p></div>`:''}
+  <div class="ftgo">${FTOFF?`<p class="opclosed">${t('التقديم مغلق حالياً، تابعنا ليصلك موعد الدفعة القادمة.','Applications are closed for now. Follow us for the next intake.')}</p>`:`<button class="btn" type="button" id="ftnext">${t('قدّم ملفك الآن','Submit your application')} <b aria-hidden="true">${t('←','→')}</b></button><span>${t('يستغرق ملء الطلب دقيقتين تقريباً','The form takes about two minutes')}</span>`}</div>`;
+  const n=$('ftnext');if(n)n.onclick=()=>ftStep(1);}
+function ftStep(k){$('ftinfo').hidden=!!k;$('ftform').hidden=!k;$('fth').innerHTML=k?`<span class="ar">طلب تدريب ميداني عملي</span><span class="en">Field training application</span>`:`<span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span>`;$('ftdlg').scrollTop=0;if(k)setTimeout(()=>$('ft-name').focus(),50)}
+function ftOpen(){acPrefill();ftInfo();ftStep(0);try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
+$('ftopen').addEventListener('click',ftOpen);$('ftback').addEventListener('click',()=>ftStep(0));
 $('ftdlg').addEventListener('click',e=>{if(e.target.closest('[data-ftx]')||e.target===$('ftdlg'))$('ftdlg').close()});
 $('ft-same').addEventListener('change',e=>{if(e.target.checked){$('ft-cc2').value=$('ft-cc1').value;$('ft-wa').value=$('ft-phone').value}});
 $('ftform').addEventListener('submit',e=>{e.preventDefault();

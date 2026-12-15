@@ -110,7 +110,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=e
 async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
-  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
+  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
   if(!DATA.FEAT)DATA.FEAT={mode:'auto'};if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
@@ -188,7 +188,7 @@ async function uploadFile(file,folder){
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','الشهادات'],['g','محتوى الموقع'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['settings','الإعدادات العامة']];
+const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','الشهادات'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['settings','الإعدادات العامة']];
 function nav(){$('nav').innerHTML=NAV.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
@@ -374,6 +374,20 @@ V.feat=async()=>{const F={mode:'auto',img:'',t:['',''],d:['',''],date:'',btn:[''
   <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${F.mode==='custom'&&F.img?`<img src="${esc(F.img)}" alt="" style="width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:10px">`:''}<div><b>الحالة: ${ML[F.mode]||ML.auto}</b>${F.mode==='custom'?`<p style="margin:6px 0 0"><b>${esc(F.t[0])}</b><br><span class="note">${esc(F.d[0]||'')}${F.date?' · '+esc(F.date):''}</span></p>`:''}</div></div>`;
   $('ed').onclick=()=>editor('نافذة الحدث الأبرز',fields,F,async o=>{if(o.mode==='custom'&&!o.t[0])throw new Error('اكتب عنوان الحدث');
     DATA.FEAT={...o,t:[o.t[0],o.t[1]||o.t[0]],d:[o.d[0],o.d[1]||o.d[0]],btn:[o.btn[0],o.btn[1]||o.btn[0]],ver:Date.now()};await save('FEAT');V.feat()})};
+
+/* التدريب الميداني */
+V.ft=async()=>{const F=DATA.FT||{};
+  const fields=[{k:'tag',l:'الشعار (يظهر أعلى النافذة)',t:'pair',h:'مثل: تدريب اليوم… فرص الغد'},
+    {k:'stats',l:'الإحصائيات',t:'rows',add:'إضافة رقم',cols:[{k:'n',ph:'الرقم',w:'90px'},{k:'ar',ph:'الوصف بالعربية',w:'1fr'},{k:'en',ph:'English',w:'1fr'}],h:'مثل: 332 / متدرباً قدّموا عبر استمارة التدريب. تظهر أول 4 بأيقونات.'},
+    {k:'who',l:'الفئة المستهدفة',t:'pair'},
+    {k:'co',l:'الشركات المساهمة في المبادرة',t:'pairs',h:'اسم كل شركة بالعربية والإنجليزية'},
+    {k:'ben',l:'أهم الفوائد للمتدربين',t:'pairs'},
+    {k:'out',l:'النتائج (تظهر في صندوق مميز)',t:'pairarea',r:2,h:'مثل: 15 متدرباً أنهوا تدريبهم بالتوظيف…'}];
+  const v={tag:F.tag||['',''],stats:(F.stats||[]).map(x=>({n:x.n,ar:x.l[0],en:x.l[1]})),who:F.who||['',''],co:F.co||[],ben:F.ben||[],out:F.out||['','']};
+  const n=(F.stats||[]).map(x=>`<div class="card"><b>${esc(x.n)}</b>${esc(x.l[0])}</div>`).join('');
+  $('main').innerHTML=head('التدريب الميداني',`<button class="btn o" id="ed">تعديل تفاصيل المبادرة</button><a class="btn gh" href="/#opps" target="_blank">معاينة ↗</a>`)+`<p class="note">تظهر هذه التفاصيل عند الضغط على «التفاصيل والتقديم» في شريط التدريب الميداني، وبعدها يقدّم الزائر ملفه. الطلبات تصلك في «الطلبات والحجوزات» (فلتر «التدريب الميداني»). لإغلاق التقديم مؤقتاً أو تعديل سنوات التخرج: «الإعدادات العامة».</p><div class="cards">${n}</div><p class="note">${(F.co||[]).length} شركة مساهمة · ${(F.ben||[]).length} فوائد</p>`;
+  $('ed').onclick=()=>editor('تفاصيل مبادرة التدريب الميداني',fields,v,async o=>{const P2=x=>x&&x[0]?[x[0],x[1]||x[0]]:['',''];
+    DATA.FT={tag:P2(o.tag),stats:o.stats.filter(x=>x.n).map(x=>({n:x.n,l:[x.ar,x.en||x.ar]})),who:P2(o.who),co:o.co.filter(x=>x[0]).map(P2),ben:o.ben.filter(x=>x[0]).map(P2),out:P2(o.out)};await save('FT');V.ft()})};
 
 /* المنح والدراسة بالخارج */
 V.sch=async()=>{const S=DATA.SCH;S.items=S.items||[];

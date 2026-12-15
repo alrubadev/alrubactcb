@@ -1,7 +1,7 @@
 // واجهة لوحة التحكم: كل الطلبات تتطلب دخول المدير
 import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac } from '../../_lib.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT'];
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 
 export async function onRequest({ request, env, params }) {
