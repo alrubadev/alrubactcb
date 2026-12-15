@@ -279,6 +279,35 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
 .lnk{align-self:start;min-height:44px;padding:0;border:0;background:none;color:var(--gold);font:600 15px inherit;font-family:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 .empty{padding:32px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:6px}
 </style>
+<style>
+/* البرامج: 3 في الصف، بطاقات عريضة قصيرة */
+#progs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+#progs>.pc{display:grid;grid-template-columns:1fr;grid-template-areas:"tag" "h3" "sm" "meta";gap:2px 12px;padding:11px 14px 10px;min-height:0;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;align-content:start}
+#progs>.pc.hi{grid-template-columns:52px minmax(0,1fr);grid-template-areas:"img tag" "img h3" "img sm" "meta meta"}
+#progs>.pc .pthumb{grid-area:img;position:static;width:52px;height:52px;align-self:start;margin-top:2px}
+#progs>.pc .tag{grid-area:tag;font-size:12px;padding:0!important;line-height:1.4}
+#progs>.pc h3{grid-area:h3;font-size:15.5px;line-height:1.45;margin:0;padding:0!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#progs>.pc small{grid-area:sm;font-size:12px;padding:0!important}
+#progs>.pc .meta{grid-area:meta;flex-wrap:nowrap;gap:5px;padding-top:7px;margin-top:2px;border-top:1px dashed var(--line);min-width:0}
+#progs>.pc .meta span{font-size:12px;padding:1px 8px}
+#progs>.pc .mor{margin-inline-start:auto;flex:none}
+@media(max-width:1000px){#progs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#progs{grid-template-columns:1fr}#progs>.pc .meta{flex-wrap:wrap}}
+/* الخدمات: أقل ارتفاعاً */
+.svc{padding-block:clamp(18px,2vw,26px)!important}
+.svc .head{margin-bottom:10px;align-items:center}
+.svc .head p{font-size:14px;line-height:1.6}
+.svc .sv>div{padding:11px 14px;gap:10px;align-items:center}
+.svc .sv i{width:38px;height:38px}
+.svc .sv h3{font-size:15px;margin:0 0 1px;line-height:1.4}
+.svc .sv p{font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.sv .more{display:none!important}
+.sv>div>div{flex:1;min-width:0}
+.sv>div::after{content:"←";flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid #f5ad4866;color:#f5ad48;font-size:14px;transition:.15s}
+html.en .sv>div::after{content:"→"}
+.sv>div:hover::after{background:#f5ad48;color:#16362d}
+@media(max-width:560px){.sv p{-webkit-line-clamp:2}}
+</style>
 <section class="band" id="programs">
   <div class="wrap">
     <div class="head">
