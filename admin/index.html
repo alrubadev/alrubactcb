@@ -60,6 +60,7 @@ dialog{width:min(820px,96vw);max-height:92vh;border:0;border-radius:14px;padding
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--g);color:#fff;padding:10px 18px;border-radius:10px;box-shadow:0 10px 30px #0003;display:none;z-index:99}#toast.bad{background:var(--red)}
 .burger{display:none}
 @media(max-width:860px){#app.on{grid-template-columns:1fr}aside{position:fixed;inset-block:0;inset-inline-start:0;width:250px;z-index:50;transform:translateX(100%);transition:transform .25s}aside.open{transform:none}.burger{display:inline-flex}.db{grid-template-columns:1fr}.row,.row.blk{grid-template-columns:1fr}}
+.f.sep{grid-column:1/-1;border-bottom:2px solid #f5ad48;padding:14px 0 4px;margin-top:6px}.f.sep b{font-size:16px;color:#16362d}.f.sep small{display:block}
 </style>
 </head>
 <body>
@@ -128,6 +129,7 @@ function fld(f,v){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}</lab
     case 'select':return `<div class="f${w}">${L}<select id="${id}" data-k="${f.k}">${(f.empty?`<option value="">${esc(f.empty)}</option>`:'')+f.o().map(([a,b])=>`<option value="${esc(a)}"${String(v??'')===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select>${hint}</div>`;
     case 'check':return `<div class="f ck${w}"><input type="checkbox" id="${id}" data-k="${f.k}"${v?' checked':''}><label for="${id}">${esc(f.l)}</label></div>`;
     case 'chk':{const sel=new Set((v||[]).map(String));return `<div class="f w">${L}<div class="chk" data-k="${f.k}">${f.o().map(([a,b])=>`<label><input type="checkbox" value="${esc(a)}"${sel.has(String(a))?' checked':''}>${esc(b)}</label>`).join('')}</div>${hint}</div>`}
+    case 'sep':return `<div class="f w sep"><b>${esc(f.l)}</b>${hint}</div>`;
     case 'rows':return `<div class="f w">${L}<div class="rows" data-list="${f.k}" data-type="rows">${(v||[]).map(x=>rowGen(f,x)).join('')}</div><span><button type="button" class="btn sm gh" data-add="${f.k}" data-type="rows">+ ${esc(f.add||'إضافة')}</button></span>${hint}</div>`;
     case 'image':return `<div class="f w">${L}<div class="img"><img data-prev="${f.k}" src="${esc(v||f.ph||'')}" alt="" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'"><div style="flex:1;display:flex;flex-direction:column;gap:6px"><input id="${id}" data-k="${f.k}" dir="ltr" placeholder="رابط الصورة، أو ارفع صورة" value="${esc(v)}"><span><label class="btn sm gh" style="cursor:pointer">رفع صورة<input type="file" accept="image/*" data-up="${f.k}" data-folder="${f.folder||'misc'}" hidden></label></span></div></div>${hint}</div>`;
     case 'file':return `<div class="f w">${L}<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="${id}" data-k="${f.k}" dir="ltr" placeholder="ارفع ملف الشهادة (PDF أو صورة)" value="${esc(v)}" style="flex:1;min-width:220px"><label class="btn sm gh" style="cursor:pointer">رفع ملف<input type="file" accept="image/*,application/pdf" data-up="${f.k}" data-folder="${f.folder||'misc'}" hidden></label><a class="btn sm gh" data-prev="${f.k}" href="${esc(v||'#')}" target="_blank"${v?'':' hidden'}>فتح الملف ↗</a></div>${hint}</div>`;
@@ -145,7 +147,7 @@ const rowUrl=u=>`<div class="row" style="grid-template-columns:60px 1fr auto aut
 const rowBlk=x=>{const ty=x?.ul?'ul':x?.h?'h':'p';const ar=ty==='ul'?x.ul.map(u=>u[0]).join('\n'):(x?.[ty]||[])[0]||'';const en=ty==='ul'?x.ul.map(u=>u[1]).join('\n'):(x?.[ty]||[])[1]||'';
   return `<div class="row blk"><select><option value="p"${ty==='p'?' selected':''}>فقرة</option><option value="h"${ty==='h'?' selected':''}>عنوان فرعي</option><option value="ul"${ty==='ul'?' selected':''}>قائمة نقاط</option></select><textarea rows="3" placeholder="بالعربية (في القائمة: كل نقطة في سطر)">${esc(ar)}</textarea><textarea rows="3" dir="ltr" placeholder="English (one bullet per line)">${esc(en)}</textarea>${mv}</div>`};
 
-function readForm(box,fields){const o={};for(const f of fields){
+function readForm(box,fields){const o={};for(const f of fields){if(f.t==='sep')continue;
   if(['pair','pairarea'].includes(f.t)){const els=box.querySelectorAll(`[data-k="${f.k}"]`);o[f.k]=[els[0].value.trim(),els[1].value.trim()]}
   else if(f.t==='check')o[f.k]=box.querySelector(`[data-k="${f.k}"]`).checked;
   else if(f.t==='chk')o[f.k]=[...box.querySelectorAll(`.chk[data-k="${f.k}"] input:checked`)].map(i=>i.value);
@@ -441,10 +443,20 @@ V.services=async()=>listView({title:'الخدمات المتقدمة للمؤس�
   fromObj:o=>o.t[0]?{ic:o.ic,...(o.free?{free:1}:{}),t:[o.t[0],o.t[1]||o.t[0]],s:[o.s[0],o.s[1]||o.s[0]],b:[o.b[0],o.b[1]||o.b[0]],p:o.p}:false});
 
 /* الإعدادات */
-V.settings=async()=>{const S0={...{quotePin:'auto'},duaT:'رحم الله أم رُبى',dua:'اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.',...(DATA.SET||{})};const fields=[{k:'progs',l:'شريط الأرقام: عدد البرامج التدريبية',t:'text',dir:'ltr',h:'اتركه فارغاً ليُحسب تلقائياً من البرامج الظاهرة'},{k:'trainers',l:'شريط الأرقام: عدد المدربين',t:'text',dir:'ltr',h:'مثل 25+'},{k:'grads',l:'شريط الأرقام: عدد الخريجين',t:'text',dir:'ltr',h:'مثل 200+'},{k:'fields',l:'شريط الأرقام: عدد المجالات التدريبية',t:'text',dir:'ltr',h:'مثل 6'},{k:'phone',l:'رقم الهاتف كما يظهر',t:'text',dir:'ltr'},{k:'wa',l:'رقم واتساب (أرقام فقط مع رمز الدولة)',t:'text',dir:'ltr',h:'مثل 249127128740'},
+V.settings=async()=>{const S0={...{quotePin:'auto',ftY1:2020,ftY2:2030,evN:4,mobTr:2,mobSv:3,featDelay:2,ftT:['',''],ftIntro:['',''],schT:['',''],schD:['','']},duaT:'رحم الله أم رُبى',dua:'اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.',...(DATA.SET||{})};const fields=[{k:'s_num',l:'شريط الأرقام أسفل صورة الواجهة',t:'sep'},{k:'progs',l:'شريط الأرقام: عدد البرامج التدريبية',t:'text',dir:'ltr',h:'اتركه فارغاً ليُحسب تلقائياً من البرامج الظاهرة'},{k:'trainers',l:'شريط الأرقام: عدد المدربين',t:'text',dir:'ltr',h:'مثل 25+'},{k:'grads',l:'شريط الأرقام: عدد الخريجين',t:'text',dir:'ltr',h:'مثل 200+'},{k:'fields',l:'شريط الأرقام: عدد المجالات التدريبية',t:'text',dir:'ltr',h:'مثل 6'},{k:'phone',l:'رقم الهاتف كما يظهر',t:'text',dir:'ltr'},{k:'wa',l:'رقم واتساب (أرقام فقط مع رمز الدولة)',t:'text',dir:'ltr',h:'مثل 249127128740'},
   {k:'email',l:'البريد الإلكتروني الظاهر',t:'text',dir:'ltr'},{k:'addr',l:'العنوان',t:'pair'},{k:'hours',l:'ساعات العمل',t:'pair'},
   {k:'duaT',l:'عنوان شريط الدعاء أسفل الموقع',t:'text',w:1,h:'يظهر بالذهبي في بداية الشريط'},{k:'dua',l:'نص الدعاء',t:'area',r:4,h:'يتحرك ببطء في آخر سطر من الموقع، ويبقى بالعربية في كل اللغات'},{k:'duaOff',l:'إخفاء شريط الدعاء',t:'check'},
-  {k:'ftIntro',l:'التدريب الميداني: نص التعريف في الصفحة الرئيسية',t:'pairarea',r:2,h:'اتركه فارغاً لاستخدام النص الحالي'},{k:'ftOff',l:'إغلاق التقديم للتدريب الميداني مؤقتاً',t:'check'},
+  {k:'s_op',l:'شريط «التدريب الميداني والمنح» في الصفحة الرئيسية',t:'sep',h:'اترك أي نص فارغاً لاستخدام النص الحالي'},
+  {k:'ftT',l:'عنوان التدريب الميداني',t:'pair'},{k:'ftIntro',l:'وصف التدريب الميداني (سطر أو سطران)',t:'pairarea',r:2},
+  {k:'ftY1',l:'سنوات التخرج في نموذج التقديم: من سنة',t:'num',h:'الافتراضي 2020'},{k:'ftY2',l:'إلى سنة',t:'num',h:'الافتراضي 2030'},
+  {k:'ftOff',l:'إغلاق التقديم للتدريب الميداني مؤقتاً',t:'check'},
+  {k:'schT',l:'عنوان المنح الدراسية',t:'pair'},{k:'schD',l:'وصف المنح (سطر أو سطران)',t:'pairarea',r:2},
+  {k:'opsOff',l:'إخفاء شريط التدريب الميداني والمنح من الموقع',t:'check'},
+  {k:'s_ly',l:'العرض في الصفحة الرئيسية والهاتف',t:'sep'},
+  {k:'evN',l:'عدد الدورات القادمة الظاهرة قبل زر «عرض الكل»',t:'num',h:'الافتراضي 4'},
+  {k:'mobTr',l:'على الهاتف: عدد المدربين والكورسات قبل زر «المزيد»',t:'num',h:'الافتراضي 2'},{k:'mobSv',l:'على الهاتف: عدد الخدمات قبل زر «المزيد»',t:'num',h:'الافتراضي 3'},
+  {k:'featDelay',l:'نافذة الحدث الأبرز: تظهر بعد (ثوانٍ)',t:'num',h:'الافتراضي 2. لإيقافها أو تخصيصها: «الحدث الأبرز» في القائمة'},
+  {k:'s_ot',l:'إعدادات أخرى',t:'sep'},
   {k:'quotePin',l:'مقولة الأسبوع',t:'select',o:()=>[['auto','تلقائياً: مقولة مختلفة كل أسبوع'],...(DATA.QUOTES||[]).map((q,i)=>[String(i),'تثبيت: '+q.q[0].slice(0,60)])]},{k:'quoteOff',l:'إخفاء شريط مقولة الأسبوع',t:'check'}];
   $('main').innerHTML=head('الإعدادات العامة')+`<div class="card"><form id="sf"><div class="db" style="padding:0">${fields.map(f=>fld(f,S0[f.k])).join('')}</div><div style="margin-top:14px"><button class="btn" type="submit">حفظ ونشر</button></div></form></div>`;
   $('sf').onsubmit=async e=>{e.preventDefault();try{const o=readForm($('sf'),fields);o.quotePin=o.quotePin==='auto'?null:+o.quotePin;DATA.SET=o;await save('SET')}catch(err){toast('تعذّر: '+err.message,1)}}};

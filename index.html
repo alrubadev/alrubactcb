@@ -516,14 +516,10 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
     <button class="btn" type="button" id="csbook"><span class="ar">احجز جلستك</span><span class="en">Book a session</span></button>
   </div>
 </section>
-<section class="band opps" id="opps" aria-labelledby="op-h">
-  <div class="wrap">
-    <div class="head"><span class="eyb"><span class="ar">فرص للطلاب والخريجين</span><span class="en">Opportunities for students &amp; graduates</span></span>
-    <h2 id="op-h"><span class="ar">ابدأ خطوتك القادمة معنا</span><span class="en">Take your next step with us</span></h2></div>
-    <div class="opg">
-      <article class="opc op1"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5"/><path d="M12 4v3"/><circle cx="12" cy="10.5" r="1.6"/></svg></i><div><h3><span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span></h3><p id="ftintro"><span class="ar">تدريب عملي في مواقع التعدين ومصانع المعالجة والمختبرات تحت إشراف مهندسين وجيولوجيين ذوي خبرة، لطلاب السنوات النهائية وحديثي التخرج.</span><span class="en">Hands-on training at mine sites, processing plants and laboratories, supervised by experienced engineers and geologists, for final-year students and fresh graduates.</span></p><button class="btn" type="button" id="ftopen"><span class="ar">قدّم الآن</span><span class="en">Apply now</span></button><span class="opclosed" id="ftclosed" hidden><span class="ar">التقديم مغلق حالياً، تابعنا ليصلك موعد الدفعة القادمة.</span><span class="en">Applications are closed for now. Follow us for the next intake.</span></span></div></article>
-      <article class="opc op2"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg></i><div><h3><span class="ar">المنح الدراسية والدراسة في الخارج</span><span class="en">Scholarships &amp; study abroad</span></h3><p><span class="ar">أحدث المنح المعلنة، وإرشاد كامل في اختيار الجامعة وتجهيز ملف التقديم وخطاب الدافع والاستعداد للمقابلات.</span><span class="en">The latest scholarships, plus full guidance on choosing a university, preparing your application, motivation letter and interviews.</span></p><a class="btn ghost" href="#scholarships"><span class="ar">تصفّح المنح</span><span class="en">Browse scholarships</span></a></div></article>
-    </div>
+<section class="opps" id="opps" aria-label="opportunities">
+  <div class="wrap opbar">
+    <div class="opi"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5"/><circle cx="12" cy="10.5" r="1.6"/></svg></i><div class="opt"><b id="ftT"><span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span></b><span id="ftintro"><span class="ar">تدريب عملي في مواقع التعدين ومصانع المعالجة والمختبرات لطلاب السنوات النهائية وحديثي التخرج.</span><span class="en">Hands-on training at mine sites, plants and labs for final-year students and fresh graduates.</span></span></div><button class="btn" type="button" id="ftopen"><span class="ar">قدّم الآن</span><span class="en">Apply now</span></button><span class="opclosed" id="ftclosed" hidden><span class="ar">التقديم مغلق حالياً</span><span class="en">Applications closed</span></span></div>
+    <div class="opi"><i class="o2"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg></i><div class="opt"><b id="schT"><span class="ar">المنح الدراسية والدراسة في الخارج</span><span class="en">Scholarships &amp; study abroad</span></b><span id="schD"><span class="ar">أحدث المنح المعلنة وإرشاد كامل في التقديم والقبول.</span><span class="en">The latest scholarships and full guidance on applying and admission.</span></span></div><a class="btn ghost" href="#scholarships"><span class="ar">تصفّح المنح</span><span class="en">Browse scholarships</span></a></div>
   </div>
 </section>
 <style>
@@ -576,20 +572,25 @@ html[dir=rtl] .achd{background:linear-gradient(240deg,#16362d,#2c5240 60%,#5c5a1
 .acform[hidden]{display:none!important}.acform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.acform .w{grid-column:1/-1}
 .acform label{display:flex;flex-direction:column;gap:4px;font-size:14px}.acform input,.acform select{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
 @media(max-width:700px){.acs{grid-template-columns:repeat(2,minmax(0,1fr))}.acform{grid-template-columns:1fr}.acrow{flex-wrap:wrap}.acrow .d{min-width:0;width:100%}}
-/* فرص */
-.opps{background:var(--card)}
-.opps .eyb{color:var(--gold);font-weight:700;font-size:14px}
-.opg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.opc{position:relative;display:flex;gap:16px;padding:22px;border-radius:16px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
-.opc::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:linear-gradient(#16362d,#f5ad48)}
-.opc i{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#16362d;color:#f5ad48;flex:none}
-.op2 i{background:#f5ad48;color:#16362d}
-.opc h3{font-size:19px;margin:0 0 6px}.opc p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.7}
+/* فرص: شريط مضغوط */
+.opps{background:linear-gradient(90deg,#c3a338 0%,#8a8232 22%,#3c5532 60%,#16362d 100%);color:#fff;padding:12px max(5vw,16px)}
+html[dir=rtl] .opps{background:linear-gradient(270deg,#c3a338 0%,#8a8232 22%,#3c5532 60%,#16362d 100%)}
+.opps[hidden]{display:none}
+.opbar{display:grid;grid-template-columns:1fr 1fr;gap:10px 0}
+.opi{display:flex;align-items:center;gap:12px;padding:2px 18px;min-width:0}
+.opi+.opi{border-inline-start:1px solid #ffffff38}
+.opi i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#ffffff1f;color:#f5ad48;flex:none;box-shadow:inset 0 0 0 1px #ffffff30}
+.opi i.o2{background:#f5ad48;color:#16362d}
+.opt{flex:1;min-width:0;display:grid;gap:1px}
+.opt b{color:#fff;font-size:16px;line-height:1.35}
+.opt>span{color:#e3ece8;font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.opi .btn{flex:none;min-height:40px;padding:6px 16px;font-size:14px}
+.opi .btn.ghost{color:#fff;border-color:#ffffffaa;background:transparent}.opi .btn.ghost:hover{background:#ffffff1a}
+.opclosed{flex:none;font-size:13px;color:#f5ad48;font-weight:700}.opclosed[hidden]{display:none}
 .btn[hidden],.acb[hidden]{display:none!important}
-.opclosed{display:block;font-size:14px;color:#a0700a;font-weight:600}.opclosed[hidden]{display:none}
 .svc .mmore .btn{color:#fff;border-color:#ffffff70}
-.opps .head{display:block}
-@media(max-width:760px){.opg{grid-template-columns:1fr}.opc{padding:16px;gap:12px}.opc i{width:48px;height:48px}}
+@media(max-width:900px){.opbar{grid-template-columns:1fr}.opi{padding:6px 4px}.opi+.opi{border-inline-start:0;border-top:1px solid #ffffff30;padding-top:10px}}
+@media(max-width:480px){.opi i{width:38px;height:38px}.opt b{font-size:15px}.opi .btn{padding:5px 11px;font-size:13px;min-height:36px}}
 .ftdlg{width:min(720px,calc(100vw - 20px))}
 .ftsame{font-size:12.5px;color:var(--mut)}.ftsame label{flex-direction:row!important;align-items:center;gap:6px!important;font-size:12.5px!important}
 /* الدورات القادمة: صفوف عريضة قصيرة */
@@ -1550,15 +1551,15 @@ function mlimit(id,n,key,lbl){const g=$(id);if(!g)return;const items=[...g.child
   b.firstChild.onclick=()=>{MALL[key]=!MALL[key];mlimit(id,n,key,lbl);if(!MALL[key])g.closest('section').scrollIntoView({block:'start'})};
 }
 function mobLimits(){
-  mlimit('trs',2,'tr',n=>t(`المزيد من المدربين (${n})`,`More trainers (${n})`));
-  mlimit('svgrid',3,'sv',n=>t(`المزيد من الخدمات (${n})`,`More services (${n})`));
-  mlimit('crsl',2,'cr',n=>t(`المزيد من الكورسات (${n})`,`More courses (${n})`));
+  mlimit('trs',MOBN.tr,'tr',n=>t(`المزيد من المدربين (${n})`,`More trainers (${n})`));
+  mlimit('svgrid',MOBN.sv,'sv',n=>t(`المزيد من الخدمات (${n})`,`More services (${n})`));
+  mlimit('crsl',MOBN.cr,'cr',n=>t(`المزيد من الكورسات (${n})`,`More courses (${n})`));
   if(MQ.matches)$('trcount').textContent=t(`${$('trs').children.length} مدرباً`,`${$('trs').children.length} trainers`);
 }
 MQ.addEventListener('change',()=>{trs();mobLimits()});
 
 /* ---- الدورات القادمة: صفوف عريضة، 4 في الواجهة ثم «عرض الكل» ---- */
-let evAll=false;const EVN=4;
+let evAll=false;let EVN=4;
 function evs(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const up=E.filter(e=>P[e[0]]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]));
@@ -1693,12 +1694,17 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='acedit')return;e.
   Object.assign(ME,{name,cc,phone});if(!LIVE)try{sessionStorage.setItem('ctcb-demo-me',JSON.stringify(ME))}catch(x){}acNav();acPage()});
 
 /* ---- التدريب الميداني ---- */
-let FTOFF=false;
-function ftSel(){fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.value,Y=new Date().getFullYear();
-  y.innerHTML=`<option value="">${t('اختر السنة','Choose year')}</option>`+Array.from({length:Y+6-1985},(_,k)=>Y+5-k).map(n=>`<option value="${n}">${n}${n>Y?' '+t('(متوقعة)','(expected)'):''}</option>`).join('');if(v)y.value=v;
+let FTOFF=false,FTY=[2020,2030],MOBN={tr:2,sv:3,cr:2};
+function ftSel(){fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.value,Y=new Date().getFullYear(),y1=Math.min(FTY[0],FTY[1]),y2=Math.max(FTY[0],FTY[1]);
+  y.innerHTML=`<option value="">${t('اختر السنة','Choose year')}</option>`+Array.from({length:y2-y1+1},(_,k)=>y2-k).map(n=>`<option value="${n}">${n}${n>Y?' '+t('(متوقعة)','(expected)'):''}</option>`).join('');if(v)y.value=v;
   const a=$('ft-area'),av=a.value;a.innerHTML=`<option value="">${t('غير محدد','Not specified')}</option>`+Object.entries(C).filter(([k])=>k!=='all').map(([k,c])=>`<option value="${esc(c[0])}">${esc(t(c[0],c[1]))}</option>`).join('');if(av)a.value=av;}
 function ftApply(S){S=S||{};FTOFF=!!S.ftOff;$('ftopen').hidden=FTOFF;$('ftclosed').hidden=!FTOFF;
-  if(S.ftIntro&&S.ftIntro[0])$('ftintro').innerHTML=`<span class="ar">${esc(S.ftIntro[0])}</span><span class="en">${esc(S.ftIntro[1]||S.ftIntro[0])}</span>`;}
+  const tx=(id,v)=>{if(v&&v[0])$(id).innerHTML=`<span class="ar">${esc(v[0])}</span><span class="en">${esc(v[1]||v[0])}</span>`};
+  tx('ftintro',S.ftIntro);tx('ftT',S.ftT);tx('schT',S.schT);tx('schD',S.schD);
+  $('opps').hidden=!!S.opsOff;document.querySelectorAll('a[href="#opps"]').forEach(a=>{const li=a.closest('li');if(li)li.hidden=!!S.opsOff});
+  const n=(v,d,lo,hi)=>{v=parseInt(v,10);return v>=lo&&v<=hi?v:d};
+  FTY=[n(S.ftY1,2020,1950,2100),n(S.ftY2,2030,1950,2100)];EVN=n(S.evN,4,1,50);MOBN={tr:n(S.mobTr,2,1,20),sv:n(S.mobSv,3,1,20),cr:n(S.mobTr,2,1,20)};
+  FEATD=n(S.featDelay,2,0,60)*1000;}
 function ftOpen(){if(FTOFF)return;acPrefill();try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
 $('ftopen').addEventListener('click',ftOpen);
 $('ftdlg').addEventListener('click',e=>{if(e.target.closest('[data-ftx]')||e.target===$('ftdlg'))$('ftdlg').close()});
@@ -1772,7 +1778,7 @@ document.addEventListener('submit',e=>{if(e.target.id!=='scform')return;e.preven
 });
 
 /* ---- نافذة الحدث الأبرز ---- */
-let FEAT=null;
+let FEAT=null,FEATD=2600;
 function featData(){const F=FEAT||{mode:'auto'};if(F.mode==='off')return null;
   if(F.mode==='custom'&&F.t&&F.t[0])return {img:F.img||'assets/hero-1024.jpg',t:t(...F.t),d:F.d&&F.d[0]?t(...F.d):'',date:F.date||'',btn:F.btn&&F.btn[0]?t(...F.btn):t('التفاصيل','Details'),link:F.link||'#register',key:'c:'+(F.ver||'')+F.t[0]};
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
@@ -1790,7 +1796,7 @@ function featShow(force){const f=featData();if(!f)return;
 $('fedlg').addEventListener('click',e=>{if(e.target.closest('[data-fex]')||e.target===$('fedlg')||e.target.closest('#fego'))$('fedlg').close()});
 
 $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
-setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();crLoad();acLoad();setTimeout(()=>featShow(),2600);if(location.hash==='#field-training')setTimeout(ftOpen,300);
+setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();crLoad();acLoad();setTimeout(()=>setTimeout(()=>featShow(),Math.max(0,FEATD-1200)),1200);if(location.hash==='#field-training')setTimeout(ftOpen,300);
 try{const qc=new URLSearchParams(location.search).get('cert');if(qc){$('cert').value=qc;setTimeout(()=>{$('vform').requestSubmit();document.getElementById('verify').scrollIntoView({block:'center'})},400)}}catch(e){}
 if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{if(d&&d.content&&Object.keys(d.content).length)applyContent(d.content)}).catch(()=>{});route(true);
 }

@@ -955,7 +955,10 @@ window.ZH={
 "Send your request one of these ways:": "请通过以下方式之一发送申请：",
 "No dates announced right now. Message us about the next intake.": "目前暂无公布日期，请联系我们了解下一期。",
 "Starts today": "今天开课",
-"Starts tomorrow": "明天开课"
+"Starts tomorrow": "明天开课",
+"Applications closed": "申请已关闭",
+"Hands-on training at mine sites, plants and labs for final-year students and fresh graduates.": "面向毕业班学生和应届毕业生，在矿区、选冶厂和实验室进行实操培训。",
+"The latest scholarships and full guidance on applying and admission.": "最新奖学金信息，以及申请与录取的全程指导。"
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],
