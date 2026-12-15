@@ -280,6 +280,16 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
 .empty{padding:32px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:6px}
 </style>
 <style>
+/* الهاتف: صورة الواجهة خلفية للنص كما في الحاسوب */
+@media(max-width:760px){
+  .hero{background:#dcebf2}
+  .hero .pic{position:absolute!important;inset:0;width:100%;height:100%!important;margin-top:0!important;object-fit:cover;object-position:58% 72%}
+  .hero::after{display:block!important;background:radial-gradient(ellipse 95% 48% at 50% 36%,#ffffffc9,#ffffff8a 55%,#ffffff00 80%)}
+  .htxt{padding-bottom:150px}
+  .hero .btn.ghost{background:#ffffffd9}
+}
+</style>
+<style>
 /* البرامج: 3 في الصف، بطاقات عريضة قصيرة */
 #progs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
 #progs>.pc{display:grid;grid-template-columns:1fr;grid-template-areas:"tag" "h3" "sm" "meta";gap:2px 12px;padding:11px 14px 10px;min-height:0;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;align-content:start}
