@@ -987,7 +987,20 @@ window.ZH={
 "Documents: passport valid beyond June 2027, notarized highest degree certificate and transcripts with English translation, a study plan of at least 1,000 words, two recommendation letters from professors or associate professors, the Foreigner Physical Examination Form, and a police clearance issued within six months.": "材料：有效期超过2027年6月的护照、经公证的最高学历证明和成绩单（附英文翻译）、不少于1000字的学习计划、两封教授或副教授推荐信、外国人体格检查记录，以及六个月内开具的无犯罪记录证明。",
 "Academic master's and doctoral applicants need at least one published or accepted journal paper as first author. Doctoral applicants also submit a research proposal signed by the Chinese supervisor.": "学术型硕士和博士申请者须以第一作者身份发表或被录用至少一篇期刊论文。博士申请者还须提交由中方导师签字的研究计划。",
 "How to apply: register on both campuschina.org (Type B, university code 10678) and the university platform study.kmmc.cn with matching details and attachments. A preliminary review and an online video interview follow, and the China Scholarship Council (CSC) makes the final decision.": "申请方式：须同时在campuschina.org（B类，院校代码10678）和学校平台study.kmmc.cn注册并填写一致的信息和附件。之后进行初审和线上视频面试，最终由国家留学基金委（CSC）审定。",
-"Note: applying is free and direct, and the university has not authorized any agent. The center can only help you prepare your file. Admissions email: application_for_admission@kmmu.edu.cn": "注意：申请免费且直接向学校提交，学校未委托任何中介。本中心仅可协助您准备申请材料。招生邮箱：application_for_admission@kmmu.edu.cn"
+"Note: applying is free and direct, and the university has not authorized any agent. The center can only help you prepare your file. Admissions email: application_for_admission@kmmu.edu.cn": "注意：申请免费且直接向学校提交，学校未委托任何中介。本中心仅可协助您准备申请材料。招生邮箱：application_for_admission@kmmu.edu.cn",
+"General guidance": "一般指南",
+"Chinese Government Scholarship (CSC) 2027 guide": "2027年中国政府奖学金（CSC）申请指南",
+"Chinese Government Scholarship 2027 – Fudan University": "2027年中国政府奖学金——复旦大学",
+"Chinese Government Scholarship 2027 – Kunming Medical University": "2027年中国政府奖学金——昆明医科大学",
+"Chinese Government Scholarship 2027 – Fujian Medical University": "2027年中国政府奖学金——福建医科大学",
+"Chinese Government Scholarship 2027 – Beijing Institute of Technology": "2027年中国政府奖学金——北京理工大学",
+"Chinese Government Scholarship 2027 – Changsha University of Science & Technology": "2027年中国政府奖学金——长沙理工大学",
+"Chinese Government Scholarship 2027 – University of Chinese Academy of Sciences": "2027年中国政府奖学金——中国科学院大学",
+"Shanghai": "上海",
+"Kunming": "昆明",
+"Fuzhou": "福州",
+"Beijing": "北京",
+"Changsha": "长沙"
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],
