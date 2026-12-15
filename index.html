@@ -281,6 +281,15 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
 .empty{padding:32px;text-align:center;color:var(--mut);border:1px dashed var(--line);border-radius:6px}
 </style>
 <style>
+/* روابط القائمة على الحاسوب: مستطيلات باهتة */
+@media(min-width:1421px){
+  #links{gap:5px!important}
+  #links a{background:color-mix(in srgb,#f5ad48 9%,transparent);border-radius:8px;padding:8px 10px!important;transition:background .15s,color .15s}
+  #links a:hover,#links a:focus-visible{background:color-mix(in srgb,#f5ad48 22%,transparent);color:#16362d}
+}
+@media(min-width:1421px) and (max-width:1600px){#links{gap:4px!important}#links a{padding:7px 7px!important;font-size:14px!important}.nav .wrap{gap:10px!important}}
+</style>
+<style>
 /* البحث */
 .srb{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
 .srb:hover{border-color:var(--gold2);color:#a0700a}
