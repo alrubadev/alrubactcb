@@ -1055,7 +1055,15 @@ window.ZH={
 "Innovation and problem solving": "鼓励创新与解决问题",
 "15 trainees from the initiative finished their training with a job, and 27 joined the training program of the Sudanese Mineral Resources Company.": "本项目已有15名学员完成培训后获得就业，另有27名学员进入苏丹矿产资源公司的培训项目。",
 "Submit your application": "提交申请",
-"The form takes about two minutes": "填写申请约需两分钟"
+"The form takes about two minutes": "填写申请约需两分钟",
+"Enter the number printed on the certificate, or scan its QR code, to confirm it is genuine.": "输入证书上印刷的编号，或扫描证书上的二维码，以确认其真实性。",
+"No certificate found with this number": "未找到该编号的证书",
+"Check the number exactly as printed on the certificate, or contact us.": "请按证书上的印刷内容核对编号，或联系我们。",
+"Message us on WhatsApp": "通过 WhatsApp 联系我们",
+"Check another number": "查询其他编号",
+"A valid certificate issued by Al-Ruba Center for Training & Capacity Building": "由 Al-Ruba 培训与能力建设中心颁发的有效证书",
+"Certificate no.": "证书编号",
+"Questions about this certificate: ": "关于此证书的咨询："
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],

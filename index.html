@@ -944,12 +944,12 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 <section class="vr" id="verify" aria-label="certificate verification">
   <div class="wrap">
     <span class="cert" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m9.3 9 1.8 1.8 3.6-3.6"/><path d="M8.5 14 7 21.5l5-2.5 5 2.5-1.5-7.5"/></svg></span>
-    <div class="vt"><h2><span class="ar">التحقق من شهادة</span><span class="en">Verify a certificate</span></h2><p><span class="ar">أدخل رقم الشهادة لمعرفة صاحبها والبرنامج وتاريخ الإصدار. للمعاينة جرّب RCB-26-0147.</span><span class="en">Enter the certificate number to see its holder, program and date. Preview: try RCB-26-0147.</span></p></div>
+    <div class="vt"><h2><span class="ar">التحقق من شهادة</span><span class="en">Verify a certificate</span></h2><p><span class="ar">أدخل الرقم المطبوع على الشهادة، أو امسح رمز QR الموجود عليها، للتأكد من صحتها.</span><span class="en">Enter the number printed on the certificate, or scan its QR code, to confirm it is genuine.</span></p></div>
     <form class="vf" id="vform">
-      <input id="cert" placeholder="RCB-26-0147" aria-label="certificate number" autocomplete="off">
+      <input id="cert" placeholder="ARC-CR-2026-0001" aria-label="certificate number" autocomplete="off">
       <button class="btn" type="submit"><span class="ar">تحقّق</span><span class="en">Verify</span></button>
     </form>
-    <div class="res" id="vres" aria-live="polite"></div>
+    <p class="vmsg" id="vres" aria-live="polite"></p>
   </div>
 </section>
 
@@ -968,6 +968,18 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 .fend{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .err{color:#c8452f;font-size:14px}
 .done{padding:20px;border:2px solid var(--gold2);border-radius:10px;display:grid;gap:12px;background:var(--bg)}.done[hidden]{display:none}
+.vmsg{margin:6px 0 0;color:#ffd9a0;font-weight:600;min-height:0}.vmsg:empty{display:none}
+.cvp{max-width:760px;margin-inline:auto}
+.cvc{margin:14px 0 30px;padding:28px 24px;border-radius:18px;border:1px solid var(--line);background:var(--bg);text-align:center;box-shadow:0 12px 40px #16362d14}
+.cvc.ok{border-top:6px solid #2f7d5b}.cvc.bad{border-top:6px solid #c0392b}
+.cvi{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#2f7d5b;color:#fff;font:800 32px "Readex Pro",sans-serif}
+.cvc.bad .cvi{background:#c0392b}
+.cvk{color:#2f7d5b;font-weight:700;margin:12px 0 4px}
+.cvc h1{font-size:clamp(22px,3.4vw,32px);margin:4px 0 14px}
+.cvc dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;max-width:520px;margin:0 auto 16px;text-align:start;padding:14px 18px;border-radius:12px;background:var(--card)}
+.cvc dt{color:var(--mut)}.cvc dd{margin:0;font-weight:700}
+.cvn{font:700 18px "Readex Pro",monospace;color:#c0392b}
+.cvf{margin:14px 0 0;font-size:13px;color:var(--mut)}
 .done pre{white-space:pre-wrap;margin:0;font:15px/1.7 inherit;font-family:inherit;background:var(--card);padding:14px;border-radius:6px}
 @media(max-width:900px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.form{grid-template-columns:1fr}.form .s2{grid-column:auto}}
@@ -1311,6 +1323,7 @@ function route(scroll){
   else if((m=h.match(/^#post-([a-z0-9-]+)$/))&&postPage(m[1]))on='blogpage';
   else if((m=h.match(/^#done-([a-z0-9-]+)$/))&&donePage(m[1]))on='blogpage';
   else if((m=h.match(/^#course-([a-z0-9-]+)$/))&&coursePage(m[1]))on='blogpage';
+  else if((m=h.match(/^#cert-([A-Z0-9-]{3,40})$/i))&&certPage(m[1].toUpperCase()))on='blogpage';
   else if(h==='#account'&&acPage())on='blogpage';
   else if(h==='#scholarships'&&schPage())on='blogpage';
   document.body.classList.toggle('pg',!!on);
@@ -1622,14 +1635,24 @@ $('gmmore').addEventListener('click',()=>{$('gm-word').classList.toggle('open');
 $('burger').addEventListener('click',()=>{const o=$('links').classList.toggle('open');$('burger').setAttribute('aria-expanded',o)});
 $('q').addEventListener('input',progs);$('lvl').addEventListener('change',progs);
 $('vform').addEventListener('submit',e=>{
-  e.preventDefault();const v=$('cert').value.trim().toUpperCase();
-  if(!v){$('vres').innerHTML=`<p class="bad">${t('أدخل رقم الشهادة أولاً.','Enter a certificate number first.')}</p>`;return}
-  const show=c=>{$('vres').innerHTML=`<p class="ok">${t('شهادة صالحة','Valid certificate','证书有效')}${c.demo?t(' (سجل تجريبي)',' (sample record)'):''}</p><dl><dt>${t('الرقم','Number')}</dt><dd dir="ltr">${esc(c.code)}</dd><dt>${t('الاسم','Name')}</dt><dd dir="auto">${esc(c.name)}</dd>${c.program?`<dt>${t('البرنامج','Program')}</dt><dd dir="auto">${esc(c.program)}</dd>`:''}${c.duration?`<dt>${t('المدة','Duration')}</dt><dd dir="auto">${esc(c.duration)}</dd>`:''}${c.issued?`<dt>${t('تاريخ الإصدار','Issued')}</dt><dd>${fmtD(c.issued)}</dd>`:''}</dl>${c.file&&/^https:\/\//.test(c.file)?`<p style="margin:10px 0 0"><a class="btn" href="${esc(c.file)}" target="_blank" rel="noopener">${t('عرض الشهادة وتحميلها','View & download certificate','查看并下载证书')} ↗</a></p>`:''}`};
-  const none=()=>{$('vres').innerHTML=`<p class="bad">${t('لم نجد شهادة بهذا الرقم.','No certificate found with this number.')}</p><p style="margin:0">${t('تأكد من كتابة الرقم كما هو مطبوع، أو راسلنا على واتساب.','Check the number as printed, or message us on WhatsApp.')}</p>`};
-  if(!LIVE){if(v==='RCB-26-0147'){const p=P[22];show({demo:1,code:v,name:t('متدرب تجريبي','Sample Trainee'),program:t(p[3],p[4]),duration:days(p[1]),issued:'2026-10-01'})}else none();return}
-  $('vres').innerHTML=`<p>${t('جارٍ التحقق…','Checking…','正在查询…')}</p>`;
-  fetch('/api/verify?code='+encodeURIComponent(v)).then(r=>r.json()).then(d=>d&&d.cert?show(d.cert):none()).catch(none);
+  e.preventDefault();const v=$('cert').value.trim().toUpperCase().replace(/[\/\\\s_]+/g,'-').replace(/[^A-Z0-9-]/g,'').replace(/-+/g,'-');
+  if(!v){$('vres').textContent=t('أدخل رقم الشهادة أولاً.','Enter a certificate number first.');return}
+  $('vres').textContent='';$('cert').value='';go('#cert-'+v);
 });
+let CERTC={};
+function certPage(code){
+  const back=`<button class="back" type="button" data-back="#verify">${BK}<span>${t('رجوع','Back')}</span></button>`;
+  const wrap=h=>{$('bbody').innerHTML=`<article class="cvp">${back}${h}</article>`};
+  const draw=c=>{if(!c){wrap(`<div class="cvc bad"><span class="cvi">!</span><h1>${t('لم نجد شهادة بهذا الرقم','No certificate found with this number')}</h1><p dir="ltr" class="cvn">${esc(code)}</p><p>${t('تأكد من كتابة الرقم كما هو مطبوع على الشهادة، أو راسلنا للتأكد.','Check the number exactly as printed on the certificate, or contact us.')}</p><div class="acts" style="justify-content:center"><a class="btn" href="https://wa.me/${WA}">${t('راسلنا على واتساب','Message us on WhatsApp')}</a><button class="btn ghost" type="button" data-back="#verify">${t('تحقق من رقم آخر','Check another number')}</button></div></div>`);return}
+    wrap(`<div class="cvc ok"><span class="cvi">${'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'}</span><p class="cvk">${t('شهادة صالحة صادرة من مركز الربى للتدريب وبناء القدرات','A valid certificate issued by Al-Ruba Center for Training & Capacity Building')}${c.demo?t(' (سجل تجريبي)',' (sample record)'):''}</p><h1 dir="auto">${esc(c.name)}</h1>
+      <dl><dt>${t('رقم الشهادة','Certificate no.')}</dt><dd dir="ltr">${esc(c.code)}</dd>${c.program?`<dt>${t('البرنامج','Program')}</dt><dd dir="auto">${esc(c.program)}</dd>`:''}${c.duration?`<dt>${t('المدة','Duration')}</dt><dd dir="auto">${esc(c.duration)}</dd>`:''}${c.issued?`<dt>${t('تاريخ الإصدار','Issued')}</dt><dd>${fmtD(c.issued)}</dd>`:''}</dl>
+      ${c.file&&/^https:\/\//.test(c.file)?`<div class="acts" style="justify-content:center"><a class="btn" href="${esc(c.file)}" target="_blank" rel="noopener">${t('عرض الشهادة وتحميلها','View & download certificate','查看并下载证书')} ↗</a></div>`:''}
+      <p class="cvf">${t('للاستفسار عن هذه الشهادة: ','Questions about this certificate: ')}<a href="mailto:${MAIL}">${MAIL}</a></p></div>`)};
+  if(CERTC[code]!==undefined){draw(CERTC[code]);return true}
+  wrap(`<div class="cvc"><p>${t('جارٍ التحقق…','Checking…','正在查询…')}</p></div>`);
+  if(!LIVE){const c=code==='RCB-26-0147'?{demo:1,code,name:t('متدرب تجريبي','Sample Trainee'),program:t(P[22][3],P[22][4]),duration:days(P[22][1]),issued:'2026-10-01'}:null;CERTC[code]=c;setTimeout(()=>{if(curHash==='#cert-'+code)draw(c)},250);return true}
+  fetch('/api/verify?code='+encodeURIComponent(code)).then(r=>r.json()).then(d=>{CERTC[code]=d&&d.cert||null;if(curHash==='#cert-'+code)draw(CERTC[code])}).catch(()=>{if(curHash==='#cert-'+code)draw(null)});
+  return true}
 $('rform').addEventListener('submit',e=>{
   e.preventDefault();
   const f={name:$('f-name'),phone:$('f-phone'),email:$('f-email'),prog:$('f-prog')};let bad=[];
@@ -1786,7 +1809,7 @@ function acPage(){
   <div class="acs"><a href="#acbooked"><i>${I.bk}</i><div><b>${booked.length}</b><span>${t('حجوزاتي وطلباتي','My bookings')}</span></div></a><a href="#acdone"><i>${I.dn}</i><div><b>${done.length}</b><span>${t('دورات أتممتها','Completed')}</span></div></a><a href="#accerts"><i>${I.ce}</i><div><b>${MCERT.length}</b><span>${t('شهاداتي','Certificates')}</span></div></a><a href="#acnews"><i>${I.nw}</i><div><b>${NEWS.length+up.length}</b><span>${t('جديد المركز','News')}</span></div></a></div>
   <section class="acsec" id="acbooked"><h2>${I.bk} ${t('الدورات المحجوزة وطلباتي','Booked courses & requests')}</h2>${booked.length?booked.map(b=>row(acDate(b.date),`<b>${esc(b.t||'')}</b>${b.msg?`<details><summary>${t('التفاصيل','Details')}</summary>${esc(b.msg)}</details>`:''}`,`<span class="pill2${b.st==='done'||b.st==='ok'?' ok':''}">${b.st==='ok'?t('مؤكد','Confirmed'):b.st==='done'?t('تمت المتابعة','Followed up'):t('قيد المراجعة','Under review')}</span>`)).join(''):empty(t('لا توجد حجوزات بعد. الطلبات التي ترسلها من الموقع ببريدك هذا تظهر هنا تلقائياً.','No bookings yet. Requests you send from the site with this email appear here automatically.'))}<div class="acts" style="margin-top:10px"><a class="btn" href="#register">${t('سجّل في دورة','Enrol in a course')}</a></div></section>
   <section class="acsec" id="acdone"><h2>${I.dn} ${t('الدورات التي أتممتها','Completed courses')}</h2>${done.length?done.map(d=>row(acDate(d.date),`<b>${esc(d.t||'')}</b>${d.note?`<span class="acempty">${esc(d.note)}</span>`:''}`,d.code?`<span class="pill2 ok">${t('بشهادة','Certified')}</span>`:'')).join(''):empty(t('تظهر هنا الدورات التي تُتمّها مع المركز.','Courses you complete with the center appear here.'))}</section>
-  <section class="acsec" id="accerts"><h2>${I.ce} ${t('شهاداتي','My certificates')}</h2>${MCERT.length?MCERT.map(c=>row(acDate(c.issued),`<b>${esc(c.program||'')}</b><span class="acempty" dir="ltr">${esc(c.code)}</span>`,`<span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" href="/?cert=${encodeURIComponent(c.code)}#verify">${t('التحقق','Verify')}</a>${/^https:/.test(c.file||'')?`<a class="btn" style="min-height:36px;padding:4px 12px;font-size:13px" href="${esc(c.file)}" target="_blank" rel="noopener">${t('تحميل','Download')}</a>`:''}</span>`)).join(''):empty(t('تظهر هنا شهاداتك الصادرة من المركز متى سُجّلت ببريدك.','Your certificates appear here once issued with your email.'))}</section>
+  <section class="acsec" id="accerts"><h2>${I.ce} ${t('شهاداتي','My certificates')}</h2>${MCERT.length?MCERT.map(c=>row(acDate(c.issued),`<b>${esc(c.program||'')}</b><span class="acempty" dir="ltr">${esc(c.code)}</span>`,`<span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" href="#cert-${encodeURIComponent(c.code)}">${t('التحقق','Verify')}</a>${/^https:/.test(c.file||'')?`<a class="btn" style="min-height:36px;padding:4px 12px;font-size:13px" href="${esc(c.file)}" target="_blank" rel="noopener">${t('تحميل','Download')}</a>`:''}</span>`)).join(''):empty(t('تظهر هنا شهاداتك الصادرة من المركز متى سُجّلت ببريدك.','Your certificates appear here once issued with your email.'))}</section>
   <section class="acsec" id="acnews"><h2>${I.nw} ${t('جديد المركز','Center news')}</h2>
   <div class="acsub"><label class="sw"><input type="checkbox" id="acsubsw"${ME.subscribed?' checked':''}><span></span></label><div><b>${t('يصلني جديد الموقع على بريدي','Email me the site\'s news')}</b><div class="acempty" id="acsubst">${ME.subscribed?t('مشترك في النشرة البريدية','Subscribed to the newsletter'):t('غير مشترك','Not subscribed')}</div></div></div>
   ${up.map(e=>{const p=P[e[0]];return row(`${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`,`<b>${esc(t(p[3],p[4]))}</b><span class="acempty">${esc(t(...(MODES[e[4]]||MODES.h)))}</span>`,`<button class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" type="button" data-reg="${e[0]}">${t('احجز','Book')}</button>`)}).join('')}
@@ -1971,7 +1994,7 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 
 $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
 setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();crLoad();acLoad();setTimeout(()=>setTimeout(()=>featShow(),Math.max(0,FEATD-1200)),1200);if(location.hash==='#field-training')setTimeout(ftOpen,300);
-try{const qc=new URLSearchParams(location.search).get('cert');if(qc){$('cert').value=qc;setTimeout(()=>{$('vform').requestSubmit();document.getElementById('verify').scrollIntoView({block:'center'})},400)}}catch(e){}
+try{const qc=new URLSearchParams(location.search).get('cert');if(qc){const v=qc.toUpperCase().replace(/[\/\\\s_]+/g,'-').replace(/[^A-Z0-9-]/g,'');history.replaceState(null,'',location.pathname+'#cert-'+v);curHash='#cert-'+v;route(true)}}catch(e){}
 if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{if(d&&d.content&&Object.keys(d.content).length)applyContent(d.content)}).catch(()=>{});route(true);
 }
 </script>
