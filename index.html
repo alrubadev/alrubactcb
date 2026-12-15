@@ -64,12 +64,14 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .nav .wrap{display:flex;align-items:center;gap:16px;min-height:68px;padding-inline:max(5vw,16px);max-width:none}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;margin-inline-end:auto}
 .logo{flex:0 1 auto}.logo img{width:auto;height:auto;max-height:50px;max-width:100%}
-.links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
-.links a{display:block;white-space:nowrap;padding:10px 8px;text-decoration:none;font-weight:500;border-radius:6px}.links a:hover{background:var(--card)}
+.links{display:flex;gap:1px;list-style:none;margin:0;padding:0}
+.links a{display:block;white-space:nowrap;padding:10px 7px;text-decoration:none;font-weight:500;border-radius:6px}.links a:hover{background:var(--card)}
 .lang{display:inline-flex;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;overflow:hidden}.lang button{white-space:nowrap;min-width:40px;padding:0 9px;border:0;background:none;color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}.lang button+button{border-inline-start:1px solid var(--line)}.lang button[aria-pressed=true]{background:var(--slate);color:#fff}html.zh body{font-family:'Noto Sans SC','IBM Plex Sans Arabic',system-ui,sans-serif}html.zh h1,html.zh h2,html.zh h3{font-family:'Noto Sans SC',system-ui,sans-serif}
 .burger{display:none;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
 .nav .btn{white-space:nowrap;min-height:44px;padding:8px 16px}
-@media(max-width:1280px){.burger{display:block}.links{display:none;position:absolute;inset-inline:0;top:68px;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px}.links.open{display:flex}.nav .btn{display:none}}
+@media(max-width:1420px){.burger{display:block}.links{display:none;position:absolute;inset-inline:0;top:68px;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px}.links.open{display:flex}}
+@media(max-width:760px){.nav .btn{display:none}}
+@media(max-width:480px){.nav .wrap{gap:6px!important}.burger{width:40px!important;min-width:40px;padding:0!important}.lang button{min-width:32px;padding:0 6px;font-size:13px}.acb{min-height:40px}.acav{width:30px;height:30px}.nav .logo img{max-width:150px;height:auto}}
 </style>
 <nav class="nav" aria-label="main">
   <div class="wrap">
@@ -80,10 +82,12 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
       <li><a href="#services"><span class="ar">الخدمات</span><span class="en">Services</span></a></li>
       <li><a href="#trainers"><span class="ar">المدربون</span><span class="en">Trainers</span></a></li>
       <li><a href="#blog"><span class="ar">المدونة العلمية</span><span class="en">Blog</span></a></li>
+      <li><a href="#opps"><span class="ar">المنح والتدريب</span><span class="en">Opportunities</span></a></li>
       <li><a href="#verify"><span class="ar">التحقق من شهادة</span><span class="en">Verify certificate</span></a></li>
       <li><a href="#contact"><span class="ar">تواصل معنا</span><span class="en">Contact</span></a></li>
     </ul>
     <a class="btn" href="#register"><span class="ar">سجّل الآن</span><span class="en">Register</span></a>
+    <button class="acb" type="button" id="acb" aria-haspopup="dialog"><span class="acav" id="acav"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><span class="acbt" id="acbt"><span class="ar">حسابي</span><span class="en">My account</span></span></button>
     <div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-lg="ar" lang="ar">ع</button><button type="button" data-lg="en">EN</button><button type="button" data-lg="zh" lang="zh-CN">中文</button></div>
     <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
   </div>
@@ -327,8 +331,8 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
       <h2><span class="ar">الدورات القادمة</span><span class="en">Upcoming courses</span></h2>
       <p class="note"><span class="ar">مواعيد توضيحية للمعاينة، تُستبدل بالمواعيد الفعلية قبل النشر.</span><span class="en">Sample dates for this preview, to be replaced with real dates before launch.</span></p>
     </div>
-    <div class="evbar"><span class="trc" id="evcount"></span><div class="trn"><button type="button" id="evprev" aria-label="previous">→</button><button type="button" id="evnext" aria-label="next">←</button></div></div>
-    <div class="evr" id="evs" tabindex="0" aria-label="upcoming courses"></div>
+    <div class="evl" id="evs" aria-label="upcoming courses"></div>
+    <div class="evmore" id="evmore" hidden><button class="btn ghost" type="button" id="evmorebtn" aria-expanded="false"></button></div>
   </div>
 </section>
 <section class="dn" id="delivered" aria-labelledby="dn-h" hidden>
@@ -512,6 +516,162 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
     <button class="btn" type="button" id="csbook"><span class="ar">احجز جلستك</span><span class="en">Book a session</span></button>
   </div>
 </section>
+<section class="band opps" id="opps" aria-labelledby="op-h">
+  <div class="wrap">
+    <div class="head"><span class="eyb"><span class="ar">فرص للطلاب والخريجين</span><span class="en">Opportunities for students &amp; graduates</span></span>
+    <h2 id="op-h"><span class="ar">ابدأ خطوتك القادمة معنا</span><span class="en">Take your next step with us</span></h2></div>
+    <div class="opg">
+      <article class="opc op1"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5"/><path d="M12 4v3"/><circle cx="12" cy="10.5" r="1.6"/></svg></i><div><h3><span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span></h3><p id="ftintro"><span class="ar">تدريب عملي في مواقع التعدين ومصانع المعالجة والمختبرات تحت إشراف مهندسين وجيولوجيين ذوي خبرة، لطلاب السنوات النهائية وحديثي التخرج.</span><span class="en">Hands-on training at mine sites, processing plants and laboratories, supervised by experienced engineers and geologists, for final-year students and fresh graduates.</span></p><button class="btn" type="button" id="ftopen"><span class="ar">قدّم الآن</span><span class="en">Apply now</span></button><span class="opclosed" id="ftclosed" hidden><span class="ar">التقديم مغلق حالياً، تابعنا ليصلك موعد الدفعة القادمة.</span><span class="en">Applications are closed for now. Follow us for the next intake.</span></span></div></article>
+      <article class="opc op2"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg></i><div><h3><span class="ar">المنح الدراسية والدراسة في الخارج</span><span class="en">Scholarships &amp; study abroad</span></h3><p><span class="ar">أحدث المنح المعلنة، وإرشاد كامل في اختيار الجامعة وتجهيز ملف التقديم وخطاب الدافع والاستعداد للمقابلات.</span><span class="en">The latest scholarships, plus full guidance on choosing a university, preparing your application, motivation letter and interviews.</span></p><a class="btn ghost" href="#scholarships"><span class="ar">تصفّح المنح</span><span class="en">Browse scholarships</span></a></div></article>
+    </div>
+  </div>
+</section>
+<style>
+/* حسابي */
+.acb{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:4px 12px 4px 6px;border:1px solid var(--line);border-radius:24px;background:var(--bg);color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+html[dir=rtl] .acb{padding:4px 6px 4px 12px}
+.acb:hover{border-color:var(--gold2)}
+.acav{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--slate);color:#f5ad48;font:700 15px "Readex Pro",sans-serif;flex:none}
+.acb.in .acav{background:#f5ad48;color:#16362d}
+@media(max-width:1520px){.acbt{display:none}.acb,html[dir=rtl] .acb{padding:5px}}
+.acdlg{width:min(520px,calc(100vw - 20px))}
+.acw{padding:18px 20px 20px;display:grid;gap:12px}
+.actabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.actabs button{min-height:44px;border:0;background:var(--bg);color:var(--ink);font:600 15px inherit;font-family:inherit;cursor:pointer}
+.actabs button[aria-pressed=true]{background:var(--slate);color:#fff}
+.acw label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.acw input,.acw select,.rvf .ph select{font:inherit;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.ph{display:flex;gap:6px;direction:ltr}.ph select{flex:0 0 auto;max-width:46%}.ph input{flex:1;min-width:0}
+.acnote{font-size:13px;color:var(--mut);background:color-mix(in srgb,#f5ad48 12%,var(--bg));border-inline-start:3px solid #f5ad48;padding:8px 10px;border-radius:6px;line-height:1.6}
+.acchk{flex-direction:row!important;align-items:center;gap:8px!important}.acchk input{min-height:0;width:18px;height:18px}
+.accode{font:700 28px/1 "Readex Pro",monospace!important;letter-spacing:10px;text-align:center;direction:ltr}
+.aclink{background:none;border:0;color:var(--gold);font:600 14px inherit;font-family:inherit;cursor:pointer;text-decoration:underline;padding:4px}
+.aclink:disabled{color:var(--mut);text-decoration:none;cursor:default}
+.acok{color:#2f7d5b;font-weight:600}
+/* صفحة الحساب */
+.acp{max-width:1000px;margin-inline:auto}
+.achd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:20px;border-radius:14px;background:linear-gradient(120deg,#16362d,#2c5240 60%,#5c5a1c);color:#fff;margin:10px 0 16px}
+html[dir=rtl] .achd{background:linear-gradient(240deg,#16362d,#2c5240 60%,#5c5a1c)}
+.achd .big{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#f5ad48;color:#16362d;font:700 28px "Readex Pro",sans-serif;flex:none}
+.achd h1{color:#fff!important;font-size:clamp(20px,3vw,26px);margin:0}.achd p{margin:2px 0 0;color:#d9e6e2;font-size:14px}
+.achd .sp{flex:1}.achd .btn.ghost{color:#fff;border-color:#ffffff66}
+.acs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.acs a{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:var(--bg)}
+.acs a:hover{border-color:var(--gold2)}
+.acs i{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,#f5ad48 18%,transparent);color:#a0700a;flex:none}
+.acs b{display:block;font:700 22px/1 "Readex Pro",sans-serif}.acs span{font-size:13px;color:var(--mut)}
+.acsec{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--bg);scroll-margin-top:90px}
+.acsec h2{font-size:19px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.acrow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.acrow:first-of-type{border-top:0}
+.acrow .d{flex:none;font-size:12.5px;color:var(--mut);min-width:86px}
+.acrow .x{flex:1;min-width:0}.acrow .x b{display:block}.acrow details{font-size:13px;color:var(--mut);white-space:pre-line}
+.pill2{flex:none;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px;background:color-mix(in srgb,#f5ad48 20%,transparent);color:#8a5a00}
+.pill2.ok{background:#2f7d5b22;color:#2f7d5b}
+.acempty{color:var(--mut);font-size:14px;margin:4px 0}
+.acsub{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:10px;background:var(--card)}
+.sw{position:relative;width:50px;height:28px;flex:none}.sw input{position:absolute;inset:0;opacity:0;cursor:pointer;margin:0}
+.sw span{position:absolute;inset:0;border-radius:20px;background:#b9c4c1;transition:.2s}.sw span::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:#2f7d5b}.sw input:checked+span::after{inset-inline-start:25px}
+.acform[hidden]{display:none!important}.acform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.acform .w{grid-column:1/-1}
+.acform label{display:flex;flex-direction:column;gap:4px;font-size:14px}.acform input,.acform select{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+@media(max-width:700px){.acs{grid-template-columns:repeat(2,minmax(0,1fr))}.acform{grid-template-columns:1fr}.acrow{flex-wrap:wrap}.acrow .d{min-width:0;width:100%}}
+/* فرص */
+.opps{background:var(--card)}
+.opps .eyb{color:var(--gold);font-weight:700;font-size:14px}
+.opg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.opc{position:relative;display:flex;gap:16px;padding:22px;border-radius:16px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+.opc::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:linear-gradient(#16362d,#f5ad48)}
+.opc i{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#16362d;color:#f5ad48;flex:none}
+.op2 i{background:#f5ad48;color:#16362d}
+.opc h3{font-size:19px;margin:0 0 6px}.opc p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.7}
+.btn[hidden],.acb[hidden]{display:none!important}
+.opclosed{display:block;font-size:14px;color:#a0700a;font-weight:600}.opclosed[hidden]{display:none}
+.svc .mmore .btn{color:#fff;border-color:#ffffff70}
+.opps .head{display:block}
+@media(max-width:760px){.opg{grid-template-columns:1fr}.opc{padding:16px;gap:12px}.opc i{width:48px;height:48px}}
+.ftdlg{width:min(720px,calc(100vw - 20px))}
+.ftsame{font-size:12.5px;color:var(--mut)}.ftsame label{flex-direction:row!important;align-items:center;gap:6px!important;font-size:12.5px!important}
+/* الدورات القادمة: صفوف عريضة قصيرة */
+.evl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px}
+.evw{position:relative;display:flex;align-items:center;gap:12px;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;background:var(--bg);cursor:pointer;transition:transform .15s,box-shadow .15s;min-width:0}
+.evw:hover,.evw:focus-visible{transform:translateY(-2px);box-shadow:0 8px 20px #16362d1a}
+.evw .calb{width:50px}.evw .calb b{font-size:20px}
+.evw .evimg{width:46px;height:46px;flex:none}
+.evx{flex:1;min-width:0;display:grid;gap:1px}
+.evx h3{font-size:14.5px;line-height:1.4;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evx p{margin:0;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evx .r1{display:flex;align-items:center;gap:8px;min-width:0}
+.evw .btn{flex:none;min-height:38px;padding:6px 14px;font-size:13.5px}
+.evmore{text-align:center;margin-top:14px}
+@media(max-width:900px){.evl{grid-template-columns:1fr}}
+@media(max-width:520px){.evw{gap:9px;padding:8px 9px}.evw .evimg,.evw .evtag{display:none}.evw .calb{width:46px}.evw .calb b{font-size:18px}.evw .soon{white-space:nowrap;font-size:10.5px}.evw .btn{padding:5px 9px;font-size:12px;min-height:34px}.evx h3{font-size:14px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+/* زر المزيد للهاتف */
+.mmore{text-align:center;margin-top:12px}
+/* نافذة الحدث المميز */
+.fe{width:min(560px,calc(100vw - 20px));padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #000a}
+.fe::backdrop{background:#0d241ecc;backdrop-filter:blur(2px)}
+.fe[open]{animation:fein .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes fein{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.fem{position:relative;aspect-ratio:16/9;overflow:hidden;background:#16362d}
+.fem::before{content:"";position:absolute;inset:-30px;background:var(--fbg,none) center/cover;filter:blur(22px) brightness(.6);transform:scale(1.1)}
+.fem img{position:relative;width:100%;height:100%;object-fit:contain;animation:kb 14s ease-in-out infinite alternate;transform-origin:60% 40%}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.16) translate(-2%,2%)}}
+.fem::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 45%,#0d241ee6)}
+.fesw{position:absolute;inset:0;z-index:1;background:linear-gradient(105deg,transparent 35%,#ffffff3a 50%,transparent 65%);transform:translateX(-100%);animation:sw 3.4s ease-in-out 1s infinite}
+@keyframes sw{60%,100%{transform:translateX(100%)}}
+.feb{position:absolute;z-index:2;top:14px;inset-inline-start:14px;display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:20px;background:#f5ad48;color:#16362d;font:700 13px "Readex Pro",sans-serif;box-shadow:0 4px 14px #0005}
+.feb i{width:8px;height:8px;border-radius:50%;background:#c0392b;animation:pulse 1.2s ease-in-out infinite}
+.fecd{position:absolute;z-index:2;bottom:12px;inset-inline-start:14px;color:#fff;font:700 15px "Readex Pro",sans-serif;text-shadow:0 2px 8px #000a}
+.fecd:empty{display:none}
+.fex{position:absolute;z-index:2;top:10px;inset-inline-end:10px;width:40px;height:40px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:22px;cursor:pointer}
+.fet{padding:16px 20px 20px}
+.fed{margin:0;color:var(--gold);font-weight:700;font-size:14px}
+.fet h2{font-size:clamp(20px,3.2vw,25px);margin:4px 0 6px;line-height:1.35}
+.fet p#fetxt{margin:0 0 14px;color:var(--mut);line-height:1.7}
+.feact{display:flex;gap:10px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){.fem img,.fesw,.fe[open]{animation:none}}
+/* صفحة المنح */
+.schp{max-width:1100px;margin-inline:auto}
+.schhero{position:relative;padding:26px;border-radius:18px;background:linear-gradient(120deg,#16362d,#24483b 55%,#7d6a14);color:#fff;margin:10px 0 18px;overflow:hidden}
+html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d6a14)}
+.schhero::after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:220px;height:220px;border-radius:50%;border:28px solid #f5ad4826}
+.schhero h1{color:#fff!important;font-size:clamp(23px,3.6vw,34px);margin:4px 0 8px}.schhero p{color:#dbe7e3;max-width:720px;margin:0 0 14px;line-height:1.8}
+.schhero .eyb{color:#f5ad48;font-weight:700}
+.schhelp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.schhelp div{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:14.5px;line-height:1.6}
+.schhelp b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f5ad48;color:#16362d;flex:none;font:700 14px "Readex Pro",sans-serif}
+.schf{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.schg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.scc{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
+.scc .im{position:relative;aspect-ratio:16/8;background:linear-gradient(120deg,#16362d,#5c5a1c);display:grid;place-items:center;color:#f5ad48}
+.scc .im img{width:100%;height:100%;object-fit:cover}
+.scc .im .fl{position:absolute;bottom:8px;inset-inline-start:10px;padding:3px 10px;border-radius:20px;background:#fff;color:#16362d;font-size:12.5px;font-weight:700}
+.scc .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.scc h3{font-size:16px;margin:0;line-height:1.45}.scc p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.6}
+.scc .tg{display:flex;gap:6px;flex-wrap:wrap}.scc .tg span{font-size:12px;font-weight:600;padding:2px 9px;border-radius:20px;background:var(--card)}
+.scc .tg .fu{background:#2f7d5b22;color:#2f7d5b}.scc .tg .dl{background:color-mix(in srgb,#f5ad48 22%,transparent);color:#8a5a00}.scc .tg .cl{background:#c0392b1f;color:#c0392b}
+.scc .ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}.scc .ac .btn{min-height:38px;padding:6px 12px;font-size:13.5px}
+.schform{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:6px;scroll-margin-top:90px}
+.schform h2{margin:12px 16px 0;font-size:21px}.schform>p{margin:4px 16px 0;color:var(--mut)}
+@media(max-width:900px){.schg{grid-template-columns:repeat(2,minmax(0,1fr))}.schhelp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.schg,.schhelp{grid-template-columns:1fr}.schhero{padding:18px}}
+/* ضبط الهاتف */
+@media(max-width:640px){
+  .tdeps,#tdeps{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+  #tdeps .chip{flex:none}
+  #trs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;gap:10px}
+  #trs>*{min-width:0}
+  #trs .tc[hidden]{display:none}
+  .trnav,#trprev,#trnext{display:none!important}
+  #svgrid>[hidden]{display:none!important}
+  .crc img,.crc .im{aspect-ratio:16/9!important;height:auto!important;max-height:200px;object-fit:cover}
+  .dnbar{grid-template-columns:1fr!important}
+  .dnshow{min-width:0}
+  .rvf{grid-template-columns:1fr!important}
+  .rvf .w{grid-column:auto}
+}
+</style>
 <dialog class="pm csdlg" id="csdlg" aria-labelledby="csdh"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">مستشارك المهني</span><span class="en">Your career advisor</span></span><h2 id="csdh" style="margin:4px 0 0;font-size:20px"><span class="ar">احجز جلسة استشارية</span><span class="en">Book an advisory session</span></h2></div><button class="pmx" type="button" id="csx" aria-label="close">×</button></div>
   <form class="rvf" id="csform" novalidate>
     <label><span><span class="ar">الاسم</span><span class="en">Name</span></span><input id="cs-name" maxlength="120" required autocomplete="name"></label>
@@ -526,6 +686,24 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
     <div class="w rvfe"><button class="btn" type="submit"><span class="ar">إرسال طلب الحجز</span><span class="en">Send booking request</span></button><p class="err" id="cserr" aria-live="polite"></p></div>
   </form>
 </dialog>
+<dialog class="pm acdlg" id="acdlg" aria-labelledby="ach"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">حسابك في موقع الربى</span><span class="en">Your Al-Ruba account</span></span><h2 id="ach" style="margin:4px 0 0;font-size:20px"></h2></div><button class="pmx" type="button" data-acx aria-label="close">×</button></div><div id="acbody"></div></dialog>
+<dialog class="pm ftdlg" id="ftdlg" aria-labelledby="fth"><div class="pmh" style="--c:#2f7d5b"><div><span class="tag"><span class="ar">فرص للطلاب والخريجين</span><span class="en">For students &amp; graduates</span></span><h2 id="fth" style="margin:4px 0 0;font-size:20px"><span class="ar">طلب تدريب ميداني عملي</span><span class="en">Field training application</span></h2></div><button class="pmx" type="button" data-ftx aria-label="close">×</button></div>
+  <form class="rvf" id="ftform" novalidate>
+    <label class="w"><span><span class="ar">الاسم الكامل</span><span class="en">Full name</span> *</span><input id="ft-name" maxlength="120" required autocomplete="name"></label>
+    <label><span><span class="ar">الجامعة</span><span class="en">University</span> *</span><input id="ft-uni" maxlength="160" required></label>
+    <label><span><span class="ar">التخصص</span><span class="en">Major</span> *</span><input id="ft-major" maxlength="160" required></label>
+    <label><span><span class="ar">سنة التخرج</span><span class="en">Graduation year</span> *</span><select id="ft-year" required></select></label>
+    <label><span><span class="ar">المنطقة / المدينة</span><span class="en">Region / city</span> *</span><input id="ft-region" maxlength="120" required></label>
+    <label><span><span class="ar">رقم الهاتف</span><span class="en">Phone number</span> *</span><span class="ph"><select id="ft-cc1" class="ccs" aria-label="country code"></select><input id="ft-phone" type="tel" dir="ltr" inputmode="tel" maxlength="16" required autocomplete="tel-national"></span></label>
+    <label><span><span class="ar">رقم الواتساب</span><span class="en">WhatsApp number</span> *</span><span class="ph"><select id="ft-cc2" class="ccs" aria-label="country code"></select><input id="ft-wa" type="tel" dir="ltr" inputmode="tel" maxlength="16" required></span><small class="ftsame"><label><input type="checkbox" id="ft-same"> <span class="ar">نفس رقم الهاتف</span><span class="en">Same as phone</span></label></small></label>
+    <label class="w"><span><span class="ar">البريد الإلكتروني</span><span class="en">Email</span> *</span><input id="ft-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
+    <label class="w"><span><span class="ar">مجال التدريب المفضّل</span><span class="en">Preferred training area</span></span><select id="ft-area"></select></label>
+    <label class="w"><span><span class="ar">سيرة مختصرة عنك (اختياري)</span><span class="en">Short bio (optional)</span></span><textarea id="ft-bio" rows="3" maxlength="1500"></textarea></label>
+    <input type="text" id="ft-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="w rvfe"><button class="btn" type="submit"><span class="ar">إرسال الطلب</span><span class="en">Send application</span></button><p class="err" id="fterr" aria-live="polite"></p></div>
+  </form>
+</dialog>
+<dialog class="fe" id="fedlg" aria-labelledby="feh"><div class="fem"><img id="feimg" alt=""><span class="fesw" aria-hidden="true"></span><span class="feb"><i></i><span class="ar">الحدث الأبرز</span><span class="en">Featured event</span></span><span class="fecd" id="fecd"></span><button class="fex" type="button" data-fex aria-label="close">×</button></div><div class="fet"><p class="fed" id="fedate"></p><h2 id="feh"></h2><p id="fetxt"></p><div class="feact"><a class="btn" id="fego" href="#register"></a><button class="btn ghost" type="button" data-fex><span class="ar">لاحقاً</span><span class="en">Later</span></button></div></div></dialog>
 <style>
 .cs{padding:14px max(5vw,16px);background:linear-gradient(90deg,color-mix(in srgb,#16362d 8%,var(--bg)),color-mix(in srgb,#f5ad48 12%,var(--bg)));border-block:1px solid color-mix(in srgb,#c3a338 30%,transparent)}
 .csbar{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
@@ -671,7 +849,7 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 .form [aria-invalid=true]{border-color:#c8452f}
 .fend{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .err{color:#c8452f;font-size:14px}
-.done{padding:20px;border:2px solid var(--gold2);border-radius:10px;display:grid;gap:12px;background:var(--bg)}
+.done{padding:20px;border:2px solid var(--gold2);border-radius:10px;display:grid;gap:12px;background:var(--bg)}.done[hidden]{display:none}
 .done pre{white-space:pre-wrap;margin:0;font:15px/1.7 inherit;font-family:inherit;background:var(--card);padding:14px;border-radius:6px}
 @media(max-width:900px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.form{grid-template-columns:1fr}.form .s2{grid-column:auto}}
@@ -945,17 +1123,11 @@ function progs(){
   pAll=false;limitProgs();
 }
 const dleft=n=>t(n===0?'يبدأ اليوم':n===1?'يبدأ غداً':n===2?'يبدأ بعد يومين':n<=10?`يبدأ بعد ${n} أيام`:`يبدأ بعد ${n} يوماً`,n===0?'Starts today':n===1?'Starts tomorrow':`Starts in ${n} days`);
-function evs(){
-  const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const up=E.filter(e=>new Date(e[1],e[2]-1,e[3])>=today);
-  $('evcount').textContent=up.length?t(`${up.length} دورات قادمة · حرّك يميناً ويساراً`,`${up.length} upcoming courses · scroll sideways`):'';
-  $('evs').innerHTML=up.length?up.map(e=>{const p=P[e[0]],c=C[p[0]],n=Math.round((new Date(e[1],e[2]-1,e[3])-today)/864e5);return `<article class="evc" data-pd="${e[0]}" role="button" tabindex="0" style="--c:${c[2]}"><div class="evtop"><div class="calb"><span class="m">${MO[lang][e[2]-1]}</span><b>${e[3]}</b><span class="y">${e[1]}</span></div>${PIMG[e[0]]?`<img class="evimg" src="${esc(pimg(e[0]))}" alt="" loading="lazy">`:''}</div><span class="soon">${dleft(n)}</span><span class="evtag">${esc(t(c[0],c[1]))}</span><h3>${esc(t(p[3],p[4]))}</h3><p>${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${esc(t(...MODES[e[4]]))}</p><div class="evbtns"><span class="mor">${t('المزيد','More')}<b aria-hidden="true">${t('←','→')}</b></span><button class="btn ghost" type="button" data-reg="${e[0]}">${t('احجز مقعدك','Book a seat')}</button></div></article>`}).join(''):`<p class="empty" style="flex-basis:100%">${t('لا توجد مواعيد معلنة حالياً، راسلنا لمعرفة الدفعة القادمة.','No dates announced right now. Message us about the next intake.')}</p>`;
-}
-const ph=(r,cls)=>{const nm=t(...r.n).replace(/^(د\.|م\.|Dr\.|Eng\.)\s*/,'');return tphoto(r)?`<img class="${cls}" src="${esc(tphoto(r))}" alt="${esc(t(...r.n))}" loading="lazy">`:`<span class="${cls} ini" aria-hidden="true">${esc(nm.charAt(0))}</span>`};
+const ph=(r,cls)=>{const nm=t(...r.n).replace(/^(أ\.د\.|أ\.م\.|د\.|م\.|أ\.|جيو\.|Prof\.|Dr\.|Eng\.|Geo\.)\s*/,'');return tphoto(r)?`<img class="${cls}" src="${esc(tphoto(r))}" alt="${esc(t(...r.n))}" loading="lazy">`:`<span class="${cls} ini" aria-hidden="true">${esc(nm.charAt(0))}</span>`};
 function trs(){
   $('tdeps').innerHTML=Object.entries(TD).map(([k,v])=>`<button class="chip" type="button" data-td="${k}" aria-pressed="${tdep===k}">${t(...v)}</button>`).join('');
   const TL=T.filter(r=>tdep==='all'||r.d===tdep);$('trcount').textContent=t(TL.length+' مدرباً · حرّك يميناً ويساراً لرؤية البقية',TL.length+' trainers · scroll sideways to see more');$('trs').scrollLeft=0;
-  $('trs').innerHTML=TL.map(r=>`<a class="tc" href="#trainer-${r.s}">${ph(r,'av')}<b>${esc(t(...r.n))}</b><span class="r">${esc(t(...r.r))}</span><span class="yr">${r.y?esc(r.y)+' '+t('سنة خبرة','years of experience')+' · ':''}<u>${t('السيرة الكاملة','Full profile')}</u></span></a>`).join('');
+  $('trs').innerHTML=TL.map(r=>`<a class="tc" href="#trainer-${r.s}">${ph(r,'av')}<b>${esc(t(...r.n))}</b><span class="r">${esc(t(...r.r))}</span><span class="yr">${r.y?esc(r.y)+' '+t('سنة خبرة','years of experience')+' · ':''}<u>${t('السيرة الكاملة','Full profile')}</u></span></a>`).join('');if(typeof mobLimits==='function')mobLimits();
 }
 function prof(){
   const m=curHash.match(/^#trainer-([a-z0-9-]+)$/),i=m?T.findIndex(r=>r.s===m[1]):-1;
@@ -1021,6 +1193,8 @@ function route(scroll){
   else if((m=h.match(/^#post-([a-z0-9-]+)$/))&&postPage(m[1]))on='blogpage';
   else if((m=h.match(/^#done-([a-z0-9-]+)$/))&&donePage(m[1]))on='blogpage';
   else if((m=h.match(/^#course-([a-z0-9-]+)$/))&&coursePage(m[1]))on='blogpage';
+  else if(h==='#account'&&acPage())on='blogpage';
+  else if(h==='#scholarships'&&schPage())on='blogpage';
   document.body.classList.toggle('pg',!!on);
   for(const id of ['profile','blogpage'])$(id).classList.toggle('on',id===on);
   if(on){if(scroll)window.scrollTo(0,0);return}
@@ -1100,10 +1274,10 @@ function staticZh(){
 }
 function setLang(l){
   lang=l;const h=document.documentElement;h.lang=l==='zh'?'zh-CN':l;h.dir=l==='ar'?'rtl':'ltr';h.classList.toggle('en',l!=='ar');h.classList.toggle('zh',l==='zh');staticZh();
-  $('trprev').textContent=$('evprev').textContent=t('→','←');$('evnext').textContent=t('←','→');$('trnext').textContent=t('←','→');document.title=t('مركز الربى للتدريب','Al-Ruba Training Center');document.querySelectorAll('[data-lg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===l));
+  $('trprev').textContent=t('→','←');$('trnext').textContent=t('←','→');document.title=t('مركز الربى للتدريب','Al-Ruba Training Center');document.querySelectorAll('[data-lg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===l));
   try{localStorage.setItem('rb-lang',l)}catch(e){}
   try{const u=new URL(location.href);if(l!=='ar')u.searchParams.set('lang',l);else u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
-  tDate();wisdom();crRender();if($('cs-topic'))csSel();gmLbl();rvSel();rvRender();dnRender();cats();selects();progs();evs();trs();svs();blogHome();ticker();route(false);$('vres').innerHTML='';$('done').hidden=true;$('rform').hidden=false;
+  tDate();wisdom();crRender();if($('cs-topic'))csSel();gmLbl();rvSel();rvRender();dnRender();cats();selects();progs();evs();trs();svs();acNav();ftSel();mobLimits();blogHome();ticker();route(false);$('vres').innerHTML='';$('done').hidden=true;$('rform').hidden=false;
 }
 document.addEventListener('click',e=>{
   const bk=e.target.closest('[data-back]');if(bk){let prev=STK.pop();if(prev===undefined||prev===curHash||prev===''||prev==='#top')prev=bk.dataset.back;go(prev||'#top',true);return}
@@ -1127,7 +1301,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset){if
 const trMove=dir=>{const el=$('trs'),c=el.firstElementChild;if(!c)return;const w=(c.getBoundingClientRect().width+16)*Math.max(1,Math.floor(el.clientWidth/(c.getBoundingClientRect().width+16)));const rtl=document.documentElement.dir==='rtl';el.scrollBy({left:(dir>0?1:-1)*(rtl?-w:w),behavior:'smooth'})};
 const carMove=(id,dir)=>{const el=$(id),c=el.firstElementChild;if(!c)return;const cw=c.getBoundingClientRect().width+16,w=cw*Math.max(1,Math.floor(el.clientWidth/cw));el.scrollBy({left:(dir>0?1:-1)*(document.documentElement.dir==='rtl'?-w:w),behavior:'smooth'})};
 $('trnext').addEventListener('click',()=>trMove(1));$('trprev').addEventListener('click',()=>trMove(-1));
-$('evnext').addEventListener('click',()=>carMove('evs',1));$('evprev').addEventListener('click',()=>carMove('evs',-1));
+
 $('trs').addEventListener('keydown',e=>{const rtl=document.documentElement.dir==='rtl';if(e.key==='ArrowLeft'){e.preventDefault();trMove(rtl?1:-1)}if(e.key==='ArrowRight'){e.preventDefault();trMove(rtl?-1:1)}});
 $('pmorebtn').addEventListener('click',()=>{pAll=!pAll;limitProgs();if(!pAll)$('programs').scrollIntoView()});
 const progRO=new ResizeObserver(()=>limitProgs());progRO.observe($('progs'));
@@ -1262,7 +1436,8 @@ function applyContent(c){if(!c||typeof c!=='object')return;
   if(Array.isArray(c.DONE))window.DONE=c.DONE;
   if(Array.isArray(c.QUOTES))QUOTES.splice(0,QUOTES.length,...c.QUOTES);if(c.SET)QSET=c.SET;
   if(Array.isArray(c.POSTS)){POSTS=c.POSTS;CPOSTS=true}
-  applySet(c.SET);
+  if(c.SCH&&typeof c.SCH==='object')SCH=c.SCH;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
+  applySet(c.SET);ftApply(c.SET);
   $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
   setLang(lang);if(CPOSTS){$('blog-home').hidden=!POSTS.length}
 }
@@ -1288,7 +1463,7 @@ let CRS=[];const CRDEMO=!LIVE;
 const crImg=c=>c.info.img||(PIMG[c.info.p]?pimg(c.info.p):'assets/logo-full.png');
 const crTr=c=>T.find(x=>x.s===c.info.tr);
 function crCard(c){const tr=crTr(c),n=(c.lessons||[]).length;return `<a class="crc" href="#course-${esc(c.id)}"><span class="ci"><img src="${esc(crImg(c))}" alt="" loading="lazy">${c.demo?`<span class="demo">${t('نموذج','Sample','示例')}</span>`:''}<span class="lk">🔒 ${t('للمسجلين بكود','Code required','需访问码')}</span></span><span class="cb"><h3>${esc(t(...(c.info.t||['',''])))}</h3>${tr?`<span class="m">${esc(t(...tr.n))}</span>`:''}<span class="m">${n} ${t('درس','lessons','节课')}${c.info.dur?` · ${esc(t(...c.info.dur))}`:''}</span></span></a>`}
-function crRender(){const sec=$('courses');if(!CRS.length){sec.hidden=true;return}sec.hidden=false;$('crsl').innerHTML=CRS.map(crCard).join('')}
+function crRender(){const sec=$('courses');if(!CRS.length){sec.hidden=true;return}sec.hidden=false;$('crsl').innerHTML=CRS.map(crCard).join('');if(typeof mobLimits==='function')mobLimits()}
 function crLoad(){if(CRDEMO){CRS=[{id:'sample',demo:1,info:{t:['كورس تجريبي: أساسيات معالجة الذهب بطريقة CIL','Sample course: CIL gold processing basics'],d:['هذا مثال لشكل الكورس المسجل. تضيف الكورسات الحقيقية ودروسها وأكواد الدخول من لوحة التحكم.','A sample of how a recorded course looks. Real courses, lessons and access codes are added from the admin panel.'],p:22,tr:'mohamed-alhadi'},lessons:[{t:['مقدمة الكورس','Course introduction'],dur:'08:12'},{t:['تحضير الخام والطحن','Ore preparation and grinding'],dur:'21:40'},{t:['ملف المحاضرة (PDF)','Lecture notes (PDF)'],kind:'file'}]}];crRender();return}
   fetch('/api/courses').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{CRS=(d&&d.courses)||[];crRender();if(/^#(course|trainer)-/.test(curHash))route(false)}).catch(()=>{})}
 function embedUrl(u){try{const x=new URL(u);const h=x.hostname.replace(/^www\./,'');let m;
@@ -1364,8 +1539,258 @@ $('rform').addEventListener('submit',e=>{
   const old=sb.innerHTML;sb.disabled=true;sb.textContent=t('جارٍ الإرسال…','Sending…');
   api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?ok():alt(true)).catch(()=>alt(true)).finally(()=>{sb.disabled=false;sb.innerHTML=old});
 });
+
+/* ---- عرض الهاتف: عنصران ثم «المزيد» ---- */
+const MQ=matchMedia('(max-width:640px)'),MALL={};
+function mlimit(id,n,key,lbl){const g=$(id);if(!g)return;const items=[...g.children];let b=document.getElementById(id+'-more');
+  const on=MQ.matches&&items.length>n;items.forEach((c,k)=>{c.hidden=on&&!MALL[key]&&k>=n});
+  if(!on){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.className='mmore';b.id=id+'-more';g.after(b)}
+  b.innerHTML=`<button class="btn ghost" type="button" aria-expanded="${!!MALL[key]}">${MALL[key]?t('عرض أقل','Show less')+' <b>↑</b>':lbl(items.length-n)+' <b>↓</b>'}</button>`;
+  b.firstChild.onclick=()=>{MALL[key]=!MALL[key];mlimit(id,n,key,lbl);if(!MALL[key])g.closest('section').scrollIntoView({block:'start'})};
+}
+function mobLimits(){
+  mlimit('trs',2,'tr',n=>t(`المزيد من المدربين (${n})`,`More trainers (${n})`));
+  mlimit('svgrid',3,'sv',n=>t(`المزيد من الخدمات (${n})`,`More services (${n})`));
+  mlimit('crsl',2,'cr',n=>t(`المزيد من الكورسات (${n})`,`More courses (${n})`));
+  if(MQ.matches)$('trcount').textContent=t(`${$('trs').children.length} مدرباً`,`${$('trs').children.length} trainers`);
+}
+MQ.addEventListener('change',()=>{trs();mobLimits()});
+
+/* ---- الدورات القادمة: صفوف عريضة، 4 في الواجهة ثم «عرض الكل» ---- */
+let evAll=false;const EVN=4;
+function evs(){
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const up=E.filter(e=>P[e[0]]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]));
+  const L=evAll?up:up.slice(0,EVN);
+  $('evs').innerHTML=L.length?L.map(e=>{const p=P[e[0]],c=C[p[0]],n=Math.round((new Date(e[1],e[2]-1,e[3])-today)/864e5);
+    return `<article class="evw" data-pd="${e[0]}" role="button" tabindex="0" style="--c:${c[2]}"><div class="calb"><span class="m">${MO[lang][e[2]-1]}</span><b>${e[3]}</b><span class="y">${e[1]}</span></div>${PIMG[e[0]]?`<img class="evimg" src="${esc(pimg(e[0]))}" alt="" loading="lazy">`:''}<div class="evx"><div class="r1"><span class="evtag">${esc(t(c[0],c[1]))}</span><span class="soon">${dleft(n)}</span></div><h3>${esc(t(p[3],p[4]))}</h3><p>${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</p></div><button class="btn ghost" type="button" data-reg="${e[0]}">${t('احجز مقعدك','Book a seat')}</button></article>`}).join(''):`<p class="empty" style="grid-column:1/-1">${t('لا توجد مواعيد معلنة حالياً، راسلنا لمعرفة الدفعة القادمة.','No dates announced right now. Message us about the next intake.')}</p>`;
+  $('evmore').hidden=up.length<=EVN;const b=$('evmorebtn');b.setAttribute('aria-expanded',evAll);
+  b.innerHTML=evAll?`${t('عرض أقل','Show less')} <b>↑</b>`:`${t('عرض كل الدورات القادمة','See all upcoming courses')} (${up.length}) <b>↓</b>`;
+}
+$('evmorebtn').addEventListener('click',()=>{evAll=!evAll;evs();if(!evAll)$('calendar').scrollIntoView({block:'start'})});
+
+/* ---- رموز الدول للهاتف ---- */
+const CC=[['+249','🇸🇩','السودان','Sudan'],['+966','🇸🇦','السعودية','Saudi Arabia'],['+20','🇪🇬','مصر','Egypt'],['+971','🇦🇪','الإمارات','UAE'],['+974','🇶🇦','قطر','Qatar'],['+965','🇰🇼','الكويت','Kuwait'],['+968','🇴🇲','عُمان','Oman'],['+973','🇧🇭','البحرين','Bahrain'],['+962','🇯🇴','الأردن','Jordan'],['+218','🇱🇾','ليبيا','Libya'],['+211','🇸🇸','جنوب السودان','South Sudan'],['+235','🇹🇩','تشاد','Chad'],['+251','🇪🇹','إثيوبيا','Ethiopia'],['+291','🇪🇷','إريتريا','Eritrea'],['+967','🇾🇪','اليمن','Yemen'],['+964','🇮🇶','العراق','Iraq'],['+963','🇸🇾','سوريا','Syria'],['+961','🇱🇧','لبنان','Lebanon'],['+970','🇵🇸','فلسطين','Palestine'],['+212','🇲🇦','المغرب','Morocco'],['+213','🇩🇿','الجزائر','Algeria'],['+216','🇹🇳','تونس','Tunisia'],['+222','🇲🇷','موريتانيا','Mauritania'],['+252','🇸🇴','الصومال','Somalia'],['+253','🇩🇯','جيبوتي','Djibouti'],['+90','🇹🇷','تركيا','Turkey'],['+60','🇲🇾','ماليزيا','Malaysia'],['+86','🇨🇳','الصين','China'],['+91','🇮🇳','الهند','India'],['+92','🇵🇰','باكستان','Pakistan'],['+234','🇳🇬','نيجيريا','Nigeria'],['+254','🇰🇪','كينيا','Kenya'],['+44','🇬🇧','المملكة المتحدة','United Kingdom'],['+49','🇩🇪','ألمانيا','Germany'],['+33','🇫🇷','فرنسا','France'],['+1','🇺🇸','أمريكا وكندا','USA & Canada'],['+61','🇦🇺','أستراليا','Australia']];
+const ccOpts=sel=>CC.map(([c,f,a,e])=>`<option value="${c}"${c===sel?' selected':''} title="${esc(t(a,e))}">${f} ${c} ${esc(t(a,e))}</option>`).join('');
+const fillCC=(id,def)=>{const el=$(id);if(!el)return;const v=el.value||def||'+249';el.innerHTML=ccOpts(v)};
+const digits=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
+const EMRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/* ---- حسابات الزوار ---- */
+let ME=null,MREQ=[],MCERT=[],MTOK='';try{MTOK=localStorage.getItem('ctcb-mtok')||''}catch(e){}
+const AC={v:'up',email:'',until:0,msg:''};
+const acApi=(path,o={})=>fetch('/api/account/'+path,{method:o.method||'GET',headers:{'content-type':'application/json',...(MTOK?{authorization:'Bearer '+MTOK}:{})},body:o.json?JSON.stringify(o.json):undefined}).then(async r=>{let j={};try{j=await r.json()}catch(e){}return {status:r.status,...j}}).catch(()=>({ok:false,error:'net'}));
+const USER_SVG=$('acav').innerHTML;
+function acNav(){const b=$('acb');b.classList.toggle('in',!!ME);
+  $('acav').innerHTML=ME?esc((ME.name||'?').trim().charAt(0)):USER_SVG;
+  $('acbt').textContent=ME?ME.name.trim().split(/\s+/)[0]:t('حسابي','My account');
+  b.setAttribute('aria-label',ME?t('حسابي','My account'):t('إنشاء حساب أو دخول','Create account or sign in'));}
+function acPrefill(){if(!ME)return;const ph=(ME.cc||'')+(ME.phone||'');
+  [['f-name',ME.name],['f-phone',ph],['f-email',ME.email],['cs-name',ME.name],['cs-phone',ph],['cs-email',ME.email],['ft-name',ME.name],['ft-phone',ME.phone],['ft-email',ME.email],['sc-name',ME.name],['sc-phone',ME.phone],['sc-email',ME.email]].forEach(([id,v])=>{const el=$(id);if(el&&!el.value&&v)el.value=v});
+  ['ft-cc1','sc-cc'].forEach(id=>{const el=$(id);if(el&&ME.cc)el.value=ME.cc});}
+function acDemo(){try{const d=JSON.parse(sessionStorage.getItem('ctcb-demo-me')||'null');if(d){ME=d;MREQ=[{kind:'طلب تسجيل جديد من الموقع',status:'new',created_at:new Date().toISOString(),message:'البرنامج: الإكسل المتقدم لتحليل البيانات\nنمط الحضور: عن بُعد'},{kind:'طلب جلسة مستشار مهني',status:'done',created_at:new Date(Date.now()-12*864e5).toISOString(),message:'الموضوع: الدراسات العليا والمنح'}];MCERT=[{code:'RCB-26-0147',program:'تطبيقات استخلاص ومعالجة الذهب',duration:'5 أيام',issued:'2026-03-12',file:''}]}}catch(e){}}
+async function acLoad(){
+  if(!LIVE){acDemo();acNav();acPrefill();return}
+  if(!MTOK){acNav();return}
+  const r=await acApi('me');
+  if(r.ok){ME=r.member;MREQ=r.requests||[];MCERT=r.certs||[]}else if(r.status===401){MTOK='';ME=null;try{localStorage.removeItem('ctcb-mtok')}catch(e){}}
+  acNav();acPrefill();if(curHash==='#account')route(false);
+}
+function acOpen(v){if(ME){go('#account');return}if(v)AC.v=v;if(AC.v==='code'&&!AC.email)AC.v='up';AC.msg='';acDraw();try{$('acdlg').showModal()}catch(e){$('acdlg').setAttribute('open','')}}
+function acDraw(){const v=AC.v;
+  $('ach').textContent=v==='code'?t('أدخل رمز الدخول','Enter your sign-in code'):v==='in'?t('الدخول إلى حسابك','Sign in to your account'):t('أنشئ حسابك مجاناً','Create your free account');
+  const tabs=`<div class="actabs" role="group"><button type="button" data-acv="up" aria-pressed="${v==='up'}">${t('حساب جديد','New account')}</button><button type="button" data-acv="in" aria-pressed="${v==='in'}">${t('لدي حساب','I have an account')}</button></div>`;
+  const msg=`<p class="err" id="acerr" aria-live="polite">${AC.msg||''}</p>`;
+  let h='';
+  if(v==='up')h=`${tabs}<p class="acnote">${t('الحساب لمتابعة أخبار المركز ووصول الجديد إلى بريدك، ولرؤية دوراتك المحجوزة والمكتملة وشهاداتك في مكان واحد. <b>إنشاء الحساب ليس تسجيلاً في دورة</b>؛ للتسجيل في برنامج استخدم «سجّل الآن».','Your account lets you follow the center\'s news by email and see your booked and completed courses and certificates in one place. <b>Creating an account is not enrolling in a course</b>; to enrol, use "Register".')}</p>
+    <form id="acup" novalidate><div style="display:grid;gap:10px">
+    <label>${t('الاسم الكامل','Full name')} *<input id="ac-name" maxlength="120" required autocomplete="name"></label>
+    <label>${t('رقم الهاتف مع مفتاح الدولة','Phone number with country code')} *<span class="ph"><select id="ac-cc" aria-label="country code">${ccOpts('+249')}</select><input id="ac-phone" type="tel" dir="ltr" inputmode="tel" maxlength="16" required placeholder="912345678" autocomplete="tel-national"></span></label>
+    <label>${t('البريد الإلكتروني','Email')} *<input id="ac-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
+    <label class="acchk"><input type="checkbox" id="ac-sub" checked> ${t('أرسلوا لي جديد المركز والدورات القادمة على بريدي','Email me the center\'s news and upcoming courses')}</label>
+    <input type="text" id="ac-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="btn" type="submit">${t('إنشاء الحساب','Create account')}</button>${msg}</div></form>
+    <p class="acempty" style="font-size:12.5px">${t('لا نستخدم كلمات مرور: يصلك رمز من 6 أرقام على بريدك كلما أردت الدخول.','No passwords: a 6-digit code is emailed to you whenever you sign in.')}</p>`;
+  else if(v==='in')h=`${tabs}<form id="acin" novalidate><div style="display:grid;gap:10px"><label>${t('البريد الإلكتروني المسجّل','Your registered email')}<input id="ac-lemail" type="email" dir="ltr" maxlength="160" required autocomplete="email" value="${esc(AC.email)}"></label><button class="btn" type="submit">${t('أرسل رمز الدخول','Send sign-in code')}</button>${msg}</div></form>`;
+  else h=`<p>${t('أرسلنا رمزاً من 6 أرقام إلى','We sent a 6-digit code to')} <b dir="ltr">${esc(AC.email)}</b>. ${t('قد يصل خلال دقيقة، وتحقّق من مجلد الرسائل غير المرغوبة.','It may take a minute; check your spam folder too.')}</p>${LIVE?'':`<p class="acnote">${t('في المعاينة: اكتب أي 6 أرقام لتجربة صفحة الحساب.','Preview: type any 6 digits to try the account page.')}</p>`}
+    <form id="accode" novalidate><div style="display:grid;gap:10px"><input id="ac-code" class="accode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="code" required><button class="btn" type="submit">${t('تأكيد ودخول','Confirm and sign in')}</button>${msg}</div></form>
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px"><button class="aclink" type="button" id="acresend"></button><button class="aclink" type="button" data-acv="in">${t('تغيير البريد','Change email')}</button></div>`;
+  $('acbody').innerHTML=`<div class="acw">${h}</div>`;
+  if(v==='code'){acTick();setTimeout(()=>$('ac-code')?.focus(),60)}
+}
+let acT=0;function acTick(){const b=$('acresend');if(!b)return;clearTimeout(acT);const s=Math.ceil((AC.until-Date.now())/1e3);
+  b.disabled=s>0;b.textContent=s>0?t(`إعادة الإرسال بعد ${s} ث`,`Resend in ${s}s`):t('إعادة إرسال الرمز','Resend code');if(s>0)acT=setTimeout(acTick,1000)}
+const acErr=m=>{AC.msg=m;const e=$('acerr');if(e)e.innerHTML=m};
+const acE={invalid:()=>t('تحقّق من البيانات: الاسم (3 أحرف على الأقل)، ورقم هاتف صحيح، وبريد صحيح.','Please check your details: name (3+ letters), a valid phone number and email.'),mail:()=>t('تعذّر إرسال البريد الآن، حاول بعد قليل.','We could not send the email right now. Please try again shortly.'),net:()=>t('تعذّر الاتصال، تحقّق من الإنترنت.','Connection failed. Check your internet.'),server:()=>t('حدث خطأ، حاول بعد قليل.','Something went wrong. Please try again.'),wait:()=>t('انتظر قليلاً قبل طلب رمز جديد.','Please wait a moment before requesting a new code.'),expired:()=>t('انتهت صلاحية الرمز أو تجاوزت عدد المحاولات، اطلب رمزاً جديداً.','The code expired or too many attempts. Request a new one.'),code:()=>t('الرمز غير صحيح.','Incorrect code.')};
+const acMsg=r=>(acE[r.error]||acE.server)();
+async function acSubmit(id,btn){btn.disabled=true;try{
+  if(id==='acup'){const name=$('ac-name').value.trim(),cc=$('ac-cc').value,phone=digits($('ac-phone').value),email=$('ac-email').value.trim().toLowerCase();
+    if(name.length<3||phone.length<6||phone.length>14||!EMRE.test(email))return acErr(acE.invalid());
+    AC.email=email;
+    if(!LIVE){AC.pending={name,cc,phone,email,subscribed:$('ac-sub').checked};AC.v='code';AC.until=Date.now()+45e3;AC.msg='';return acDraw()}
+    const r=await acApi('signup',{method:'POST',json:{name,cc,phone,email,subscribed:$('ac-sub').checked,lang,website:$('ac-hp').value}});
+    if(r.ok){AC.v='code';AC.until=Date.now()+45e3;AC.msg='';return acDraw()}
+    if(r.error==='exists'){AC.v='in';AC.msg=t('لديك حساب بهذا البريد، اطلب رمز الدخول.','You already have an account with this email. Request a sign-in code.');return acDraw()}
+    return acErr(acMsg(r))}
+  if(id==='acin'){const email=$('ac-lemail').value.trim().toLowerCase();if(!EMRE.test(email))return acErr(t('اكتب بريداً صحيحاً.','Enter a valid email.'));AC.email=email;
+    if(!LIVE){AC.pending={name:t('متدرب تجريبي','Demo trainee'),cc:'+249',phone:'912345678',email,subscribed:true};AC.v='code';AC.until=Date.now()+45e3;AC.msg='';return acDraw()}
+    const r=await acApi('code',{method:'POST',json:{email,lang}});
+    if(r.ok){AC.v='code';AC.until=Date.now()+45e3;AC.msg='';return acDraw()}
+    if(r.error==='nouser')return acErr(t('لا يوجد حساب بهذا البريد. ','No account uses this email. ')+`<button class="aclink" type="button" data-acv="up">${t('أنشئ حساباً','Create one')}</button>`);
+    return acErr(acMsg(r))}
+  if(id==='accode'){const code=$('ac-code').value.replace(/\D/g,'');if(code.length!==6)return acErr(t('الرمز من 6 أرقام.','The code has 6 digits.'));
+    if(!LIVE){ME={...AC.pending,created_at:new Date().toISOString(),data:{}};try{sessionStorage.setItem('ctcb-demo-me',JSON.stringify(ME))}catch(e){}acDemo()}
+    else{const r=await acApi('verify',{method:'POST',json:{email:AC.email,code}});if(!r.ok)return acErr(acMsg(r));MTOK=r.token;try{localStorage.setItem('ctcb-mtok',MTOK)}catch(e){}await acLoad()}
+    acNav();acPrefill();$('acdlg').close();AC.v='in';go('#account')}
+}finally{btn.disabled=false}}
+$('acb').addEventListener('click',()=>acOpen());
+$('acdlg').addEventListener('click',e=>{const v=e.target.closest('[data-acv]');if(v){AC.v=v.dataset.acv;AC.msg='';acDraw();return}
+  if(e.target.closest('[data-acx]')||e.target===$('acdlg'))$('acdlg').close();
+  if(e.target.id==='acresend'){(async()=>{if(LIVE){const r=await acApi('code',{method:'POST',json:{email:AC.email,lang}});if(!r.ok){acErr(acMsg(r));return}}AC.until=Date.now()+45e3;acTick();acErr(`<span class="acok">${t('أرسلنا رمزاً جديداً.','A new code was sent.')}</span>`)})()}});
+$('acdlg').addEventListener('submit',e=>{e.preventDefault();acSubmit(e.target.id,e.target.querySelector('[type=submit]'))});
+
+function acDate(d){if(!d)return '';const x=new Date(d);if(isNaN(x))return esc(d);return `${x.getDate()} ${MO[lang][x.getMonth()]} ${x.getFullYear()}`}
+function acPage(){
+  const back=`<button class="back" type="button" data-back="#top">${BK}<span>${t('رجوع','Back')}</span></button>`;
+  if(!ME){$('bbody').innerHTML=`<article class="art acp">${back}<h1>${t('حسابي','My account')}</h1><p>${t('سجّل الدخول لترى دوراتك المحجوزة والمكتملة وشهاداتك، ويصلك جديد المركز.','Sign in to see your booked and completed courses and certificates, and get the center\'s news.')}</p><div class="acts"><button class="btn" type="button" data-acopen="in">${t('الدخول','Sign in')}</button><button class="btn ghost" type="button" data-acopen="up">${t('إنشاء حساب','Create account')}</button></div></article>`;return true}
+  const D=ME.data||{},ic=(p)=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const I={bk:ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>'),dn:ic('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),ce:ic('<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>'),nw:ic('<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>')};
+  const booked=[...MREQ.map(r=>({t:r.kind,date:r.created_at,st:r.status,msg:r.message})),...(D.booked||[]).map(x=>({t:x.t,date:x.date,st:'ok',msg:x.note}))];
+  const done=[...MCERT.map(c=>({t:c.program,date:c.issued,note:c.duration,code:c.code})),...(D.done||[]).map(x=>({t:x.t,date:x.date,note:x.note}))];
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const up=E.filter(e=>P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).slice(0,4);
+  const row=(d,x,pill)=>`<div class="acrow"><span class="d">${d}</span><div class="x">${x}</div>${pill||''}</div>`;
+  const empty=m=>`<p class="acempty">${m}</p>`;
+  $('bbody').innerHTML=`<article class="acp">${back}
+  <div class="achd"><span class="big">${esc(ME.name.trim().charAt(0))}</span><div><h1>${esc(ME.name)}</h1><p dir="ltr" style="text-align:start">${esc(ME.email)} · ${esc((ME.cc||'')+' '+(ME.phone||''))}</p></div><span class="sp"></span><button class="btn ghost" type="button" id="acedb">${t('تعديل بياناتي','Edit my details')}</button><button class="btn ghost" type="button" id="aclogout">${t('تسجيل الخروج','Sign out')}</button></div>
+  <form class="acsec acform" id="acedit" hidden><label>${t('الاسم الكامل','Full name')}<input id="ae-name" value="${esc(ME.name)}" maxlength="120" required></label><label>${t('رقم الهاتف','Phone')}<span class="ph"><select id="ae-cc">${ccOpts(ME.cc||'+249')}</select><input id="ae-phone" dir="ltr" inputmode="tel" value="${esc(ME.phone||'')}" maxlength="16"></span></label><div class="w" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">${t('حفظ','Save')}</button><span class="acempty">${t('لتغيير البريد أنشئ حساباً جديداً بالبريد الجديد.','To change your email, create a new account with the new email.')}</span><span class="err" id="aeerr"></span></div></form>
+  <div class="acs"><a href="#acbooked"><i>${I.bk}</i><div><b>${booked.length}</b><span>${t('حجوزاتي وطلباتي','My bookings')}</span></div></a><a href="#acdone"><i>${I.dn}</i><div><b>${done.length}</b><span>${t('دورات أتممتها','Completed')}</span></div></a><a href="#accerts"><i>${I.ce}</i><div><b>${MCERT.length}</b><span>${t('شهاداتي','Certificates')}</span></div></a><a href="#acnews"><i>${I.nw}</i><div><b>${NEWS.length+up.length}</b><span>${t('جديد المركز','News')}</span></div></a></div>
+  <section class="acsec" id="acbooked"><h2>${I.bk} ${t('الدورات المحجوزة وطلباتي','Booked courses & requests')}</h2>${booked.length?booked.map(b=>row(acDate(b.date),`<b>${esc(b.t||'')}</b>${b.msg?`<details><summary>${t('التفاصيل','Details')}</summary>${esc(b.msg)}</details>`:''}`,`<span class="pill2${b.st==='done'||b.st==='ok'?' ok':''}">${b.st==='ok'?t('مؤكد','Confirmed'):b.st==='done'?t('تمت المتابعة','Followed up'):t('قيد المراجعة','Under review')}</span>`)).join(''):empty(t('لا توجد حجوزات بعد. الطلبات التي ترسلها من الموقع ببريدك هذا تظهر هنا تلقائياً.','No bookings yet. Requests you send from the site with this email appear here automatically.'))}<div class="acts" style="margin-top:10px"><a class="btn" href="#register">${t('سجّل في دورة','Enrol in a course')}</a></div></section>
+  <section class="acsec" id="acdone"><h2>${I.dn} ${t('الدورات التي أتممتها','Completed courses')}</h2>${done.length?done.map(d=>row(acDate(d.date),`<b>${esc(d.t||'')}</b>${d.note?`<span class="acempty">${esc(d.note)}</span>`:''}`,d.code?`<span class="pill2 ok">${t('بشهادة','Certified')}</span>`:'')).join(''):empty(t('تظهر هنا الدورات التي تُتمّها مع المركز.','Courses you complete with the center appear here.'))}</section>
+  <section class="acsec" id="accerts"><h2>${I.ce} ${t('شهاداتي','My certificates')}</h2>${MCERT.length?MCERT.map(c=>row(acDate(c.issued),`<b>${esc(c.program||'')}</b><span class="acempty" dir="ltr">${esc(c.code)}</span>`,`<span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" href="/?cert=${encodeURIComponent(c.code)}#verify">${t('التحقق','Verify')}</a>${/^https:/.test(c.file||'')?`<a class="btn" style="min-height:36px;padding:4px 12px;font-size:13px" href="${esc(c.file)}" target="_blank" rel="noopener">${t('تحميل','Download')}</a>`:''}</span>`)).join(''):empty(t('تظهر هنا شهاداتك الصادرة من المركز متى سُجّلت ببريدك.','Your certificates appear here once issued with your email.'))}</section>
+  <section class="acsec" id="acnews"><h2>${I.nw} ${t('جديد المركز','Center news')}</h2>
+  <div class="acsub"><label class="sw"><input type="checkbox" id="acsubsw"${ME.subscribed?' checked':''}><span></span></label><div><b>${t('يصلني جديد الموقع على بريدي','Email me the site\'s news')}</b><div class="acempty" id="acsubst">${ME.subscribed?t('مشترك في النشرة البريدية','Subscribed to the newsletter'):t('غير مشترك','Not subscribed')}</div></div></div>
+  ${up.map(e=>{const p=P[e[0]];return row(`${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`,`<b>${esc(t(p[3],p[4]))}</b><span class="acempty">${esc(t(...(MODES[e[4]]||MODES.h)))}</span>`,`<button class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" type="button" data-reg="${e[0]}">${t('احجز','Book')}</button>`)}).join('')}
+  ${NEWS.slice(0,5).map(n=>row('',`<b>${esc(t(n[0],n[1]))}</b>`,n[2]?`<a class="aclink" href="${esc(n[2])}">${t('المزيد','More')}</a>`:'')).join('')}</section>
+  <p style="text-align:center"><button class="aclink" type="button" id="acdel" style="color:#c0392b">${t('حذف حسابي نهائياً','Delete my account')}</button></p></article>`;
+  return true;
+}
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-acopen]');if(o){acOpen(o.dataset.acopen);return}
+  if(e.target.closest('#acedb')){$('acedit').hidden=!$('acedit').hidden;return}
+  if(e.target.closest('#aclogout')){MTOK='';ME=null;MREQ=[];MCERT=[];try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top');return}
+  if(e.target.closest('#acdel')){if(!confirm(t('حذف حسابك نهائياً؟ لن يؤثر ذلك على طلباتك أو شهاداتك المسجّلة لدى المركز.','Delete your account permanently? Your requests and certificates held by the center are not affected.')))return;if(LIVE){const r=await acApi('me',{method:'DELETE'});if(!r.ok){alert(acMsg(r));return}}MTOK='';ME=null;try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top')}
+});
+document.addEventListener('change',async e=>{if(e.target.id!=='acsubsw')return;const on=e.target.checked;
+  const r=LIVE?await acApi('me',{method:'PATCH',json:{subscribed:on}}):{ok:true};
+  if(r.ok){ME.subscribed=on;$('acsubst').textContent=on?t('مشترك في النشرة البريدية','Subscribed to the newsletter'):t('غير مشترك','Not subscribed')}else e.target.checked=!on});
+document.addEventListener('submit',async e=>{if(e.target.id!=='acedit')return;e.preventDefault();
+  const name=$('ae-name').value.trim(),cc=$('ae-cc').value,phone=digits($('ae-phone').value);
+  if(name.length<3||phone.length<6||phone.length>14){$('aeerr').textContent=acE.invalid();return}
+  const r=LIVE?await acApi('me',{method:'PATCH',json:{name,cc,phone}}):{ok:true};
+  if(!r.ok){$('aeerr').textContent=acMsg(r);return}
+  Object.assign(ME,{name,cc,phone});if(!LIVE)try{sessionStorage.setItem('ctcb-demo-me',JSON.stringify(ME))}catch(x){}acNav();acPage()});
+
+/* ---- التدريب الميداني ---- */
+let FTOFF=false;
+function ftSel(){fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.value,Y=new Date().getFullYear();
+  y.innerHTML=`<option value="">${t('اختر السنة','Choose year')}</option>`+Array.from({length:Y+6-1985},(_,k)=>Y+5-k).map(n=>`<option value="${n}">${n}${n>Y?' '+t('(متوقعة)','(expected)'):''}</option>`).join('');if(v)y.value=v;
+  const a=$('ft-area'),av=a.value;a.innerHTML=`<option value="">${t('غير محدد','Not specified')}</option>`+Object.entries(C).filter(([k])=>k!=='all').map(([k,c])=>`<option value="${esc(c[0])}">${esc(t(c[0],c[1]))}</option>`).join('');if(av)a.value=av;}
+function ftApply(S){S=S||{};FTOFF=!!S.ftOff;$('ftopen').hidden=FTOFF;$('ftclosed').hidden=!FTOFF;
+  if(S.ftIntro&&S.ftIntro[0])$('ftintro').innerHTML=`<span class="ar">${esc(S.ftIntro[0])}</span><span class="en">${esc(S.ftIntro[1]||S.ftIntro[0])}</span>`;}
+function ftOpen(){if(FTOFF)return;acPrefill();try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
+$('ftopen').addEventListener('click',ftOpen);
+$('ftdlg').addEventListener('click',e=>{if(e.target.closest('[data-ftx]')||e.target===$('ftdlg'))$('ftdlg').close()});
+$('ft-same').addEventListener('change',e=>{if(e.target.checked){$('ft-cc2').value=$('ft-cc1').value;$('ft-wa').value=$('ft-phone').value}});
+$('ftform').addEventListener('submit',e=>{e.preventDefault();
+  const g=id=>$(id).value.trim(),err=$('fterr');err.textContent='';
+  const ph=digits(g('ft-phone')),wa=digits(g('ft-wa')),em=g('ft-email');
+  const req=['ft-name','ft-uni','ft-major','ft-year','ft-region'].find(id=>!g(id));
+  document.querySelectorAll('#ftform [required]').forEach(x=>x.removeAttribute('aria-invalid'));
+  const bad=req||(ph.length<6||ph.length>14?'ft-phone':'')||(wa.length<6||wa.length>14?'ft-wa':'')||(!EMRE.test(em)?'ft-email':'');
+  if(bad){$(bad).setAttribute('aria-invalid','true');$(bad).focus();err.textContent=t('جميع الحقول المعلّمة بـ * إلزامية، تحقّق من رقمي الهاتف والواتساب والبريد.','All fields marked * are required. Check the phone, WhatsApp and email.');return}
+  const P1=$('ft-cc1').value+ph,P2=$('ft-cc2').value+wa;
+  const msg=['طلب تدريب ميداني عملي','الاسم / Name: '+g('ft-name'),'الجامعة / University: '+g('ft-uni'),'التخصص / Major: '+g('ft-major'),'سنة التخرج / Graduation: '+g('ft-year'),'المنطقة / Region: '+g('ft-region'),'الهاتف / Phone: '+P1,'واتساب / WhatsApp: '+P2,'البريد / Email: '+em,g('ft-area')?'المجال المفضل / Area: '+g('ft-area'):'',g('ft-bio')?'نبذة / Bio:\n'+g('ft-bio'):''].filter(Boolean).join('\n');
+  const f=$('ftform'),ok=()=>{f.innerHTML=`<p class="rvok w">✓ ${t('وصل طلبك للتدريب الميداني. سيراجعه فريق المركز ويتواصل معك عند توفر فرصة مناسبة.','Your field training application was received. The center team will review it and contact you when a suitable placement is available.')}</p>`};
+  const alt=()=>{f.innerHTML=`<p class="rvok w">${t('أرسل طلبك بإحدى الطريقتين:','Send your application one of these ways:')}</p><div class="w acts" style="justify-content:center;margin:0 0 8px"><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('إرسال عبر واتساب','Send via WhatsApp')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${encodeURIComponent('Field training application')}&body=${encodeURIComponent(msg)}">${t('إرسال بالبريد','Send by email')}</a></div>`};
+  if(!LIVE){alt();return}
+  const fd=new FormData();fd.append('name',g('ft-name'));fd.append('phone',P1);fd.append('email',em);fd.append('message',msg);fd.append('subject','طلب تدريب ميداني');fd.append('website',$('ft-hp').value);
+  const b=f.querySelector('[type=submit]');b.disabled=true;
+  api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?ok():alt()).catch(alt);
+});
+
+/* ---- المنح الدراسية والدراسة في الخارج ---- */
+let SCH={};let schF='all';
+const SCHH=[['اختيار الدولة والجامعة والتخصص المناسب لك','Choosing the right country, university and program'],['تجهيز ملف التقديم والمستندات المطلوبة','Preparing your application file and documents'],['كتابة خطاب الدافع والسيرة الذاتية الأكاديمية','Writing your motivation letter and academic CV'],['الاستعداد لاختبارات اللغة مثل IELTS و TOEFL','Preparing for language tests such as IELTS and TOEFL'],['التحضير للمقابلات الشخصية','Preparing for interviews'],['متابعة القبول وإجراءات التأشيرة والسفر','Following up admission, visa and travel']];
+const SLV={ba:['بكالوريوس','Bachelor'],ma:['ماجستير','Master'],phd:['دكتوراه','PhD'],short:['برامج ودورات قصيرة','Short programs'],other:['أخرى','Other']};
+const SFU={full:['تمويل كامل','Fully funded'],part:['تمويل جزئي','Partially funded'],self:['على النفقة الخاصة','Self-funded']};
+const SCHDEMO=[{t:['منحة نموذجية: ماجستير هندسة التعدين','Sample: Master in Mining Engineering'],c:['ألمانيا','Germany'],lv:'ma',fu:'full',dl:'',d:['مثال لطريقة عرض المنح بعد إضافتها من لوحة التحكم: الوصف، والدولة، والمستوى، وآخر موعد للتقديم، ورابط التقديم الرسمي.','An example of how scholarships appear once added from the admin panel: description, country, level, deadline and the official link.'],link:'',demo:1},{t:['منحة نموذجية: دكتوراه في علوم الأرض','Sample: PhD in Earth Sciences'],c:['ماليزيا','Malaysia'],lv:'phd',fu:'part',dl:'',d:['مثال ثانٍ للمعاينة فقط.','A second example for preview only.'],link:'',demo:1}];
+const schItems=()=>{const L=Array.isArray(SCH.items)?SCH.items:[];return L.length||LIVE?L:SCHDEMO};
+function schCard(x,i){const today=new Date();today.setHours(0,0,0,0);const dl=x.dl?new Date(x.dl+'T00:00'):null,n=dl?Math.round((dl-today)/864e5):null;
+  const dlt=dl?(n<0?`<span class="cl">${t('انتهى التقديم','Closed')}</span>`:`<span class="dl">${t('آخر موعد','Deadline')}: ${dl.getDate()} ${MO[lang][dl.getMonth()]} ${dl.getFullYear()}${n<=30?' · '+t(`باقي ${n} يوماً`,`${n} days left`):''}</span>`):'';
+  return `<article class="scc"><div class="im">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:`<svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>`}${x.c&&x.c[0]?`<span class="fl">${esc(t(...x.c))}</span>`:''}</div><div class="bd"><div class="tg">${x.demo?`<span class="dnbadge">${t('نموذج','Sample')}</span>`:''}${SLV[x.lv]?`<span>${t(...SLV[x.lv])}</span>`:''}${SFU[x.fu]?`<span class="fu">${t(...SFU[x.fu])}</span>`:''}${dlt}</div><h3>${esc(t(...x.t))}</h3>${x.d&&x.d[0]?`<p>${esc(t(...x.d))}</p>`:''}<div class="ac">${/^https?:/.test(x.link||'')?`<a class="btn ghost" href="${esc(x.link)}" target="_blank" rel="noopener">${t('التفاصيل والتقديم','Details & apply')}</a>`:''}<button class="btn" type="button" data-schapply="${i}">${t('ساعدني في التقديم','Help me apply')}</button></div></div></article>`}
+function schPage(){const L=schItems(),lvs=[...new Set(L.map(x=>x.lv).filter(k=>SLV[k]))];if(schF!=='all'&&!lvs.includes(schF))schF='all';
+  const help=(Array.isArray(SCH.help)&&SCH.help.length?SCH.help:SCHH);
+  const intro=SCH.intro&&SCH.intro[0]?t(...SCH.intro):t('نساعد طلاب البكالوريوس والخريجين والمهنيين على الوصول إلى المنح الدراسية وفرص الدراسة في الخارج، من اختيار البرنامج المناسب حتى القبول والسفر.','We help students, graduates and professionals reach scholarships and study-abroad opportunities, from choosing the right program to admission and travel.');
+  const shown=L.map((x,i)=>[x,i]).filter(([x])=>schF==='all'||x.lv===schF);
+  $('bbody').innerHTML=`<article class="schp"><button class="back" type="button" data-back="#opps">${BK}<span>${t('رجوع','Back')}</span></button>
+  <div class="schhero"><span class="eyb">${t('فرص للطلاب والخريجين','For students & graduates')}</span><h1>${t('المنح الدراسية والدراسة في الخارج','Scholarships & study abroad')}</h1><p>${esc(intro)}</p><div class="acts"><a class="btn" href="#schform">${t('اطلب استشارة مجانية','Request a free consultation')}</a>${ME?'':`<button class="btn ghost" style="color:#fff;border-color:#ffffff77" type="button" data-acopen="up">${t('أنشئ حساباً ليصلك جديد المنح','Create an account to get new scholarships')}</button>`}</div></div>
+  <h2 style="font-size:21px;margin:0 0 10px">${t('كيف نساعدك','How we help')}</h2><div class="schhelp">${help.map((h,k)=>`<div><b>${k+1}</b><span>${esc(t(...h))}</span></div>`).join('')}</div>
+  <h2 style="font-size:21px;margin:0">${t('المنح المتاحة','Available scholarships')}</h2>
+  ${lvs.length>1?`<div class="schf"><button class="chip" type="button" data-schf="all" aria-pressed="${schF==='all'}">${t('الكل','All')}</button>${lvs.map(k=>`<button class="chip" type="button" data-schf="${k}" aria-pressed="${schF===k}">${t(...SLV[k])}</button>`).join('')}</div>`:'<div style="height:10px"></div>'}
+  ${shown.length?`<div class="schg">${shown.map(([x,i])=>schCard(x,i)).join('')}</div>`:`<p class="acempty" style="margin-bottom:20px">${t('لا توجد منح معلنة حالياً. اترك بياناتك في النموذج أدناه أو أنشئ حساباً ليصلك الجديد.','No scholarships are listed right now. Leave your details below or create an account to get updates.')}</p>`}
+  <div class="schform" id="schform"><h2>${t('اطلب استشارة في المنح والدراسة بالخارج','Request a scholarships & study-abroad consultation')}</h2><p>${t('املأ بياناتك وسيتواصل معك مستشار المركز.','Fill in your details and a center advisor will contact you.')}</p>
+  <form class="rvf" id="scform" novalidate>
+   <label><span>${t('الاسم الكامل','Full name')} *</span><input id="sc-name" maxlength="120" required autocomplete="name"></label>
+   <label><span>${t('البريد الإلكتروني','Email')} *</span><input id="sc-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
+   <label><span>${t('رقم الهاتف أو واتساب','Phone or WhatsApp')} *</span><span class="ph"><select id="sc-cc" aria-label="country code">${ccOpts('+249')}</select><input id="sc-phone" type="tel" dir="ltr" inputmode="tel" maxlength="16" required></span></label>
+   <label><span>${t('مؤهلك الحالي','Current qualification')} *</span><select id="sc-qual" required><option value="">${t('اختر','Choose')}</option>${[['ثانوي','High school'],['طالب جامعي','University student'],['بكالوريوس','Bachelor'],['ماجستير','Master'],['دكتوراه','PhD']].map(q=>`<option value="${q[0]}">${t(...q)}</option>`).join('')}</select></label>
+   <label><span>${t('الدرجة المطلوبة','Level you want')} *</span><select id="sc-lv" required><option value="">${t('اختر','Choose')}</option>${Object.entries(SLV).map(([k,v])=>`<option value="${v[0]}">${t(...v)}</option>`).join('')}</select></label>
+   <label><span>${t('الدولة المرغوبة','Preferred country')}</span><input id="sc-country" maxlength="120"></label>
+   <label class="w"><span>${t('التخصص المطلوب','Field of study')} *</span><input id="sc-field" maxlength="160" required></label>
+   <label class="w"><span>${t('المنحة التي تهمك','Scholarship of interest')}</span><select id="sc-item"><option value="">${t('غير محددة','Not specified')}</option>${L.filter(x=>!x.demo).map((x,i)=>`<option value="${esc(x.t[0])}">${esc(t(...x.t))}</option>`).join('')}</select></label>
+   <label class="w"><span>${t('ملاحظات (اختياري)','Notes (optional)')}</span><textarea id="sc-note" rows="3" maxlength="1500"></textarea></label>
+   <input type="text" id="sc-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <div class="w rvfe"><button class="btn" type="submit">${t('إرسال الطلب','Send request')}</button><p class="err" id="scerr" aria-live="polite"></p></div>
+  </form></div></article>`;
+  acPrefill();return true}
+document.addEventListener('click',e=>{const f=e.target.closest('[data-schf]');if(f){schF=f.dataset.schf;schPage();return}
+  const a=e.target.closest('[data-schapply]');if(a){const x=schItems()[+a.dataset.schapply];const s=$('sc-item');if(x&&!x.demo&&s)s.value=x.t[0];if(x&&$('sc-lv')&&SLV[x.lv])$('sc-lv').value=SLV[x.lv][0];if(x&&x.c&&$('sc-country')&&!$('sc-country').value)$('sc-country').value=x.c[0];$('schform').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('sc-name').focus(),400)}});
+document.addEventListener('submit',e=>{if(e.target.id!=='scform')return;e.preventDefault();
+  const g=id=>$(id).value.trim(),err=$('scerr'),ph=digits(g('sc-phone')),em=g('sc-email');
+  const bad=['sc-name','sc-qual','sc-lv','sc-field'].find(id=>!g(id))||(ph.length<6||ph.length>14?'sc-phone':'')||(!EMRE.test(em)?'sc-email':'');
+  if(bad){$(bad).focus();err.textContent=t('أكمل الحقول المعلّمة بـ * وتحقّق من الهاتف والبريد.','Complete the fields marked * and check the phone and email.');return}
+  const P1=$('sc-cc').value+ph;
+  const msg=['طلب استشارة منح ودراسة بالخارج','الاسم / Name: '+g('sc-name'),'الهاتف / Phone: '+P1,'البريد / Email: '+em,'المؤهل الحالي / Qualification: '+g('sc-qual'),'الدرجة المطلوبة / Level: '+g('sc-lv'),g('sc-country')?'الدولة / Country: '+g('sc-country'):'','التخصص / Field: '+g('sc-field'),g('sc-item')?'المنحة / Scholarship: '+g('sc-item'):'',g('sc-note')?'ملاحظات / Notes:\n'+g('sc-note'):''].filter(Boolean).join('\n');
+  const f=$('scform'),ok=()=>{f.innerHTML=`<p class="rvok w">✓ ${t('وصل طلبك. سيتواصل معك مستشار المركز خلال يومي عمل.','Your request was received. A center advisor will contact you within two business days.')}</p>`};
+  const alt=()=>{f.innerHTML=`<p class="rvok w">${t('أرسل طلبك بإحدى الطريقتين:','Send your request one of these ways:')}</p><div class="w acts" style="justify-content:center;margin:0 0 8px"><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('إرسال عبر واتساب','Send via WhatsApp')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${encodeURIComponent('Scholarship consultation')}&body=${encodeURIComponent(msg)}">${t('إرسال بالبريد','Send by email')}</a></div>`};
+  if(!LIVE){alt();return}
+  const fd=new FormData();fd.append('name',g('sc-name'));fd.append('phone',P1);fd.append('email',em);fd.append('message',msg);fd.append('subject','طلب استشارة منح ودراسة بالخارج');fd.append('website',$('sc-hp').value);
+  const b=f.querySelector('[type=submit]');b.disabled=true;
+  api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?ok():alt()).catch(alt);
+});
+
+/* ---- نافذة الحدث الأبرز ---- */
+let FEAT=null;
+function featData(){const F=FEAT||{mode:'auto'};if(F.mode==='off')return null;
+  if(F.mode==='custom'&&F.t&&F.t[0])return {img:F.img||'assets/hero-1024.jpg',t:t(...F.t),d:F.d&&F.d[0]?t(...F.d):'',date:F.date||'',btn:F.btn&&F.btn[0]?t(...F.btn):t('التفاصيل','Details'),link:F.link||'#register',key:'c:'+(F.ver||'')+F.t[0]};
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const e=E.filter(e=>P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]))[0];if(!e)return null;const p=P[e[0]];
+  return {img:pimg(e[0],1)||'assets/hero-1024.jpg',t:t(p[3],p[4]),d:`${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${t(...(MODES[e[4]]||MODES.h))}`,date:`${e[1]}-${String(e[2]).padStart(2,'0')}-${String(e[3]).padStart(2,'0')}`,btn:t('احجز مقعدك','Book your seat'),reg:e[0],key:'a:'+e.join('-')}}
+function featShow(force){const f=featData();if(!f)return;
+  if(!force){try{if(sessionStorage.getItem('ctcb-fe')===f.key)return}catch(e){}if(curHash&&curHash!=='#top'&&curHash!=='#'||document.querySelector('dialog[open]'))return}
+  $('feimg').src=f.img;$('feimg').parentNode.style.setProperty('--fbg',`url("${f.img.replace(/"/g,'%22')}")`);$('feh').textContent=f.t;$('fetxt').textContent=f.d;
+  const dd=f.date?new Date(f.date+'T00:00'):null,today=new Date();today.setHours(0,0,0,0);
+  $('fedate').textContent=dd&&!isNaN(dd)?`${dd.getDate()} ${MO[lang][dd.getMonth()]} ${dd.getFullYear()}`:'';
+  const n=dd&&!isNaN(dd)?Math.round((dd-today)/864e5):null;$('fecd').textContent=n!==null&&n>=0?dleft(n):'';
+  const g=$('fego');g.textContent=f.btn;g.removeAttribute('data-reg');g.removeAttribute('target');
+  if(f.reg!==undefined){g.href='#register';g.setAttribute('data-reg',f.reg)}else{g.href=f.link;if(/^https?:/.test(f.link)){g.target='_blank';g.rel='noopener'}}
+  try{$('fedlg').showModal()}catch(e){$('fedlg').setAttribute('open','')}try{sessionStorage.setItem('ctcb-fe',f.key)}catch(e){}}
+$('fedlg').addEventListener('click',e=>{if(e.target.closest('[data-fex]')||e.target===$('fedlg')||e.target.closest('#fego'))$('fedlg').close()});
+
 $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
-setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();crLoad();
+setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();crLoad();acLoad();setTimeout(()=>featShow(),2600);if(location.hash==='#field-training')setTimeout(ftOpen,300);
 try{const qc=new URLSearchParams(location.search).get('cert');if(qc){$('cert').value=qc;setTimeout(()=>{$('vform').requestSubmit();document.getElementById('verify').scrollIntoView({block:'center'})},400)}}catch(e){}
 if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{if(d&&d.content&&Object.keys(d.content).length)applyContent(d.content)}).catch(()=>{});route(true);
 }

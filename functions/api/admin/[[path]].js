@@ -1,7 +1,7 @@
 // واجهة لوحة التحكم: كل الطلبات تتطلب دخول المدير
-import { json, db, upload, authAdmin, clean } from '../../_lib.js';
+import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac } from '../../_lib.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH'];
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 
 export async function onRequest({ request, env, params }) {
@@ -18,8 +18,9 @@ export async function onRequest({ request, env, params }) {
       const [rq, rv, ce] = await Promise.all([
         db(env, 'ctcb_requests?select=id,status'), db(env, 'ctcb_reviews?select=id,status'), db(env, 'ctcb_certs?select=code'),
       ]);
+      const mem = await db(env, 'ctcb_members?select=id,subscribed,verified').catch(() => []);
       return json({ ok: true, requests: rq.length, newRequests: rq.filter((r) => r.status !== 'done').length,
-        reviews: rv.length, pendingReviews: rv.filter((r) => r.status === 'pending').length, certs: ce.length });
+        reviews: rv.length, pendingReviews: rv.filter((r) => r.status === 'pending').length, certs: ce.length, members: (mem || []).filter((x) => x.verified).length, subscribers: (mem || []).filter((x) => x.verified && x.subscribed).length });
     }
 
     if (route === 'content') {
@@ -56,7 +57,7 @@ export async function onRequest({ request, env, params }) {
       if (m === 'GET') return json({ ok: true, items: await db(env, 'ctcb_certs?select=*&order=created_at.desc&limit=5000') });
       if (m === 'PUT') {
         const b = await body();
-        const r = { code: clean(b.code, 40).toUpperCase(), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 80), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: clean(b.note, 400), file: /^https:\/\/[^\s"'<>]+$/.test(b.file || '') ? String(b.file).slice(0, 500) : null };
+        const r = { code: clean(b.code, 40).toUpperCase(), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 80), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: clean(b.note, 400), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? { email: String(b.email).trim().toLowerCase().slice(0, 160) } : (b.old !== undefined && b.hadEmail ? { email: null } : {})), file: /^https:\/\/[^\s"'<>]+$/.test(b.file || '') ? String(b.file).slice(0, 500) : null };
         if (!/^[A-Z0-9-]{3,40}$/.test(r.code) || !r.name) return json({ ok: false, error: 'invalid' }, 400);
         if (b.old && b.old !== r.code) await db(env, `ctcb_certs?code=eq.${encodeURIComponent(b.old)}`, { method: 'DELETE' });
         await db(env, 'ctcb_certs', { method: 'POST', body: JSON.stringify(r), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
@@ -97,6 +98,43 @@ export async function onRequest({ request, env, params }) {
       if (m === 'DELETE') { await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(q('code') || '')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
 
+    if (route === 'members') {
+      if (m === 'GET') return json({ ok: true, items: await db(env, 'ctcb_members?select=id,email,name,cc,phone,subscribed,verified,data,created_at,last_login&order=created_at.desc&limit=10000') });
+      if (m === 'PATCH') {
+        const b = await body(), up = {};
+        if (!uuid(b.id)) return json({ ok: false, error: 'invalid' }, 400);
+        if (b.subscribed !== undefined) up.subscribed = !!b.subscribed;
+        if (b.data && typeof b.data === 'object') {
+          const lst = (a) => (Array.isArray(a) ? a : []).slice(0, 200).map((x) => ({ t: clean(x.t, 200), date: clean(x.date, 20), note: clean(x.note, 300) })).filter((x) => x.t);
+          up.data = { done: lst(b.data.done), booked: lst(b.data.booked), note: clean(b.data.note, 1000) };
+        }
+        if (b.name !== undefined) up.name = clean(b.name, 120);
+        await db(env, `ctcb_members?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(up) });
+        return json({ ok: true });
+      }
+      if (m === 'DELETE' && uuid(q('id'))) { await db(env, `ctcb_members?id=eq.${q('id')}`, { method: 'DELETE' }); return json({ ok: true }); }
+    }
+    if (route === 'newsletter') {
+      if (m === 'GET') return json({ ok: true, items: await db(env, 'ctcb_newsletters?select=*&order=created_at.desc&limit=100').catch(() => []) });
+      if (m === 'POST') {
+        const b = await body(), subject = clean(b.subject, 200), text = String(b.body || '').replace(/\u0000/g, '').slice(0, 20000).trim();
+        if (!subject || !text) return json({ ok: false, error: 'invalid' }, 400);
+        const origin = new URL(request.url).origin;
+        const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const mk = async (to, name) => {
+          const link = `${origin}/api/account/unsub?e=${encodeURIComponent(to)}&s=${await hmac(env, 'unsub:' + to)}`;
+          const body1 = text.replace(/\{name\}/g, name || '');
+          const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:620px;margin:auto;color:#1d2b26;line-height:1.8"><div style="background:#16362d;color:#f5ad48;padding:14px 20px;border-radius:12px 12px 0 0;font-weight:bold">مركز الربى للتدريب وبناء القدرات</div><div style="border:1px solid #e3e0d6;border-top:0;padding:20px;border-radius:0 0 12px 12px;white-space:pre-line">${esc(body1).replace(/(https:\/\/[^\s<]+)/g, '<a href="$1" style="color:#b8873f">$1</a>')}</div><p style="font-size:12px;color:#888;text-align:center">وصلتك هذه الرسالة لاشتراكك في نشرة موقع alrubactcb.com · <a href="${link}" style="color:#888">إلغاء الاشتراك</a></p></div>`;
+          return { to, subject, text: body1 + `\n\n—\nلإلغاء الاشتراك: ${link}`, html, headers: { 'List-Unsubscribe': `<${link}>` } };
+        };
+        if (b.test) return json({ ok: true, sent: (await sendMail(env, { ...(await mk(admin.email, 'المدير')), to: admin.email })) ? 1 : 0, test: true });
+        const subs = await db(env, 'ctcb_members?select=email,name&verified=eq.true&subscribed=eq.true&limit=10000');
+        const mails = []; for (const x of subs || []) mails.push(await mk(x.email, x.name));
+        const sent = mails.length ? await sendBatch(env, mails) : 0;
+        await db(env, 'ctcb_newsletters', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ subject, body: text, sent }) }).catch(() => {});
+        return json({ ok: true, sent, total: mails.length });
+      }
+    }
     if (route === 'upload' && m === 'POST') {
       const f = (await request.formData()).get('file');
       if (!f || typeof f === 'string') return json({ ok: false, error: 'file' }, 400);

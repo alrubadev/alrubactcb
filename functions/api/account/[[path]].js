@@ -1,0 +1,118 @@
+// حسابات زوار الموقع: إنشاء حساب بالاسم والهاتف والبريد، والدخول برمز يصل إلى البريد (بلا كلمة مرور)
+// هذه الحسابات لمتابعة الأخبار والملف التدريبي فقط، وهي منفصلة عن التسجيل في الدورات وعن دخول لوحة التحكم
+import { json, db, clean, sendMail, hmac, signToken, readToken, page } from '../../_lib.js';
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const DAY = 864e5;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const enc = (v) => encodeURIComponent(v);
+
+async function member(env, email) {
+  const r = await db(env, `ctcb_members?email=eq.${enc(email)}&select=*`);
+  return r && r[0];
+}
+
+async function sendCode(env, m, lang) {
+  if (m.code_sent_at && Date.now() - new Date(m.code_sent_at).getTime() < 45e3) return 'wait';
+  const code = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+  await db(env, `ctcb_members?id=eq.${m.id}`, {
+    method: 'PATCH', headers: { Prefer: 'return=minimal' },
+    body: JSON.stringify({ code_hash: await hmac(env, `code:${m.email}:${code}`), code_exp: new Date(Date.now() + 10 * 60e3).toISOString(), code_tries: 0, code_sent_at: new Date().toISOString() }),
+  });
+  const ar = lang !== 'en';
+  const text = ar
+    ? `مرحباً ${m.name}،\n\nرمز الدخول إلى حسابك في موقع مركز الربى للتدريب وبناء القدرات:\n\n${code}\n\nالرمز صالح لمدة 10 دقائق. إن لم تطلب هذا الرمز فتجاهل الرسالة.\n\nYour Al-Ruba Center sign-in code: ${code} (valid for 10 minutes)`
+    : `Hello ${m.name},\n\nYour Al-Ruba Center sign-in code is:\n\n${code}\n\nIt is valid for 10 minutes. If you did not request it, ignore this email.`;
+  const html = `<div dir="${ar ? 'rtl' : 'ltr'}" style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:auto;padding:24px;border:1px solid #e3e0d6;border-radius:12px;color:#16362d"><h2 style="margin:0 0 12px">${ar ? 'رمز الدخول إلى حسابك' : 'Your sign-in code'}</h2><p>${ar ? 'مرحباً' : 'Hello'} ${m.name.replace(/[<>&]/g, '')}،</p><p style="font-size:34px;letter-spacing:8px;font-weight:bold;text-align:center;background:#fdf3df;border-radius:10px;padding:14px;margin:18px 0;direction:ltr">${code}</p><p style="color:#666;font-size:13px">${ar ? 'الرمز صالح لمدة 10 دقائق. إن لم تطلبه فتجاهل الرسالة.' : 'Valid for 10 minutes. If you did not request it, ignore this email.'}</p><p style="color:#999;font-size:12px">مركز الربى للتدريب وبناء القدرات · alrubactcb.com</p></div>`;
+  return (await sendMail(env, { to: m.email, subject: ar ? `رمز الدخول: ${code} · مركز الربى` : `Sign-in code: ${code} · Al-Ruba Center`, text, html })) ? 'ok' : 'mail';
+}
+
+const pub = (m) => ({ name: m.name, email: m.email, cc: m.cc || '', phone: m.phone || '', subscribed: !!m.subscribed, created_at: m.created_at, data: m.data || {} });
+
+export async function onRequest({ request, env, params }) {
+  const route = [].concat(params.path || []).join('/');
+  const method = request.method, u = new URL(request.url);
+  const body = async () => { try { return await request.json(); } catch (e) { return {}; } };
+
+  try {
+    // إلغاء الاشتراك في النشرة من رابط البريد
+    if (route === 'unsub' && method === 'GET') {
+      const e = String(u.searchParams.get('e') || '').toLowerCase();
+      if (!EMAIL.test(e) || u.searchParams.get('s') !== (await hmac(env, 'unsub:' + e))) return page('الرابط غير صالح');
+      await db(env, `ctcb_members?email=eq.${enc(e)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ subscribed: false }) });
+      return page('تم إلغاء اشتراكك في نشرة مركز الربى. يمكنك إعادة الاشتراك من صفحة حسابك متى شئت.');
+    }
+
+    if (method === 'POST' && route === 'signup') {
+      const b = await body();
+      if (b.website) return json({ ok: true, step: 'code' });
+      const name = clean(b.name, 120), email = clean(b.email, 160).toLowerCase(), cc = clean(b.cc, 6).replace(/[^\d+]/g, ''), phone = clean(b.phone, 20).replace(/\D/g, '');
+      if (name.length < 3 || !EMAIL.test(email) || !/^\+\d{1,4}$/.test(cc) || phone.length < 6 || phone.length > 14) return json({ ok: false, error: 'invalid' }, 400);
+      let m = await member(env, email);
+      if (m && m.verified) return json({ ok: false, error: 'exists' }, 409);
+      const row = { name, email, cc, phone, subscribed: b.subscribed !== false };
+      if (m) await db(env, `ctcb_members?id=eq.${m.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+      else await db(env, 'ctcb_members', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) });
+      m = await member(env, email);
+      const r = await sendCode(env, m, b.lang);
+      return r === 'mail' ? json({ ok: false, error: 'mail' }, 502) : json({ ok: true, step: 'code' });
+    }
+
+    if (method === 'POST' && route === 'code') {
+      const b = await body(), email = clean(b.email, 160).toLowerCase();
+      if (!EMAIL.test(email)) return json({ ok: false, error: 'invalid' }, 400);
+      const m = await member(env, email);
+      if (!m) { await wait(300); return json({ ok: false, error: 'nouser' }, 404); }
+      const r = await sendCode(env, m, b.lang);
+      if (r === 'wait') return json({ ok: false, error: 'wait' }, 429);
+      return r === 'mail' ? json({ ok: false, error: 'mail' }, 502) : json({ ok: true, step: 'code' });
+    }
+
+    if (method === 'POST' && route === 'verify') {
+      const b = await body(), email = clean(b.email, 160).toLowerCase(), code = String(b.code || '').replace(/\D/g, '');
+      await wait(350);
+      const m = EMAIL.test(email) && (await member(env, email));
+      if (!m || !m.code_hash || new Date(m.code_exp).getTime() < Date.now() || (m.code_tries || 0) >= 5) return json({ ok: false, error: 'expired' }, 400);
+      if (m.code_hash !== (await hmac(env, `code:${email}:${code}`))) {
+        await db(env, `ctcb_members?id=eq.${m.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ code_tries: (m.code_tries || 0) + 1 }) });
+        return json({ ok: false, error: 'code' }, 400);
+      }
+      await db(env, `ctcb_members?id=eq.${m.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ code_hash: null, code_exp: null, code_tries: 0, verified: true, last_login: new Date().toISOString() }) });
+      if (!m.verified) await sendMail(env, { subject: `حساب جديد في الموقع - ${m.name}`, text: `أنشأ زائر حساباً في موقع المركز:\n\nالاسم: ${m.name}\nالبريد: ${m.email}\nالهاتف: ${m.cc} ${m.phone}\nالاشتراك في النشرة: ${m.subscribed ? 'نعم' : 'لا'}` });
+      return json({ ok: true, token: await signToken(env, { id: m.id, e: m.email, exp: Date.now() + 120 * DAY }) });
+    }
+
+    // ما يلي يتطلب جلسة عضو
+    const sess = await readToken(env, (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
+    if (!sess) return json({ ok: false, error: 'auth' }, 401);
+    const rows = await db(env, `ctcb_members?id=eq.${sess.id}&select=*`);
+    const m = rows && rows[0];
+    if (!m || m.email !== sess.e) return json({ ok: false, error: 'auth' }, 401);
+
+    if (route === 'me' && method === 'GET') {
+      const em = m.email;
+      const [rq, ce] = await Promise.all([
+        db(env, `ctcb_requests?email=ilike.${enc(em)}&select=id,kind,message,status,created_at&order=created_at.desc&limit=60`).catch(() => []),
+        db(env, `ctcb_certs?email=ilike.${enc(em)}&select=code,name,program,duration,issued,file&order=issued.desc`).catch(() => []),
+      ]);
+      const mine = (x) => String(x.email || em).toLowerCase() === em;
+      return json({ ok: true, member: pub(m), requests: (rq || []).filter(mine).map((r) => ({ kind: r.kind, status: r.status || 'new', created_at: r.created_at, message: String(r.message || '').slice(0, 1500) })), certs: ce || [] });
+    }
+
+    if (route === 'me' && method === 'PATCH') {
+      const b = await body(), up = {};
+      if (b.name !== undefined) { const v = clean(b.name, 120); if (v.length < 3) return json({ ok: false, error: 'invalid' }, 400); up.name = v; }
+      if (b.cc !== undefined) { const v = clean(b.cc, 6).replace(/[^\d+]/g, ''); if (!/^\+\d{1,4}$/.test(v)) return json({ ok: false, error: 'invalid' }, 400); up.cc = v; }
+      if (b.phone !== undefined) { const v = clean(b.phone, 20).replace(/\D/g, ''); if (v.length < 6 || v.length > 14) return json({ ok: false, error: 'invalid' }, 400); up.phone = v; }
+      if (b.subscribed !== undefined) up.subscribed = !!b.subscribed;
+      await db(env, `ctcb_members?id=eq.${m.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(up) });
+      return json({ ok: true });
+    }
+
+    if (route === 'me' && method === 'DELETE') {
+      await db(env, `ctcb_members?id=eq.${m.id}`, { method: 'DELETE' });
+      return json({ ok: true });
+    }
+  } catch (e) { return json({ ok: false, error: 'server' }, 500); }
+  return json({ ok: false, error: 'not found' }, 404);
+}

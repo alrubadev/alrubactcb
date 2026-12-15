@@ -4,20 +4,57 @@ export const json = (data, status = 200) =>
 
 export const clean = (v, max) => String(v ?? '').replace(/[\u0000\r]/g, '').replace(/<[^>]*>/g, '').trim().slice(0, max);
 
-export async function sendMail(env, { subject, text, replyTo }) {
+export async function sendMail(env, { subject, text, html, replyTo, to }) {
   try {
   const r = await fetch(env.RESEND_API_URL || 'https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: env.MAIL_FROM || 'موقع مركز الربى <noreply@alrubactcb.com>',
-      to: [env.MAIL_TO || 'info@alrubactcb.com'],
-      subject, text,
+      to: [].concat(to || env.MAIL_TO || 'info@alrubactcb.com'),
+      subject, text, ...(html ? { html } : {}),
       ...(replyTo ? { reply_to: replyTo } : {}),
     }),
   });
   return r.ok;
   } catch (e) { return false; }
+}
+
+// إرسال دفعات (حتى 100 رسالة في الطلب) عبر Resend
+export async function sendBatch(env, mails) {
+  const url = (env.RESEND_API_URL || 'https://api.resend.com/emails').replace(/\/+$/, '') + '/batch';
+  const from = env.MAIL_FROM || 'موقع مركز الربى <noreply@alrubactcb.com>';
+  let sent = 0;
+  for (let i = 0; i < mails.length; i += 100) {
+    const part = mails.slice(i, i + 100).map((m) => ({ from, to: [m.to], subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), ...(m.headers ? { headers: m.headers } : {}) }));
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(part) });
+      if (r.ok) sent += part.length;
+    } catch (e) { /* نكمل بقية الدفعات */ }
+  }
+  return sent;
+}
+
+// توقيع HMAC لجلسات الأعضاء وروابط إلغاء الاشتراك
+const enc = new TextEncoder();
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const secretOf = (env) => String(env.MEMBER_SECRET || env.SUPABASE_SERVICE_ROLE_KEY || 'ctcb') + '|ctcb-members';
+export async function hmac(env, msg) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(secretOf(env)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return b64u(await crypto.subtle.sign('HMAC', k, enc.encode(msg)));
+}
+export async function sha256(msg) { return b64u(await crypto.subtle.digest('SHA-256', enc.encode(msg))); }
+export async function signToken(env, data) {
+  const body = b64u(enc.encode(JSON.stringify(data)));
+  return body + '.' + (await hmac(env, body));
+}
+export async function readToken(env, tok) {
+  const [body, sig] = String(tok || '').split('.');
+  if (!body || !sig || sig !== (await hmac(env, body))) return null;
+  try {
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(body.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+    return d.exp > Date.now() ? d : null;
+  } catch (e) { return null; }
 }
 
 export async function db(env, path, init = {}) {
