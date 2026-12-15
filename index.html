@@ -587,7 +587,7 @@ html.en .sv>div::after{content:"→"}
     <i class="csi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M15.5 4.5h6v5h-3.5l-2.5 2v-2"/></svg></i>
     <div class="cst"><h2 id="cs-h"><span class="ar">مستشارك المهني</span><span class="en">Your career advisor</span></h2><p><span class="ar">احجز جلسة مع مستشار مهني متخصص: اختيار التخصص، والمسار الوظيفي، والسيرة الذاتية والمقابلات، والدراسات العليا والمنح.</span><span class="en">Book a session with a specialist career advisor: choosing a field, career path, CV and interviews, postgraduate study and scholarships.</span></p></div>
     <div class="cschips"><span><span class="ar">حضورياً</span><span class="en">In person</span></span><span><span class="ar">عن بُعد</span><span class="en">Online</span></span><span><span class="ar">هاتفياً</span><span class="en">By phone</span></span></div>
-    <button class="btn" type="button" id="csbook"><span class="ar">احجز جلستك</span><span class="en">Book a session</span></button>
+    <button class="btn" type="button" id="csbook"><span class="ar">سجّل الآن</span><span class="en">Register now</span></button>
   </div>
 </section>
 <section class="opps" id="opps" aria-label="opportunities">
@@ -789,8 +789,30 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
   .rvf .w{grid-column:auto}
 }
 </style>
-<dialog class="pm csdlg" id="csdlg" aria-labelledby="csdh"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">مستشارك المهني</span><span class="en">Your career advisor</span></span><h2 id="csdh" style="margin:4px 0 0;font-size:20px"><span class="ar">احجز جلسة استشارية</span><span class="en">Book an advisory session</span></h2></div><button class="pmx" type="button" id="csx" aria-label="close">×</button></div>
-  <form class="rvf" id="csform" novalidate>
+<dialog class="pm csdlg" id="csdlg" aria-labelledby="csdh"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">مستشارك المهني</span><span class="en">Your career advisor</span></span><h2 id="csdh" style="margin:4px 0 0;font-size:20px"></h2></div><button class="pmx" type="button" id="csx" aria-label="close">×</button></div>
+  <div class="cspick" id="cspick">
+    <p class="csq"><span class="ar">كيف تريد أن تنضم إلى «مستشارك المهني»؟</span><span class="en">How would you like to join “Your career advisor”?</span></p>
+    <button type="button" class="csopt" data-cs="st"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg></i><span><b><span class="ar">أطلب استشارة مهنية</span><span class="en">I want career advice</span></b><small><span class="ar">للطلاب والخريجين والباحثين عن عمل: احجز جلسة مع مستشار متخصص</span><span class="en">For students, graduates and job seekers: book a session with a specialist</span></small></span><em aria-hidden="true">‹</em></button>
+    <button type="button" class="csopt" data-cs="ad"><i><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M15.5 4.5h6v5h-3.5l-2.5 2v-2"/></svg></i><span><b><span class="ar">انضم كمستشار مهني</span><span class="en">Join as a career advisor</span></b><small><span class="ar">للخبراء والمختصين: قدّم استشارات في مجال تخصصك عبر المركز</span><span class="en">For experts: offer consultations in your field through the center</span></small></span><em aria-hidden="true">‹</em></button>
+  </div>
+  <form class="rvf" id="caform" novalidate hidden>
+    <button type="button" class="csback w" data-csback><span class="ar">› رجوع</span><span class="en">‹ Back</span></button>
+    <label><span><span class="ar">الاسم الكامل</span><span class="en">Full name</span> *</span><input id="ca-name" maxlength="120" required autocomplete="name"></label>
+    <label><span><span class="ar">التخصص</span><span class="en">Specialization</span> *</span><input id="ca-spec" maxlength="160" required></label>
+    <label><span><span class="ar">أعلى مؤهل علمي</span><span class="en">Highest qualification</span></span><select id="ca-deg"></select></label>
+    <label><span><span class="ar">سنوات الخبرة</span><span class="en">Years of experience</span></span><select id="ca-exp"></select></label>
+    <label class="w"><span><span class="ar">الوظيفة وجهة العمل الحالية</span><span class="en">Current position and organization</span></span><input id="ca-job" maxlength="200"></label>
+    <fieldset class="w csck"><legend><span class="ar">مجالات الاستشارة التي تقدّمها</span><span class="en">Areas you can advise on</span> *</legend><div id="ca-topics"></div></fieldset>
+    <fieldset class="w csck"><legend><span class="ar">طرق تقديم الجلسات المتاحة لك</span><span class="en">Session formats you can offer</span></legend><div id="ca-modes"></div></fieldset>
+    <label><span><span class="ar">الهاتف أو واتساب</span><span class="en">Phone or WhatsApp</span> *</span><input id="ca-phone" type="tel" dir="ltr" maxlength="40" required autocomplete="tel"></label>
+    <label><span><span class="ar">البريد الإلكتروني</span><span class="en">Email</span> *</span><input id="ca-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
+    <label class="w"><span><span class="ar">رابط لينكدإن أو السيرة الذاتية (اختياري)</span><span class="en">LinkedIn or CV link (optional)</span></span><input id="ca-link" type="url" dir="ltr" maxlength="300" placeholder="https://"></label>
+    <label class="w"><span><span class="ar">نبذة مختصرة عن خبرتك (اختياري)</span><span class="en">Short bio (optional)</span></span><textarea id="ca-bio" rows="3" maxlength="1500"></textarea></label>
+    <input type="text" id="ca-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="w rvfe"><button class="btn" type="submit"><span class="ar">إرسال طلب الانضمام</span><span class="en">Send application</span></button><p class="err" id="caerr" aria-live="polite"></p></div>
+  </form>
+  <form class="rvf" id="csform" novalidate hidden>
+    <button type="button" class="csback w" data-csback><span class="ar">› رجوع</span><span class="en">‹ Back</span></button>
     <label><span><span class="ar">الاسم</span><span class="en">Name</span></span><input id="cs-name" maxlength="120" required autocomplete="name"></label>
     <label><span><span class="ar">الهاتف أو واتساب</span><span class="en">Phone or WhatsApp</span></span><input id="cs-phone" type="tel" dir="ltr" maxlength="40" required autocomplete="tel"></label>
     <label><span><span class="ar">البريد الإلكتروني</span><span class="en">Email</span></span><input id="cs-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
@@ -831,6 +853,16 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
 .cschips{display:flex;gap:6px}.cschips>span{font-size:12.5px;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,#c3a338 55%,transparent);background:var(--bg)}
 .csbar .btn{min-height:40px;padding:6px 18px;font-size:14.5px}
 .csdlg{max-width:640px}
+#cspick[hidden],#csform[hidden],#caform[hidden]{display:none!important}
+.cspick{display:grid;gap:12px;padding:18px 16px 20px}.csq{margin:0 0 4px;font-weight:600;color:var(--ink)}
+.csopt{display:flex;align-items:center;gap:14px;width:100%;text-align:start;padding:16px;border-radius:14px;border:1.5px solid #e6dcc2;background:linear-gradient(135deg,#fffdf7,#fbf3df);color:var(--ink);font:inherit;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s}
+.csopt:hover,.csopt:focus-visible{transform:translateY(-2px);border-color:#f5ad48;box-shadow:0 10px 24px #16362d1a}
+.csopt i{display:grid;place-items:center;width:56px;height:56px;flex:none;border-radius:14px;background:#16362d;color:#f5ad48}
+.csopt>span{flex:1;display:flex;flex-direction:column;gap:4px}.csopt b{font-size:17px}.csopt small{font-size:13.5px;color:#5d6b66;line-height:1.55}
+.csopt em{font-style:normal;font-size:26px;color:#c98f05}[dir=ltr] .csopt em{transform:scaleX(-1)}
+.csback{justify-self:start;background:none;border:0;padding:0;color:#2f7d5b;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.csck{border:1px solid #e6dcc2;border-radius:12px;padding:8px 12px 10px;margin:0}.csck legend{font-size:14px;padding:0 4px}
+.csck>div{display:flex;flex-wrap:wrap;gap:6px 16px}.csck label{flex-direction:row!important;align-items:center;gap:6px!important;font-size:14px}
 @media(max-width:760px){.cschips{order:4}}
 </style>
 
@@ -1531,7 +1563,33 @@ const CSTM=[['صباحاً (9 – 12)','Morning (9–12)','上午（9–12点）
 const CSM=[['عن بُعد (اتصال مرئي)','Online (video call)','线上（视频通话）'],['حضورياً في المركز','In person at the center','到中心面谈'],['هاتفياً','By phone','电话']];
 function csSel(){const f=(id,a)=>{const e=$(id),v=e.value;e.innerHTML=a.map((x,i)=>`<option value="${i}">${t(...x)}</option>`).join('');if(v)e.value=v};f('cs-topic',CST);f('cs-time',CSTM);f('cs-mode',CSM);const d=new Date();d.setDate(d.getDate()+1);$('cs-date').min=d.toISOString().slice(0,10)}
 $('hcs').addEventListener('click',()=>$('csbook').click());
-$('csbook').addEventListener('click',()=>{if($('cs-topic'))csSel();const d=$('csdlg');try{d.showModal()}catch(e){d.setAttribute('open','')}});
+const CADEG=[['بكالوريوس','Bachelor','学士'],['ماجستير','Master','硕士'],['دكتوراه','PhD','博士'],['دبلوم','Diploma','文凭'],['أخرى','Other','其他']];
+const CAEXP=[['أقل من 5 سنوات','Under 5 years','5年以下'],['5 – 10 سنوات','5–10 years','5–10年'],['10 – 20 سنة','10–20 years','10–20年'],['أكثر من 20 سنة','Over 20 years','20年以上']];
+function csView(v){$('cspick').hidden=v!=='pick';$('csform').hidden=v!=='st';$('caform').hidden=v!=='ad';
+  $('csdh').innerHTML=v==='st'?t('احجز جلسة استشارية','Book an advisory session','预约咨询'):v==='ad'?t('انضم إلى فريق المستشارين','Join our advisors','加入顾问团队'):t('اختر طريقة التسجيل','Choose how to register','选择注册方式');
+  if(v==='st'&&$('cs-topic'))csSel();
+  if(v==='ad'&&$('ca-deg')){const f=(id,a)=>{const e=$(id),x=e.value;e.innerHTML=a.map((y,i)=>`<option value="${i}">${t(...y)}</option>`).join('');if(x)e.value=x};f('ca-deg',CADEG);f('ca-exp',CAEXP);
+    const ck=(id,a,nm)=>{const box=$(id),on=[...box.querySelectorAll('input:checked')].map(i=>i.value);box.innerHTML=a.map((y,i)=>`<label><input type="checkbox" name="${nm}" value="${i}"${on.includes(String(i))?' checked':''}>${t(...y)}</label>`).join('')};ck('ca-topics',CST,'cat');ck('ca-modes',CSM,'cam')}
+  const d=$('csdlg');d.scrollTop=0;const ff=d.querySelector(v==='pick'?'.csopt':v==='st'?'#cs-name':'#ca-name');if(ff&&d.open)setTimeout(()=>ff.focus(),30)}
+document.querySelectorAll('.csopt').forEach(b=>b.addEventListener('click',()=>csView(b.dataset.cs)));
+document.querySelectorAll('[data-csback]').forEach(b=>b.addEventListener('click',()=>csView('pick')));
+$('csbook').addEventListener('click',()=>{const d=$('csdlg');try{d.showModal()}catch(e){d.setAttribute('open','')}csView('pick')});
+$('caform').addEventListener('submit',e=>{
+  e.preventDefault();const g=id=>$(id).value.trim(),nm=g('ca-name'),sp=g('ca-spec'),ph=g('ca-phone'),em=g('ca-email'),lk=g('ca-link');
+  const tp=[...document.querySelectorAll('#ca-topics input:checked')].map(i=>CST[+i.value]),md=[...document.querySelectorAll('#ca-modes input:checked')].map(i=>CSM[+i.value]);
+  if(!nm||!sp||ph.replace(/\D/g,'').length<7||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('caerr').textContent=t('أدخل الاسم والتخصص ورقم هاتف وبريداً إلكترونياً صحيحين.','Enter your name, specialization and a valid phone number and email.');return}
+  if(!tp.length){$('caerr').textContent=t('اختر مجالاً واحداً على الأقل من مجالات الاستشارة.','Choose at least one advisory area.');return}
+  if(lk&&!/^https?:\/\/\S+$/i.test(lk)){$('caerr').textContent=t('الرابط يجب أن يبدأ بـ https://','The link must start with https://');return}
+  $('caerr').textContent='';const A=(a,i)=>a[+i][0]+' / '+a[+i][1],J=a=>a.map(x=>x[0]).join('، ');
+  const msg=['طلب انضمام كمستشار مهني / Career advisor application','','الاسم / Name: '+nm,'التخصص / Specialization: '+sp,'المؤهل / Qualification: '+A(CADEG,g('ca-deg')),'الخبرة / Experience: '+A(CAEXP,g('ca-exp')),'الوظيفة وجهة العمل / Position: '+(g('ca-job')||'-'),'مجالات الاستشارة / Areas: '+J(tp),'طرق الجلسات / Formats: '+(md.length?J(md):'-'),'الهاتف / Phone: '+ph,'البريد / Email: '+em,'الرابط / Link: '+(lk||'-'),g('ca-bio')?'نبذة / Bio: '+g('ca-bio'):''].filter(Boolean).join('\n');
+  const f=$('caform');
+  const done=()=>{f.innerHTML=`<p class="rvok">✓ ${t('شكراً لك! وصل طلب انضمامك إلى فريق المستشارين، وسيتواصل معك فريق المركز بعد مراجعته.','Thank you! Your application was received. The center team will contact you after reviewing it.','谢谢！我们已收到您的申请，中心团队审核后将与您联系。')}</p>`};
+  const alt=()=>{f.innerHTML=`<p class="rvok">${t('أرسل طلبك بإحدى الطريقتين:','Send your request one of these ways:','请通过以下方式之一发送申请：')}</p><div class="w acts" style="justify-content:center;margin:0 0 8px"><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('إرسال عبر واتساب','Send via WhatsApp')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${encodeURIComponent('طلب انضمام كمستشار مهني')}&body=${encodeURIComponent(msg)}">${t('إرسال بالبريد','Send by email')}</a></div>`};
+  if(!LIVE){alt();return}
+  const fd=new FormData();fd.append('name',nm);fd.append('phone',ph);fd.append('email',em);fd.append('message',msg);fd.append('subject','طلب انضمام كمستشار مهني');fd.append('website',$('ca-hp').value);
+  const b=f.querySelector('[type=submit]');b.disabled=true;
+  api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?done():alt()).catch(alt);
+});
 $('csx').addEventListener('click',()=>{try{$('csdlg').close()}catch(e){$('csdlg').removeAttribute('open')}});
 $('csdlg').addEventListener('click',e=>{if(e.target===$('csdlg'))$('csdlg').close()});
 $('csform').addEventListener('submit',e=>{
