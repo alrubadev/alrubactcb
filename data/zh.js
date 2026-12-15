@@ -958,7 +958,25 @@ window.ZH={
 "Starts tomorrow": "明天开课",
 "Applications closed": "申请已关闭",
 "Hands-on training at mine sites, plants and labs for final-year students and fresh graduates.": "面向毕业班学生和应届毕业生，在矿区、选冶厂和实验室进行实操培训。",
-"The latest scholarships and full guidance on applying and admission.": "最新奖学金信息，以及申请与录取的全程指导。"
+"The latest scholarships and full guidance on applying and admission.": "最新奖学金信息，以及申请与录取的全程指导。",
+"Quick links": "快捷链接",
+"Scholarships": "奖学金",
+"Try searching for": "试试搜索",
+"gold": "黄金",
+"Surpac": "Surpac",
+"safety": "安全",
+"Excel": "Excel",
+"scholarship": "奖学金",
+"No results for": "未找到相关结果：",
+"Can't find it? We design custom programs for your needs.": "没有找到？我们可根据您的需求定制课程。",
+"Request a custom program": "申请定制课程",
+"Search programs, trainers, courses, scholarships…": "搜索课程、培训师、近期课程和奖学金…",
+"Search the site": "站内搜索",
+"Search the site (Ctrl+K)": "站内搜索（Ctrl+K）",
+"Enrol in a program": "报名课程",
+"Career advisor": "职业顾问",
+"Field training": "实地培训",
+"Contact us": "联系我们"
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],
