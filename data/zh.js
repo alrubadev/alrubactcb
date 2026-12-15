@@ -976,7 +976,18 @@ window.ZH={
 "Enrol in a program": "报名课程",
 "Career advisor": "职业顾问",
 "Field training": "实地培训",
-"Contact us": "联系我们"
+"Contact us": "联系我们",
+"Master & PhD": "硕士与博士",
+"Eligibility, benefits & how to apply": "申请条件、资助内容与申请方式",
+"Chinese Government Scholarship 2027 – Kunming Medical University (High-Level Graduate Program)": "2027年中国政府奖学金——昆明医科大学（高层次研究生项目）",
+"A full scholarship funded by China's Ministry of Education for master's (3 years) and doctoral (4 years) study at Kunming Medical University, taught in Chinese or English. Applications run from 25 November 2026 to 3 January 2027.": "由中国教育部资助的全额奖学金，资助在昆明医科大学攻读硕士（3年）和博士（4年）学位，中文或英文授课。申请时间为2026年11月25日至2027年1月3日。",
+"Coverage: tuition and accommodation waived, comprehensive medical insurance, and a monthly allowance of RMB 3,000 (master's) or RMB 3,500 (doctoral).": "资助内容：免学费、免住宿费，提供综合医疗保险，硕士生每月生活费3000元，博士生每月3500元。",
+"Age and degree: master's applicants need a bachelor's degree with excellent grades and are generally no older than 35; doctoral applicants need a master's degree and are generally no older than 40.": "年龄与学历：硕士申请者须具有学士学位且成绩优秀，一般不超过35岁；博士申请者须具有硕士学位，一般不超过40岁。",
+"Language: English-taught programs need IELTS Academic 6.0 (no band below 5.0) or TOEFL iBT 76 (no section below 15). Chinese-taught and professional master's programs need HSK Level 4 or above.": "语言：英文授课项目要求雅思学术类6.0（单项不低于5.0）或托福iBT 76（单项不低于15）。中文授课及专业学位项目要求HSK四级及以上。",
+"Documents: passport valid beyond June 2027, notarized highest degree certificate and transcripts with English translation, a study plan of at least 1,000 words, two recommendation letters from professors or associate professors, the Foreigner Physical Examination Form, and a police clearance issued within six months.": "材料：有效期超过2027年6月的护照、经公证的最高学历证明和成绩单（附英文翻译）、不少于1000字的学习计划、两封教授或副教授推荐信、外国人体格检查记录，以及六个月内开具的无犯罪记录证明。",
+"Academic master's and doctoral applicants need at least one published or accepted journal paper as first author. Doctoral applicants also submit a research proposal signed by the Chinese supervisor.": "学术型硕士和博士申请者须以第一作者身份发表或被录用至少一篇期刊论文。博士申请者还须提交由中方导师签字的研究计划。",
+"How to apply: register on both campuschina.org (Type B, university code 10678) and the university platform study.kmmc.cn with matching details and attachments. A preliminary review and an online video interview follow, and the China Scholarship Council (CSC) makes the final decision.": "申请方式：须同时在campuschina.org（B类，院校代码10678）和学校平台study.kmmc.cn注册并填写一致的信息和附件。之后进行初审和线上视频面试，最终由国家留学基金委（CSC）审定。",
+"Note: applying is free and direct, and the university has not authorized any agent. The center can only help you prepare your file. Admissions email: application_for_admission@kmmu.edu.cn": "注意：申请免费且直接向学校提交，学校未委托任何中介。本中心仅可协助您准备申请材料。招生邮箱：application_for_admission@kmmu.edu.cn"
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],
