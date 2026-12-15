@@ -173,6 +173,7 @@ html.en .hcsgo{transform:scaleX(-1)}
 </header>
 
 <style>
+.stats[hidden]{display:none!important}
 .stats{background:var(--slate);color:#eef4f2;padding:7px max(5vw,16px);border-bottom:3px solid #f5ad48;font-family:"Times New Roman",Times,serif}
 .stats .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .st{display:flex;align-items:center;justify-content:center;gap:10px;padding:3px 10px}
@@ -197,7 +198,7 @@ a.st{text-decoration:none;color:inherit}a.st:hover i{background:#f5ad48;color:#1
 .st>div{white-space:normal;flex-wrap:wrap;gap:2px 6px}
 }
 </style>
-<section class="stats" aria-label="figures">
+<section class="stats" id="statsBar" aria-label="figures" hidden>
   <div class="wrap">
     <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5v13c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg></i><div><b id="nProg">26</b><span><span class="ar">برنامجاً تدريبياً</span><span class="en">training programs</span></span></div></div>
     <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.6"/><path d="M2.5 20v-3.5A4.5 4.5 0 0 1 7 12h1.5l4-3"/><rect x="12" y="3.5" width="9.5" height="7.5" rx="1"/><path d="M15 14.5h4M16.8 11v3.5"/></svg></i><div><b dir="ltr" id="nTr">25+</b><span><span class="ar">مدرباً متخصصاً</span><span class="en">specialist trainers</span></span></div></div>
@@ -1842,6 +1843,7 @@ function ftSel(){fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.valu
 function ftApply(S){S=S||{};FTOFF=!!S.ftOff;$('ftclosed').hidden=!FTOFF;
   const tx=(id,v)=>{if(v&&v[0])$(id).innerHTML=`<span class="ar">${esc(v[0])}</span><span class="en">${esc(v[1]||v[0])}</span>`};
   tx('ftintro',S.ftIntro);tx('ftT',S.ftT);tx('schT',S.schT);tx('schD',S.schD);
+  $('statsBar').hidden=!S.statsOn;
   $('opps').hidden=!!S.opsOff;document.querySelectorAll('a[href="#opps"]').forEach(a=>{const li=a.closest('li');if(li)li.hidden=!!S.opsOff});
   const n=(v,d,lo,hi)=>{v=parseInt(v,10);return v>=lo&&v<=hi?v:d};
   FTY=[n(S.ftY1,2020,1950,2100),n(S.ftY2,2030,1950,2100)];EVN=n(S.evN,4,1,50);MOBN={tr:n(S.mobTr,2,1,20),sv:n(S.mobSv,3,1,20),cr:n(S.mobTr,2,1,20)};
