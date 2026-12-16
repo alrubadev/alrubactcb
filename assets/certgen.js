@@ -1,16 +1,29 @@
 /* مولّد شهادات مركز الربى: يدمج بيانات الشهادة في القالب (صورة الإطار) ويخرج صورة أو PDF.
    يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب). */
 (function () {
-  const FL = { name: 'الاسم', program: 'البرنامج', info: 'التفاصيل (المدة / الفترة / المكان)', date: 'تاريخ الإصدار', code: 'رقم التحقق', qr: 'رمز QR' };
+  const FL = { name: 'الاسم', program: 'البرنامج', desc: 'نبذة البرنامج', info: 'المدة / التفاصيل', date: 'التاريخ', trainer: 'اسم المدرب', code: 'رقم الشهادة', qr: 'رمز QR' };
   const F0 = {
     name: { x: 50, y: 48.6, s: 3.9, c: '#16362d', a: 'center', w: 62, b: 700, on: 1, p: '' },
     program: { x: 50, y: 65.2, s: 2.7, c: '#8a6d08', a: 'center', w: 70, b: 700, on: 1, p: '' },
+    desc: { x: 50, y: 63, s: 1.25, c: '#3d4a37', a: 'center', w: 66, b: 500, on: 0, p: '', l: 2 },
+    trainer: { x: 16, y: 85.5, s: 1.3, c: '#16362d', a: 'center', w: 20, b: 700, on: 0, p: '' },
     info: { x: 50, y: 71.9, s: 1.4, c: '#3d4a37', a: 'center', w: 74, b: 500, on: 1, p: '' },
     date: { x: 28.5, y: 80.4, s: 1.3, c: '#3d4a37', a: 'center', w: 22, b: 500, on: 1, p: 'تاريخ الإصدار: ' },
     code: { x: 28.5, y: 84.6, s: 1.3, c: '#16362d', a: 'center', w: 22, b: 700, on: 1, p: 'رقم التحقق: ' },
     qr: { x: 12.4, y: 81.6, s: 9.2, on: 1 },
   };
-  const DEF = { cr: { img: '/assets/cert/frame-cr.jpg', f: F0 }, tr: { img: '/assets/cert/frame-tr.jpg', f: F0 } };
+  // قالب المتدربين الافتراضي: إطار المركز (Certificate) بمربع QR أعلى اليمين وخانة المدرب أسفل اليسار
+  const FCR = {
+    name: { x: 50, y: 51.4, s: 3.3, w: 64 },
+    program: { x: 50, y: 57.9, s: 1.95, w: 70 },
+    desc: { x: 50, y: 63.2, s: 1.22, w: 64, on: 1, l: 2 },
+    info: { x: 51.5, y: 70.4, s: 1.12, w: 34, a: 'left', p: 'المدة: ' },
+    date: { x: 48.5, y: 70.4, s: 1.12, w: 24, a: 'right', b: 500, c: '#3d4a37', p: 'التاريخ: ' },
+    trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 },
+    qr: { x: 88.374, y: 16.183, s: 8.33, pad: 4.5 },
+    code: { x: 88.374, y: 24.3, s: 1.2, w: 8.75, fit: 1, a: 'center', b: 700, c: '#16362d', p: '' },
+  };
+  const DEF = { cr: { img: '/assets/cert/frame-cr.jpg?v=2', f: FCR }, tr: { img: '/assets/cert/frame-tr.jpg', f: {} } };
   const isTr = (c) => /^ARC-TR-/i.test((c && c.code) || '') || (c && c.meta && c.meta.k === 'tr');
 
   // القالب الفعلي لنوع الشهادة (cr متدربين، tr مدربين) بعد دمج الإعدادات المحفوظة مع الافتراضية
@@ -54,7 +67,8 @@
   const certUrl = (code) => `${location.origin}/c/${encodeURIComponent(code)}`;
 
   function values(c) {
-    return { name: c.name || '', program: c.program || '', info: c.duration || '', date: fmtDate(c.issued), code: c.code || '' };
+    const m = c.meta || {};
+    return { name: c.name || '', program: c.program || '', desc: m.desc || '', trainer: m.tn || '', info: c.duration || '', date: fmtDate(c.issued), code: c.code || '' };
   }
 
   // يرسم الشهادة على لوحة بحجم صورة القالب. opts.boxes لعرض مستطيلات الحقول (في لوحة التحكم)
@@ -63,33 +77,37 @@
     const kind = opts.kind || (isTr(c) ? 'tr' : 'cr');
     const t = opts.tpl || tpl(T, kind);
     const [im] = await Promise.all([loadImg(t.img), fonts(), qrLib().catch(() => {})]);
-    const max = opts.max || 3508;
-    const sc = Math.min(1, max / im.naturalWidth);
-    const W = Math.round(im.naturalWidth * sc), H = Math.round(im.naturalHeight * sc);
+    // تُرسم الشهادة دائماً بعرض ثابت (3508 بكسل للتنزيل) حتى لو كانت صورة الإطار أصغر، فتبقى النصوص حادة
+    const W = opts.max || 3508, H = Math.round(W * im.naturalHeight / im.naturalWidth);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    g.drawImage(im, 0, 0, W, H);
+    g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H);
     const V = values(c);
-    for (const k of ['name', 'program', 'info', 'date', 'code']) {
+    for (const k of ['name', 'program', 'desc', 'info', 'date', 'trainer', 'code']) {
       const f = t.f[k]; if (!f || !f.on) continue;
-      const txt = ((V[k] && f.p) ? f.p : '') + V[k];
-      if (!txt) continue;
+      const txt = String(((V[k] && f.p) ? f.p : '') + (V[k] || '')).replace(/\s+/g, ' ').trim();
+      if (!V[k] || !txt) continue;
       let px = Math.max(6, (+f.s || 2) * W / 100);
-      const maxW = (+f.w || 80) * W / 100;
+      const maxW = (+f.w || 80) * W / 100, nl = Math.max(1, Math.min(6, +f.l || 1));
       g.textBaseline = 'middle';
       g.direction = /[؀-ۿ]/.test(txt) ? 'rtl' : 'ltr';
       const font = () => `${f.b || 500} ${px}px CertReadex, "Readex Pro", "IBM Plex Sans Arabic", sans-serif`;
+      // يقسّم النص إلى أسطر (بحد أقصى l سطراً) ويصغّر الخط إن لم يتسع
+      const wrap = () => { if (nl === 1) return [txt]; const L = []; let cur = ''; for (const w of txt.split(' ')) { const tryL = cur ? cur + ' ' + w : w; if (cur && g.measureText(tryL).width > maxW) { L.push(cur); cur = w; } else cur = tryL; } if (cur) L.push(cur); return L; };
       g.font = font();
-      while (g.measureText(txt).width > maxW && px > 8) { px *= 0.95; g.font = font(); }
+      let lines = wrap();
+      while ((lines.length > nl || lines.some((l) => g.measureText(l).width > maxW)) && px > 8) { px *= 0.95; g.font = font(); lines = wrap(); }
+      // fit: يُكبَّر النص أو يُصغَّر ليساوي عرضه «أقصى عرض» تماماً (مثل رقم الشهادة بعرض مربع الرمز)
+      if (f.fit && nl === 1) { px = px * maxW / Math.max(1, g.measureText(txt).width); g.font = font(); }
       g.textAlign = f.a === 'right' ? 'right' : f.a === 'left' ? 'left' : 'center';
       g.fillStyle = f.c || '#16362d';
-      g.fillText(txt, (+f.x) * W / 100, (+f.y) * H / 100);
+      lines.forEach((l, i) => g.fillText(l, (+f.x) * W / 100, (+f.y) * H / 100 + i * px * 1.6));
     }
     const q = t.f.qr;
     if (q && q.on && c.code && window.qrcode) {
       const qr = window.qrcode(0, 'M'); qr.addData(certUrl(c.code)); qr.make();
-      const n = qr.getModuleCount(), size = (+q.s || 9) * W / 100, pad = size * 0.06, cell = (size - 2 * pad) / n;
+      const n = qr.getModuleCount(), size = (+q.s || 9) * W / 100, pad = size * (q.pad !== undefined ? +q.pad : 6) / 100, cell = (size - 2 * pad) / n;
       const x0 = (+q.x) * W / 100 - size / 2, y0 = (+q.y) * H / 100 - size / 2;
       g.fillStyle = '#fff'; g.fillRect(x0, y0, size, size);
       g.fillStyle = q.c || '#16362d';
