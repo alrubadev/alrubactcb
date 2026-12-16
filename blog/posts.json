@@ -1,235 +1,285 @@
 [
-{
-"s": "cil-gold-processing",
-"cat": "proc",
-"date": "2026-12-01",
-"t": [
-"ما هي تقنية CIL في استخلاص الذهب، ولماذا تنتشر في مصانع المنطقة؟",
-"What is CIL gold processing, and why is it so common in the region's plants?"
-],
-"x": [
-"شرح مبسط لمراحل الترشيح بالكربون داخل الخزانات، من الطحن حتى سبيكة الذهب، والفرق بينها وبين تقنية CIP.",
-"A plain walkthrough of carbon-in-leach, from grinding to the gold bar, and how it differs from CIP."
-],
-"b": [
-{
-"p": [
-"تقنية الترشيح بالكربون داخل الخزانات (Carbon-in-Leach أو CIL) هي إحدى أكثر طرق استخلاص الذهب انتشاراً في المصانع المتوسطة والكبيرة، خاصة مع خامات الذهب الحر والخامات المؤكسدة. وفكرتها الأساسية أن الذهب يُذاب ويُلتقط في الخزانات نفسها وفي الوقت نفسه.",
-"Carbon-in-leach (CIL) is one of the most widely used gold recovery methods in medium and large plants, especially for free-milling and oxide ores. Its core idea is that gold is dissolved and captured in the same tanks at the same time."
-]
-},
-{
-"h": [
-"المراحل الرئيسية",
-"The main stages"
-]
-},
-{
-"ul": [
-[
-"التكسير والطحن: يُطحن الخام إلى حجم حبيبي دقيق حتى تتعرض حبيبات الذهب للمحلول.",
-"Crushing and grinding: the ore is ground fine enough to expose the gold particles to solution."
-],
-[
-"التحضير: يُضبط تركيز اللب، ويُرفع الأس الهيدروجيني بالجير إلى نحو 10 إلى 11 لمنع تكوّن غاز سيانيد الهيدروجين.",
-"Conditioning: pulp density is set and lime raises the pH to about 10 to 11 to prevent hydrogen cyanide gas from forming."
-],
-[
-"الترشيح والامتزاز معاً: يمر اللب في سلسلة خزانات مزودة بالتقليب والهواء، يُذيب فيها السيانيد الذهب، ويمتز الكربون المنشط معقد الذهب من المحلول مباشرة.",
-"Leaching and adsorption together: the pulp flows through a train of agitated, aerated tanks where cyanide dissolves the gold and activated carbon adsorbs the gold complex straight from solution."
-],
-[
-"حركة الكربون المعاكسة: يتحرك الكربون عكس اتجاه اللب، فيلتقي الكربون الأغنى بالذهب باللب الأغنى في الخزان الأول، حيث يُسحب.",
-"Counter-current carbon: carbon moves against the pulp flow, so the most loaded carbon meets the richest pulp in the first tank, where it is pulled out."
-],
-[
-"الإزالة والترسيب الكهربائي: يُغسل الذهب من الكربون بمحلول ساخن (Elution)، ثم يُرسَّب على كاثودات بالترسيب الكهربائي.",
-"Elution and electrowinning: gold is stripped from the carbon with a hot solution, then plated onto cathodes by electrowinning."
-],
-[
-"الصهر وإعادة تنشيط الكربون: يُصهر الراسب إلى سبيكة دوريه، ويُعاد الكربون إلى الدائرة بعد تنشيطه حرارياً.",
-"Smelting and carbon regeneration: the deposit is smelted into a doré bar, and the carbon returns to the circuit after thermal reactivation."
-]
-]
-},
-{
-"h": [
-"الفرق بين CIL و CIP",
-"CIL versus CIP"
-]
-},
-{
-"p": [
-"في تقنية CIP (Carbon-in-Pulp) يكتمل الترشيح أولاً في خزانات مستقلة، ثم يُضاف الكربون في خزانات لاحقة. أما في CIL فيحدث الأمران معاً، مما يقلل عدد الخزانات وتكلفة الإنشاء، ويفيد كثيراً مع الخامات التي تحتوي مواد كربونية تلتقط الذهب المذاب قبل الكربون المنشط (Preg-robbing).",
-"In CIP (carbon-in-pulp), leaching finishes first in separate tanks and carbon is added in later ones. In CIL both happen together, which cuts the number of tanks and capital cost, and helps a great deal with preg-robbing ores whose natural carbon grabs dissolved gold before the activated carbon can."
-]
-},
-{
-"h": [
-"أين تكمن مفاتيح الأداء؟",
-"Where performance is won or lost"
-]
-},
-{
-"p": [
-"تعتمد نسبة الاستخلاص على دقة الطحن، وزمن البقاء في الخزانات، وتركيز السيانيد والأكسجين، وتركيز الكربون ونشاطه، والتحكم في فقد الكربون الناعم. ولأن السيانيد مادة شديدة الخطورة، فإن إجراءات السلامة وإدارة المخلفات جزء لا ينفصل عن تشغيل أي دائرة CIL.",
-"Recovery depends on grind size, residence time, cyanide and oxygen levels, carbon concentration and activity, and control of fine carbon losses. Because cyanide is highly hazardous, safety procedures and tailings management are an inseparable part of running any CIL circuit."
-]
-}
-],
-"rel": [
-22,
-8
-]
-},
-{
-"s": "lockout-tagout-basics",
-"cat": "safe",
-"date": "2026-11-20",
-"t": [
-"العزل والتأمين (LOTO): ثماني خطوات تفصل بين الصيانة الآمنة والحادث",
-"Lockout/Tagout: eight steps between safe maintenance and an accident"
-],
-"x": [
-"لماذا لا يكفي إطفاء المفتاح قبل الصيانة، وكيف يُطبق نظام العزل والتأمين خطوة بخطوة في المناجم والمصانع.",
-"Why switching off is not enough before maintenance, and how lockout/tagout works step by step in mines and plants."
-],
-"b": [
-{
-"p": [
-"كثير من الإصابات الخطيرة في المناجم ومصانع المعالجة لا تقع أثناء التشغيل، بل أثناء الصيانة والتنظيف، عندما تعود آلة للحركة فجأة أو تنطلق طاقة مخزنة في خط ضغط أو نابض. نظام العزل والتأمين (Lockout/Tagout) وُضع لمنع ذلك تحديداً.",
-"Many serious injuries in mines and processing plants happen not during operation but during maintenance and cleaning, when a machine restarts unexpectedly or stored energy escapes from a pressure line or spring. Lockout/tagout exists to prevent exactly that."
-]
-},
-{
-"h": [
-"مصادر الطاقة التي يجب عزلها",
-"Energy sources to isolate"
-]
-},
-{
-"p": [
-"لا تقتصر الطاقة على الكهرباء. فهناك الطاقة الميكانيكية والهيدروليكية والهوائية والحرارية والكيميائية، والجاذبية في الأحمال المعلقة، والطاقة المخزنة في المكثفات والنوابض.",
-"Energy is not only electrical. There is mechanical, hydraulic, pneumatic, thermal and chemical energy, gravity in suspended loads, and energy stored in capacitors and springs."
-]
-},
-{
-"h": [
-"الخطوات الأساسية",
-"The core steps"
-]
-},
-{
-"ul": [
-[
-"التحضير: تحديد كل مصادر الطاقة في المعدة من إجراء العزل المكتوب الخاص بها.",
-"Prepare: identify every energy source on the equipment from its written isolation procedure."
-],
-[
-"الإبلاغ: إخطار المشغلين وكل من يتأثر بالإيقاف.",
-"Notify: tell operators and everyone affected by the shutdown."
-],
-[
-"الإيقاف: إطفاء المعدة بالطريقة التشغيلية المعتادة.",
-"Shut down: stop the equipment the normal operating way."
-],
-[
-"العزل: فصل كل مصدر طاقة من نقطة العزل الخاصة به، لا من مفتاح التحكم.",
-"Isolate: disconnect each energy source at its isolation point, not at the control switch."
-],
-[
-"القفل والبطاقة: يضع كل عامل قفله الشخصي وبطاقته على نقطة العزل، ويحتفظ بمفتاحه.",
-"Lock and tag: each worker puts a personal lock and tag on the isolation point and keeps the key."
-],
-[
-"تصريف الطاقة المخزنة: تفريغ الضغط، وتثبيت الأجزاء المعلقة، وتفريغ المكثفات.",
-"Release stored energy: bleed pressure, block suspended parts, discharge capacitors."
-],
-[
-"التحقق: محاولة التشغيل وقياس انعدام الجهد قبل لمس أي جزء.",
-"Verify: try to start the machine and test for zero voltage before touching anything."
-],
-[
-"الإعادة الآمنة: بعد انتهاء العمل، يُتأكد من خلو المكان، ثم يزيل كل عامل قفله بنفسه.",
-"Restore safely: when the work is done, clear the area, and each worker removes their own lock."
-]
-]
-},
-{
-"p": [
-"القاعدة الذهبية في هذا النظام: قفل واحد لكل شخص، ومفتاح واحد لكل قفل، ولا يزيل أحد قفل غيره. وفي الولايات المتحدة ينظم هذا الإجراء معيار OSHA 1910.147، وتعتمد كثير من الشركات في المنطقة معايير مماثلة.",
-"The golden rule: one lock per person, one key per lock, and nobody removes another person's lock. In the United States the practice is governed by OSHA standard 1910.147, and many companies in the region adopt similar standards."
-]
-}
-],
-"rel": [
-17,
-19
-]
-},
-{
-"s": "design-of-experiments-mineral-processing",
-"cat": "res",
-"date": "2026-11-08",
-"t": [
-"تصميم التجارب في معالجة المعادن: نتائج أدق بعدد تجارب أقل",
-"Design of experiments in mineral processing: better answers from fewer tests"
-],
-"x": [
-"لماذا تُضلل طريقة تغيير عامل واحد في كل مرة، وكيف يساعد التصميم الإحصائي للتجارب في تحسين الاستخلاص.",
-"Why changing one factor at a time misleads, and how statistical design of experiments improves recovery."
-],
-"b": [
-{
-"p": [
-"حين يريد مهندس المعالجة رفع نسبة الاستخلاص، يميل غالباً إلى تغيير عامل واحد في كل مرة: يثبت الجرعة ويغير زمن الطحن، ثم يثبت الزمن ويغير الجرعة. هذه الطريقة تستهلك تجارب كثيرة، والأهم أنها لا تكشف التداخل بين العوامل، أي عندما يتغير أثر عامل بتغير مستوى عامل آخر.",
-"When a process engineer wants higher recovery, the instinct is often to change one factor at a time: hold the dosage and vary grind time, then hold the time and vary the dosage. This uses many tests and, more importantly, misses interactions, where one factor's effect changes with the level of another."
-]
-},
-{
-"h": [
-"خطوات تصميم التجربة",
-"Steps in designing an experiment"
-]
-},
-{
-"ul": [
-[
-"حدد الهدف والاستجابة المقاسة بدقة، مثل نسبة استخلاص النحاس أو رتبة المركّز.",
-"Define the goal and the measured response precisely, such as copper recovery or concentrate grade."
-],
-[
-"اختر العوامل المؤثرة ومستوياتها، مثل جرعة الجامع والأس الهيدروجيني وحجم الطحن.",
-"Choose the factors and their levels, such as collector dosage, pH and grind size."
-],
-[
-"اختر نوع التصميم: عاملي كامل لعدد قليل من العوامل، أو عاملي جزئي للفرز، أو سطح الاستجابة للوصول إلى النقطة المثلى.",
-"Pick a design: full factorial for a few factors, fractional factorial for screening, or response surface to find the optimum."
-],
-[
-"نفّذ التجارب بترتيب عشوائي مع تكرار بعضها لتقدير الخطأ التجريبي.",
-"Run the tests in random order and repeat some to estimate experimental error."
-],
-[
-"حلّل النتائج بتحليل التباين (ANOVA) لمعرفة العوامل والتداخلات ذات الدلالة.",
-"Analyse the results with ANOVA to find which factors and interactions matter."
-],
-[
-"أكّد النتيجة بتجربة تحقق عند الظروف المثلى المقترحة.",
-"Confirm with a verification test at the suggested optimum conditions."
-]
-]
-},
-{
-"p": [
-"مثال ذلك: ثلاثة عوامل بمستويين لكل منها تحتاج ثماني تجارب فقط في تصميم عاملي كامل، وتكشف أثر كل عامل وكل تداخل بينها. ولهذا أصبح تصميم التجارب أداة أساسية في المختبرات الميتالورجية وفي البحث العلمي التطبيقي.",
-"For example, three factors at two levels each need only eight runs in a full factorial design, revealing every main effect and every interaction. That is why design of experiments has become a core tool in metallurgical labs and applied research."
-]
-}
-],
-"rel": [
-9,
-25
-]
-}
+ {
+  "s": "cil-gold-processing",
+  "cat": "proc",
+  "date": "2026-12-01",
+  "t": [
+   "ما هي تقنية CIL في استخلاص الذهب، ولماذا تنتشر في مصانع المنطقة؟",
+   "What is CIL gold processing, and why is it so common in the region's plants?"
+  ],
+  "x": [
+   "شرح مبسط لمراحل الترشيح بالكربون داخل الخزانات، من الطحن حتى سبيكة الذهب، والفرق بينها وبين تقنية CIP.",
+   "A plain walkthrough of carbon-in-leach, from grinding to the gold bar, and how it differs from CIP."
+  ],
+  "b": [
+   {
+    "p": [
+     "تقنية الترشيح بالكربون داخل الخزانات (Carbon-in-Leach أو CIL) هي إحدى أكثر طرق استخلاص الذهب انتشاراً في المصانع المتوسطة والكبيرة، خاصة مع خامات الذهب الحر والخامات المؤكسدة. وفكرتها الأساسية أن الذهب يُذاب ويُلتقط في الخزانات نفسها وفي الوقت نفسه.",
+     "Carbon-in-leach (CIL) is one of the most widely used gold recovery methods in medium and large plants, especially for free-milling and oxide ores. Its core idea is that gold is dissolved and captured in the same tanks at the same time."
+    ]
+   },
+   {
+    "h": [
+     "المراحل الرئيسية",
+     "The main stages"
+    ]
+   },
+   {
+    "ul": [
+     [
+      "التكسير والطحن: يُطحن الخام إلى حجم حبيبي دقيق حتى تتعرض حبيبات الذهب للمحلول.",
+      "Crushing and grinding: the ore is ground fine enough to expose the gold particles to solution."
+     ],
+     [
+      "التحضير: يُضبط تركيز اللب، ويُرفع الأس الهيدروجيني بالجير إلى نحو 10 إلى 11 لمنع تكوّن غاز سيانيد الهيدروجين.",
+      "Conditioning: pulp density is set and lime raises the pH to about 10 to 11 to prevent hydrogen cyanide gas from forming."
+     ],
+     [
+      "الترشيح والامتزاز معاً: يمر اللب في سلسلة خزانات مزودة بالتقليب والهواء، يُذيب فيها السيانيد الذهب، ويمتز الكربون المنشط معقد الذهب من المحلول مباشرة.",
+      "Leaching and adsorption together: the pulp flows through a train of agitated, aerated tanks where cyanide dissolves the gold and activated carbon adsorbs the gold complex straight from solution."
+     ],
+     [
+      "حركة الكربون المعاكسة: يتحرك الكربون عكس اتجاه اللب، فيلتقي الكربون الأغنى بالذهب باللب الأغنى في الخزان الأول، حيث يُسحب.",
+      "Counter-current carbon: carbon moves against the pulp flow, so the most loaded carbon meets the richest pulp in the first tank, where it is pulled out."
+     ],
+     [
+      "الإزالة والترسيب الكهربائي: يُغسل الذهب من الكربون بمحلول ساخن (Elution)، ثم يُرسَّب على كاثودات بالترسيب الكهربائي.",
+      "Elution and electrowinning: gold is stripped from the carbon with a hot solution, then plated onto cathodes by electrowinning."
+     ],
+     [
+      "الصهر وإعادة تنشيط الكربون: يُصهر الراسب إلى سبيكة دوريه، ويُعاد الكربون إلى الدائرة بعد تنشيطه حرارياً.",
+      "Smelting and carbon regeneration: the deposit is smelted into a doré bar, and the carbon returns to the circuit after thermal reactivation."
+     ]
+    ]
+   },
+   {
+    "h": [
+     "الفرق بين CIL و CIP",
+     "CIL versus CIP"
+    ]
+   },
+   {
+    "p": [
+     "في تقنية CIP (Carbon-in-Pulp) يكتمل الترشيح أولاً في خزانات مستقلة، ثم يُضاف الكربون في خزانات لاحقة. أما في CIL فيحدث الأمران معاً، مما يقلل عدد الخزانات وتكلفة الإنشاء، ويفيد كثيراً مع الخامات التي تحتوي مواد كربونية تلتقط الذهب المذاب قبل الكربون المنشط (Preg-robbing).",
+     "In CIP (carbon-in-pulp), leaching finishes first in separate tanks and carbon is added in later ones. In CIL both happen together, which cuts the number of tanks and capital cost, and helps a great deal with preg-robbing ores whose natural carbon grabs dissolved gold before the activated carbon can."
+    ]
+   },
+   {
+    "h": [
+     "أين تكمن مفاتيح الأداء؟",
+     "Where performance is won or lost"
+    ]
+   },
+   {
+    "p": [
+     "تعتمد نسبة الاستخلاص على دقة الطحن، وزمن البقاء في الخزانات، وتركيز السيانيد والأكسجين، وتركيز الكربون ونشاطه، والتحكم في فقد الكربون الناعم. ولأن السيانيد مادة شديدة الخطورة، فإن إجراءات السلامة وإدارة المخلفات جزء لا ينفصل عن تشغيل أي دائرة CIL.",
+     "Recovery depends on grind size, residence time, cyanide and oxygen levels, carbon concentration and activity, and control of fine carbon losses. Because cyanide is highly hazardous, safety procedures and tailings management are an inseparable part of running any CIL circuit."
+    ]
+   }
+  ],
+  "rel": [
+   22,
+   8
+  ],
+  "img": "assets/blog/cil-gold-processing.jpg?v=2"
+ },
+ {
+  "s": "lockout-tagout-basics",
+  "cat": "safe",
+  "date": "2026-11-20",
+  "t": [
+   "العزل والتأمين (LOTO): ثماني خطوات تفصل بين الصيانة الآمنة والحادث",
+   "Lockout/Tagout: eight steps between safe maintenance and an accident"
+  ],
+  "x": [
+   "لماذا لا يكفي إطفاء المفتاح قبل الصيانة، وكيف يُطبق نظام العزل والتأمين خطوة بخطوة في المناجم والمصانع.",
+   "Why switching off is not enough before maintenance, and how lockout/tagout works step by step in mines and plants."
+  ],
+  "b": [
+   {
+    "p": [
+     "كثير من الإصابات الخطيرة في المناجم ومصانع المعالجة لا تقع أثناء التشغيل، بل أثناء الصيانة والتنظيف، عندما تعود آلة للحركة فجأة أو تنطلق طاقة مخزنة في خط ضغط أو نابض. نظام العزل والتأمين (Lockout/Tagout) وُضع لمنع ذلك تحديداً.",
+     "Many serious injuries in mines and processing plants happen not during operation but during maintenance and cleaning, when a machine restarts unexpectedly or stored energy escapes from a pressure line or spring. Lockout/tagout exists to prevent exactly that."
+    ]
+   },
+   {
+    "h": [
+     "مصادر الطاقة التي يجب عزلها",
+     "Energy sources to isolate"
+    ]
+   },
+   {
+    "p": [
+     "لا تقتصر الطاقة على الكهرباء. فهناك الطاقة الميكانيكية والهيدروليكية والهوائية والحرارية والكيميائية، والجاذبية في الأحمال المعلقة، والطاقة المخزنة في المكثفات والنوابض.",
+     "Energy is not only electrical. There is mechanical, hydraulic, pneumatic, thermal and chemical energy, gravity in suspended loads, and energy stored in capacitors and springs."
+    ]
+   },
+   {
+    "h": [
+     "الخطوات الأساسية",
+     "The core steps"
+    ]
+   },
+   {
+    "ul": [
+     [
+      "التحضير: تحديد كل مصادر الطاقة في المعدة من إجراء العزل المكتوب الخاص بها.",
+      "Prepare: identify every energy source on the equipment from its written isolation procedure."
+     ],
+     [
+      "الإبلاغ: إخطار المشغلين وكل من يتأثر بالإيقاف.",
+      "Notify: tell operators and everyone affected by the shutdown."
+     ],
+     [
+      "الإيقاف: إطفاء المعدة بالطريقة التشغيلية المعتادة.",
+      "Shut down: stop the equipment the normal operating way."
+     ],
+     [
+      "العزل: فصل كل مصدر طاقة من نقطة العزل الخاصة به، لا من مفتاح التحكم.",
+      "Isolate: disconnect each energy source at its isolation point, not at the control switch."
+     ],
+     [
+      "القفل والبطاقة: يضع كل عامل قفله الشخصي وبطاقته على نقطة العزل، ويحتفظ بمفتاحه.",
+      "Lock and tag: each worker puts a personal lock and tag on the isolation point and keeps the key."
+     ],
+     [
+      "تصريف الطاقة المخزنة: تفريغ الضغط، وتثبيت الأجزاء المعلقة، وتفريغ المكثفات.",
+      "Release stored energy: bleed pressure, block suspended parts, discharge capacitors."
+     ],
+     [
+      "التحقق: محاولة التشغيل وقياس انعدام الجهد قبل لمس أي جزء.",
+      "Verify: try to start the machine and test for zero voltage before touching anything."
+     ],
+     [
+      "الإعادة الآمنة: بعد انتهاء العمل، يُتأكد من خلو المكان، ثم يزيل كل عامل قفله بنفسه.",
+      "Restore safely: when the work is done, clear the area, and each worker removes their own lock."
+     ]
+    ]
+   },
+   {
+    "p": [
+     "القاعدة الذهبية في هذا النظام: قفل واحد لكل شخص، ومفتاح واحد لكل قفل، ولا يزيل أحد قفل غيره. وفي الولايات المتحدة ينظم هذا الإجراء معيار OSHA 1910.147، وتعتمد كثير من الشركات في المنطقة معايير مماثلة.",
+     "The golden rule: one lock per person, one key per lock, and nobody removes another person's lock. In the United States the practice is governed by OSHA standard 1910.147, and many companies in the region adopt similar standards."
+    ]
+   }
+  ],
+  "rel": [
+   17,
+   19
+  ],
+  "img": "assets/blog/lockout-tagout-basics.jpg?v=2"
+ },
+ {
+  "s": "gold-extraction-method-factors",
+  "cat": "proc",
+  "date": "2026-12-16",
+  "t": [
+   "العوامل المؤثرة في اختيار طريقة استخلاص الذهب",
+   "Factors influencing the choice of gold extraction method",
+   "影响黄金提取方法选择的因素"
+  ],
+  "x": [
+   "ستة عوامل تحدد الطريقة الأنسب لاستخلاص الذهب: نوع الخام، وحجم الحبيبات، والتجوية، والتكلفة، والبيئة، والتركيب المعدني.",
+   "Six factors decide the most suitable gold extraction method: ore type, particle size, weathering, cost, environment and mineralogy.",
+   "决定最合适黄金提取方法的六个因素：矿石类型、粒度、风化程度、成本、环境和矿物组成。"
+  ],
+  "b": [
+   {
+    "p": [
+     "لا توجد طريقة واحدة تناسب كل خامات الذهب. فاختيار طريقة الاستخلاص قرار هندسي واقتصادي تحكمه مجموعة من العوامل المترابطة، وأهمها ما يلي:",
+     "No single method suits every gold ore. Choosing an extraction method is an engineering and economic decision governed by several interrelated factors, the most important of which are:",
+     "没有一种方法适用于所有金矿石。选择提取方法是一项工程与经济决策，受多个相互关联因素的影响，其中最重要的包括："
+    ]
+   },
+   {
+    "h": [
+     "1. نوع الخام ورتبته",
+     "1. Ore type and grade",
+     "1. 矿石类型与品位"
+    ]
+   },
+   {
+    "p": [
+     "تحدد طبيعة الخام، سواء كان مؤكسداً أو كبريتيداً، معقداً أو بسيطاً، مدى ملاءمة طريقة الاستخلاص. فالخامات منخفضة الرتبة تُعالج غالباً بالترشيح الكومي، بينما تحتاج الخامات عالية الرتبة إلى طرق أعلى كفاءة مثل الترشيح بالكربون داخل الخزانات (CIL) أو الترشيح في الأحواض (VAT).",
+     "The nature of the ore—whether it is oxidized, sulfide-based, complex, or simple—determines the suitability of the extraction method. Low-grade ores are often treated by heap leaching, while high-grade ores require more efficient methods such as CIL or VAT leaching.",
+     "矿石的性质——无论是氧化矿还是硫化矿，复杂矿还是简单矿——决定了提取方法是否适用。低品位矿石通常采用堆浸处理，而高品位矿石则需要更高效的方法，如炭浸法（CIL）或槽浸法（VAT）。"
+    ]
+   },
+   {
+    "h": [
+     "2. حجم الحبيبات وتوزّع الذهب",
+     "2. Particle size and gold distribution",
+     "2. 粒度与金的分布"
+    ]
+   },
+   {
+    "p": [
+     "يعتمد نجاح استخلاص الذهب على حجم الحبيبات ودرجة تحرر الذهب من المعادن الحاملة له. فالذهب الناعم يُستخلص بسهولة بالسيانيد، بينما قد يحتاج الذهب المحبوس داخل المعادن إلى طحن دقيق أو معالجة مسبقة.",
+     "The success of gold extraction depends on the particle size and the degree to which gold is liberated from host minerals. Fine gold is easily extracted using cyanidation, whereas locked gold may require fine grinding or pre-treatment.",
+     "黄金提取的成败取决于颗粒大小以及金从载体矿物中解离的程度。细粒金易于通过氰化法提取，而被包裹的金可能需要细磨或预处理。"
+    ]
+   },
+   {
+    "h": [
+     "3. درجة التجوية والظروف الجيولوجية",
+     "3. Degree of weathering and geological conditions",
+     "3. 风化程度与地质条件"
+    ]
+   },
+   {
+    "p": [
+     "الخامات المؤكسدة الناتجة عن التجوية تستجيب عادة للمعالجة بالسيانيد بشكل أفضل. أما الخامات المعقدة فقد تحتاج إلى خطوات معالجة مسبقة مثل التحميص أو الأكسدة قبل الاستخلاص.",
+     "Oxidized ores resulting from weathering are generally more responsive to cyanide treatment. On the other hand, complex ores may require pre-treatment steps such as roasting or oxidation before extraction.",
+     "风化形成的氧化矿石通常对氰化处理反应更好；而复杂矿石在提取前可能需要焙烧或氧化等预处理步骤。"
+    ]
+   },
+   {
+    "h": [
+     "4. الجدوى الاقتصادية وتكاليف التشغيل",
+     "4. Economic feasibility and operating costs",
+     "4. 经济可行性与运营成本"
+    ]
+   },
+   {
+    "p": [
+     "يتوقف الاختيار بين الطرق على الموازنة بين التكلفة والعائد. فالترشيح الكومي منخفض التكلفة لكنه بطيء، بينما يحقق الترشيح بالكربون داخل الخزانات (CIL) والتعويم كفاءة أعلى مقابل تكاليف تشغيل أكبر.",
+     "The choice between methods depends on balancing cost and return. Methods like heap leaching are low-cost but slow, while CIL and flotation offer higher efficiency but come with greater operational expenses.",
+     "方法的选择取决于成本与收益之间的平衡。堆浸成本低但速度慢，而炭浸法（CIL）和浮选效率更高，但运营费用也更大。"
+    ]
+   },
+   {
+    "h": [
+     "5. الاعتبارات البيئية والتنظيمية",
+     "5. Environmental and regulatory considerations",
+     "5. 环境与法规因素"
+    ]
+   },
+   {
+    "p": [
+     "قد تؤثر القيود البيئية على استخدام مواد مثل السيانيد في اختيار التقنية، مما قد يستدعي اللجوء إلى طرق بديلة كالتعويم أو معالجات أكثر صداقة للبيئة، مع خطط شاملة لإدارة المخلفات والمياه.",
+     "Environmental restrictions on the use of substances like cyanide can impact the choice of technology. This may necessitate the use of alternative methods such as flotation or more eco-friendly processing, along with comprehensive waste and water management plans.",
+     "对氰化物等物质使用的环境限制会影响技术选择，可能需要采用浮选等替代方法或更环保的工艺，并配合全面的尾矿与水资源管理计划。"
+    ]
+   },
+   {
+    "h": [
+     "6. الخصائص الكيميائية والمعدنية للخام",
+     "6. Chemical and mineralogical characteristics of the ore",
+     "6. 矿石的化学与矿物学特性"
+    ]
+   },
+   {
+    "p": [
+     "يؤثر التركيب المعدني والكيميائي للخام في تفاعله مع الكواشف. فبعض المعادن قد تستهلك الكيماويات أو تُنتج مركبات ضارة، مما يستلزم تغيير الكواشف المستخدمة أو إضافة خطوات معالجة إضافية.",
+     "The mineralogical and chemical composition affects the ore's reaction to reagents. Certain minerals may consume chemicals or produce harmful compounds, necessitating changes in reagent selection or the addition of extra processing steps.",
+     "矿石的矿物与化学组成会影响其对药剂的反应。某些矿物可能消耗化学药剂或产生有害化合物，因此需要调整药剂选择或增加额外的处理步骤。"
+    ]
+   }
+  ],
+  "rel": [
+   22,
+   8
+  ],
+  "img": "assets/blog/gold-extraction-method-factors.jpg?v=2"
+ }
 ]

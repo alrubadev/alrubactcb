@@ -112,7 +112,7 @@ async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
   for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
-  if(!DATA.FEAT)DATA.FEAT={mode:'auto'};if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
+  if(!DATA.FEAT)DATA.FEAT={mode:'auto'};if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});const F=DEF.POSTS.find(x=>x.s==='gold-extraction-method-factors'),oi=DATA.POSTS.findIndex(x=>x&&x.s==='design-of-experiments-mineral-processing');if(F&&oi>-1&&!DATA.POSTS.some(x=>x&&x.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
 const progName=i=>DATA.P[i]?DATA.P[i][3]:'';
@@ -466,12 +466,12 @@ V.trainers=async()=>listView({title:'المدربون',key:'T',newTitle:'مدر�
 /* المدونة */
 V.posts=async()=>listView({title:'المدونة العلمية',key:'POSTS',newTitle:'مقال جديد',sort:([a],[b])=>String(b.date).localeCompare(String(a.date)),
   cols:[['المقال',x=>`<b>${esc(x.t[0])}</b>`],['التاريخ',x=>esc(x.date)],['المجال',x=>esc((META.C[x.cat]||[''])[0])]],
-  fields:[{k:'t',l:'العنوان',t:'pair'},{k:'x',l:'المقتطف (يظهر في البطاقة)',t:'pairarea',r:2},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'date',l:'تاريخ النشر',t:'date'},
+  fields:[{k:'t',l:'العنوان',t:'pair'},{k:'x',l:'المقتطف (يظهر في البطاقة)',t:'pairarea',r:2},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'date',l:'تاريخ النشر',t:'date'},{k:'img',l:'صورة المقال (غلاف)',t:'image',folder:'blog',h:'صورة أفقية 16:9 (مثل 1600×900). تظهر أعلى المقال وفي بطاقته'},
     {k:'b',l:'محتوى المقال',t:'blocks',h:'أضف فقرات وعناوين فرعية وقوائم؛ لكل منها نص عربي وإنجليزي'},{k:'rel',l:'برامج مرتبطة بالمقال',t:'chk',o:()=>progOpts()},{k:'s',l:'اسم الرابط',t:'text',dir:'ltr',h:'بالإنجليزية بلا مسافات'}],
-  blank:()=>({t:['',''],x:['',''],cat:'proc',date:new Date().toISOString().slice(0,10),b:[],rel:[],s:''}),
+  blank:()=>({img:'',t:['',''],x:['',''],cat:'proc',date:new Date().toISOString().slice(0,10),b:[],rel:[],s:''}),
   toObj:x=>({...x,rel:(x.rel||[]).map(String)}),
   fromObj:(o,i)=>{if(!o.t[0]||!o.b.length)return false;let s=slugify(o.s)||slugify(o.t[1])||('post-'+Date.now().toString(36));if(DATA.POSTS.some((x,j)=>x.s===s&&j!==i))s+='-'+Date.now().toString(36).slice(-3);
-    return {s,cat:o.cat,date:o.date,t:[o.t[0],o.t[1]||o.t[0]],x:[o.x[0],o.x[1]||o.x[0]],b:o.b,rel:o.rel.map(Number)}}});
+    return {s,cat:o.cat,date:o.date,img:o.img||'',t:[o.t[0],o.t[1]||o.t[0]],x:[o.x[0],o.x[1]||o.x[0]],b:o.b,rel:o.rel.map(Number)}}});
 
 /* الخدمات */
 V.services=async()=>listView({title:'الخدمات المتقدمة للمؤسسات',key:'SV',newTitle:'خدمة جديدة',
