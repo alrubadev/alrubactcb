@@ -2,9 +2,10 @@
    يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب).
    لكل قالب ثلاثة تخطيطات بحسب لغة الشهادة: ar عربي، en إنجليزي، bi عربي + إنجليزي. */
 (function () {
-  const V = 'v=6';
+  const V = 'v=7';
   const FL = {
-    title: 'عنوان الشهادة', titleEn: 'العنوان (إنجليزي)',
+    title: 'عنوان الشهادة', titleEn: 'العنوان (إنجليزي)', intro: 'عبارة «يشهد مركز الربى…»', introEn: 'العبارة (إنجليزي)',
+    lead: 'عبارة «قد أكمل البرنامج»', leadEn: 'عبارة الإكمال (إنجليزي)', period: 'الفترة', periodEn: 'الفترة (إنجليزي)',
     name: 'الاسم', nameEn: 'الاسم (إنجليزي)', program: 'البرنامج', programEn: 'البرنامج (إنجليزي)',
     desc: 'نبذة البرنامج', descEn: 'النبذة (إنجليزي)', info: 'المدة', infoEn: 'المدة (إنجليزي)', date: 'التاريخ',
     trainer: 'اسم المدرب', trainerEn: 'المدرب (إنجليزي)', tl: 'كلمة «المدرب» تحت الخط',
@@ -12,17 +13,18 @@
     code: 'رقم الشهادة', qr: 'رمز QR', sgT: 'توقيع المدرب', sgM: 'توقيع مدير المركز',
   };
   const IMGK = ['qr', 'sgT', 'sgM'];
-  const K1 = ['title', 'name', 'program', 'desc', 'info', 'date', 'trainer', 'tl', 'mgrN', 'mgrT', 'sgT', 'sgM', 'code', 'qr'];
+  const K1 = ['title', 'intro', 'name', 'lead', 'program', 'desc', 'period', 'info', 'date', 'trainer', 'tl', 'mgrN', 'mgrT', 'sgT', 'sgM', 'code', 'qr'];
   const KEYS = {
     ar: K1, en: K1,
-    bi: ['title', 'titleEn', 'name', 'nameEn', 'program', 'programEn', 'desc', 'descEn', 'info', 'infoEn', 'date', 'trainer', 'trainerEn', 'tl', 'mgrN', 'mgrNEn', 'mgrT', 'mgrTEn', 'sgT', 'sgM', 'code', 'qr'],
+    bi: ['title', 'titleEn', 'intro', 'introEn', 'name', 'nameEn', 'lead', 'leadEn', 'program', 'programEn', 'desc', 'descEn', 'period', 'periodEn', 'info', 'infoEn', 'date', 'trainer', 'trainerEn', 'tl', 'mgrN', 'mgrNEn', 'mgrT', 'mgrTEn', 'sgT', 'sgM', 'code', 'qr'],
   };
   // أنواع شهادات المتدربين: لكل نوع رمز في رقم الشهادة وعنوان افتراضي
   const TYPES = {
-    cr: { p: 'CR', n: 'برنامج تدريبي (كورس)', ar: 'شهادة', en: 'Certificate' },
-    ws: { p: 'WS', n: 'حضور ورشة عمل', ar: 'شهادة حضور ورشة عمل', en: 'Certificate of Workshop Attendance' },
-    cf: { p: 'CF', n: 'حضور مؤتمر', ar: 'شهادة حضور مؤتمر', en: 'Certificate of Conference Attendance' },
+    cr: { p: 'CR', n: 'برنامج تدريبي (كورس)', ar: 'شهادة', en: 'Certificate', ld: 'قد أكمل بنجاح البرنامج التدريبي', lde: 'has successfully completed the training program' },
+    ws: { p: 'WS', n: 'حضور ورشة عمل', ar: 'شهادة حضور ورشة عمل', en: 'Certificate of Workshop Attendance', ld: 'قد حضر ورشة العمل', lde: 'has attended the workshop' },
+    cf: { p: 'CF', n: 'حضور مؤتمر', ar: 'شهادة حضور مؤتمر', en: 'Certificate of Conference Attendance', ld: 'قد حضر المؤتمر', lde: 'has attended the conference' },
   };
+  const INTRO = ['يشهد مركز الرُبى للتدريب وبناء القدرات بأن', 'This is to certify that'];
   const typeOf = (c) => { const m = (c && c.meta) || {}; if (TYPES[m.ct]) return m.ct; const x = /^ARC-(WS|CF)-/.exec((c && c.code) || ''); return x ? x[1].toLowerCase() : 'cr'; };
   // الخطوط المتاحة لنصوص الشهادة (ملفاتها في /assets/fonts)
   const FONTS = [
@@ -54,6 +56,7 @@
     sgM: { x: 81, y: 78, s: 14, h: 8, on: 0 },
     nameEn: { on: 0 }, programEn: { on: 0 }, descEn: { on: 0 }, infoEn: { on: 0 }, trainerEn: { on: 0 },
     title: { on: 0, y: 40, s: 4, b: 700, g: 1, ff: 'amiri' }, titleEn: { on: 0 }, tl: { on: 0 },
+    intro: { on: 0, c: '#3d4a37' }, introEn: { on: 0, c: '#3d4a37' }, lead: { on: 0, c: '#3d4a37' }, leadEn: { on: 0, c: '#3d4a37' }, period: { on: 0, c: '#3d4a37' }, periodEn: { on: 0, c: '#3d4a37' },
     mgrN: { on: 0 }, mgrNEn: { on: 0 }, mgrT: { on: 0 }, mgrTEn: { on: 0 },
   };
   // قالب المتدربين: إطار المركز (Certificate) بمربع QR أعلى اليمين وخانة المدرب أسفل اليسار
@@ -62,31 +65,37 @@
   const SG = { sgT: { on: 1, x: 16.1, y: 78.6, s: 15, h: 8.5 }, sgM: { on: 1, x: 80.9, y: 80.4, s: 15, h: 8.5 } };
   const TL = { on: 1, x: 16.15, y: 90.6, s: 1.45, w: 16, b: 400, c: '#222222', ff: 'amiri' };
   const MG = { mgrN: { on: 1, x: 80.9, y: 87.0, s: 1.45, w: 26, b: 400, c: '#b9802a', ff: 'amiri' }, mgrT: { on: 1, x: 80.9, y: 90.6, s: 1.3, w: 28, b: 500, c: '#16362d' } };
+  const DQ = { x: 88.374, y: 26.7, s: 0.95, w: 8.75, p: '' };
+  const OFF = { info: { on: 0 }, infoEn: { on: 0 } };
   const CR = {
     ar: {
-      title: { on: 1, y: 40.6, s: 5.2, w: 60, ff: 'amiri' },
-      name: { y: 51.4, s: 3.3, w: 64 }, program: { y: 57.9, s: 1.95, w: 70 },
-      desc: { y: 63.2, s: 1.22, w: 64, on: 1, l: 2 },
-      info: { x: 51.5, y: 70.4, s: 1.12, w: 34, a: 'left', p: 'المدة: ' },
-      date: { x: 48.5, y: 70.4, s: 1.12, w: 24, a: 'right', p: 'التاريخ: ' },
+      title: { on: 1, y: 37.4, s: 4.6, w: 60, ff: 'amiri' },
+      intro: { on: 1, y: 44.4, s: 1.4, w: 70 },
+      name: { y: 49.8, s: 3.0, w: 64 },
+      lead: { on: 1, y: 55.0, s: 1.3, w: 70 },
+      program: { y: 58.9, s: 1.95, w: 70 },
+      desc: { y: 63.2, s: 1.1, w: 66, on: 1, l: 2 },
+      period: { on: 1, y: 69.8, s: 1.15, w: 70 }, ...OFF, date: DQ,
       trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
     },
     en: {
-      title: { on: 1, y: 41.2, s: 6.4, w: 60, ff: 'cormorantI' },
-      name: { y: 51.4, s: 3.3, w: 64 }, program: { y: 57.9, s: 1.95, w: 70 },
-      desc: { y: 63.2, s: 1.22, w: 64, on: 1, l: 2 },
-      info: { x: 48.5, y: 70.4, s: 1.12, w: 34, a: 'right', p: 'Duration: ' },
-      date: { x: 51.5, y: 70.4, s: 1.12, w: 24, a: 'left', p: 'Date: ' },
+      title: { on: 1, y: 37.8, s: 5.6, w: 60, ff: 'cormorantI' },
+      intro: { on: 1, y: 44.4, s: 1.4, w: 70 },
+      name: { y: 49.8, s: 3.0, w: 64 },
+      lead: { on: 1, y: 55.0, s: 1.3, w: 70 },
+      program: { y: 58.9, s: 1.95, w: 70 },
+      desc: { y: 63.2, s: 1.1, w: 66, on: 1, l: 2 },
+      period: { on: 1, y: 69.8, s: 1.15, w: 70 }, ...OFF, date: DQ,
       trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
     },
     bi: {
-      title: { on: 1, y: 37.4, s: 3.5, w: 60, ff: 'amiri' }, titleEn: { on: 1, y: 43.0, s: 3.4, w: 60, b: 700, g: 1, ff: 'cormorantI' },
-      name: { y: 50.2, s: 2.9, w: 62 }, nameEn: { on: 1, y: 54.4, s: 1.9, w: 62, b: 700, c: '#3d4a37' },
-      program: { y: 58.9, s: 1.7, w: 70 }, programEn: { on: 1, y: 61.9, s: 1.3, w: 70, c: '#8a6d08' },
-      desc: { y: 65.4, s: 1.02, w: 72, on: 1, l: 1 }, descEn: { on: 1, y: 67.8, s: 0.98, w: 72, c: '#3d4a37' },
-      info: { x: 51.5, y: 71.3, s: 1.0, w: 30, a: 'left', p: 'المدة: ' },
-      infoEn: { on: 1, x: 48.5, y: 71.3, s: 1.0, w: 30, a: 'right', c: '#3d4a37', p: 'Duration: ' },
-      date: { x: 88.374, y: 26.7, s: 0.95, w: 8.75, p: '' },
+      title: { on: 1, y: 35.0, s: 3.0, w: 60, ff: 'amiri' }, titleEn: { on: 1, y: 39.6, s: 3.0, w: 60, b: 700, g: 1, ff: 'cormorantI' },
+      intro: { on: 1, x: 51, y: 44.0, s: 1.05, w: 38, a: 'left' }, introEn: { on: 1, x: 49, y: 44.0, s: 1.05, w: 36, a: 'right' },
+      name: { y: 47.9, s: 2.5, w: 62 }, nameEn: { on: 1, y: 51.6, s: 1.6, w: 62, b: 700, c: '#3d4a37' },
+      lead: { on: 1, x: 51, y: 55.1, s: 1.0, w: 38, a: 'left' }, leadEn: { on: 1, x: 49, y: 55.1, s: 1.0, w: 36, a: 'right' },
+      program: { y: 58.5, s: 1.6, w: 70 }, programEn: { on: 1, y: 61.4, s: 1.2, w: 70, c: '#8a6d08' },
+      desc: { y: 64.5, s: 0.95, w: 72, on: 1, l: 1 }, descEn: { on: 1, y: 66.7, s: 0.92, w: 72, c: '#3d4a37' },
+      period: { on: 1, x: 51, y: 70.3, s: 0.95, w: 36, a: 'left' }, periodEn: { on: 1, x: 49, y: 70.3, s: 0.95, w: 36, a: 'right' }, ...OFF, date: DQ,
       trainer: { on: 1, x: 16.1, y: 83.3, s: 1.12, w: 19 }, trainerEn: { on: 1, x: 16.1, y: 86.0, s: 1.0, w: 19, b: 700 },
       tl: { ...TL, s: 1.25, w: 18 },
       mgrN: { ...MG.mgrN, y: 84.0, s: 1.2, w: 26 }, mgrNEn: { on: 1, x: 80.9, y: 86.6, s: 1.2, w: 26, b: 400, c: '#b9802a', ff: 'amiri' },
@@ -155,11 +164,18 @@
 
   function values(c, mode, T) {
     const m = c.meta || {}, ty = TYPES[typeOf(c)], sg = (T && T.sig) || {};
-    const ar = { title: m.ti || ty.ar, name: c.name || '', program: c.program || '', desc: m.desc || '', info: c.duration || '', trainer: m.tn || '',
+    const d = (x) => fmtDate(x);
+    const per = (lang) => {
+      const e = lang === 'en', pf = m.pf, pt = m.pt, du = e ? (m.ie || '') : (c.duration || '');
+      let t = pf && pt && pf !== pt ? (e ? `during the period from ${d(pf)} to ${d(pt)}` : `خلال الفترة من ${d(pf)} إلى ${d(pt)}`) : pf ? (e ? `on ${d(pf)}` : `بتاريخ ${d(pf)}`) : '';
+      if (du) t = t ? `${t} · ${du}` : (e ? `Duration: ${du}` : `المدة: ${du}`);
+      return t;
+    };
+    const ar = { title: m.ti || ty.ar, intro: m.it || INTRO[0], lead: m.ld || ty.ld, period: per('ar'), name: c.name || '', program: c.program || '', desc: m.desc || '', info: c.duration || '', trainer: m.tn || '',
       mgrN: m.mn || sg.mn || 'د. سياف مصطفى', mgrT: m.mt || sg.mt || 'المدير العام والمؤسس' };
-    const en = { title: m.tie || ty.en, name: m.ne || '', program: m.pe || '', desc: m.de || '', info: m.ie || '', trainer: m.tne || '',
+    const en = { title: m.tie || ty.en, intro: m.ite || INTRO[1], lead: m.lde || ty.lde, period: per('en'), name: m.ne || '', program: m.pe || '', desc: m.de || '', info: m.ie || '', trainer: m.tne || '',
       mgrN: m.mne || sg.mne || 'Dr. Sayaf Mustafa', mgrT: m.mte || sg.mte || 'General Manager & Founder' };
-    const v = { date: fmtDate(c.issued), code: c.code || '', sgT: m.sgT || '', sgM: m.sgM || '', tl: mode === 'en' ? 'Trainer' : mode === 'bi' ? 'Trainer · المدرب' : 'المدرب' };
+    const v = { date: fmtDate(c.issued), code: c.code || '', sgT: m.sgT || '', sgM: m.sgM || '', tl: mode === 'en' ? (m.tle || 'Trainer') : mode === 'bi' ? `${m.tle || 'Trainer'} · ${m.tl || 'المدرب'}` : (m.tl || 'المدرب') };
     for (const k in ar) {
       if (mode === 'en') v[k] = en[k] || ar[k];
       else v[k] = ar[k] || (mode === 'ar' ? en[k] : '');
@@ -168,7 +184,7 @@
     return v;
   }
   // خط وحجم يختارهما المستخدم لكل شهادة: العنوان، والاسم، والنص
-  const GRP = (k) => (/^title/.test(k) ? 't' : /^name/.test(k) ? 'n' : /^(program|desc|info|date|trainer)/.test(k) ? 'b' : '');
+  const GRP = (k) => (/^title/.test(k) ? 't' : /^name/.test(k) ? 'n' : /^(program|desc|info|date|trainer|intro|lead|period)/.test(k) ? 'b' : '');
 
   // يرسم الشهادة على لوحة بعرض ثابت (3508 بكسل للتنزيل) حتى لو كانت صورة الإطار أصغر
   async function render(c, T, opts) {
@@ -301,5 +317,5 @@
     return new Promise((r) => out.toBlob(r, 'image/png'));
   }
 
-  window.CertGen = { FL, KEYS, IMGK, DEF, TYPES, FONTS, typeOf, fonts, tpl, render, pdf, download, isTr, modeOf, fmtDate, cleanSignature, V };
+  window.CertGen = { FL, KEYS, IMGK, DEF, TYPES, INTRO, FONTS, typeOf, fonts, tpl, render, pdf, download, isTr, modeOf, fmtDate, cleanSignature, V };
 })();
