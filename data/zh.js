@@ -707,6 +707,7 @@ window.ZH={
 "About us": "关于我们",
 "Rate your experience": "评价您的体验",
 "What trainees say": "学员评价",
+  "What trainees and visitors say": "学员与访客评价",
 "Genuine ratings and comments from the center's trainees, published after review.": "来自本中心学员的真实评分和评论，经审核后发布。",
 "Add your review": "添加评价",
 "Your rating": "您的评分",
@@ -1063,7 +1064,22 @@ window.ZH={
 "Check another number": "查询其他编号",
 "A valid certificate issued by Al-Ruba Center for Training & Capacity Building": "由 Al-Ruba 培训与能力建设中心颁发的有效证书",
 "Certificate no.": "证书编号",
-"Questions about this certificate: ": "关于此证书的咨询："
+"Questions about this certificate: ": "关于此证书的咨询：",
+"Factors influencing the choice of gold extraction method": "影响金提取方法选择的因素",
+"Six factors decide the most suitable gold extraction method: ore type, particle size, weathering, cost, environment and mineralogy.": "决定最合适金提取方法的六个因素：矿石类型、粒度、风化程度、成本、环境与矿物组成。",
+"No single method suits every gold ore. Choosing an extraction method is an engineering and economic decision governed by several interrelated factors, the most important of which are:": "没有一种方法适用于所有金矿石。选择提取方法是一项工程与经济决策，受多个相互关联的因素影响，其中最重要的是：",
+"1. Ore type and grade": "1. 矿石类型与品位",
+"The nature of the ore—whether it is oxidized, sulfide-based, complex, or simple—determines the suitability of the extraction method. Low-grade ores are often treated by heap leaching, while high-grade ores require more efficient methods such as CIL or VAT leaching.": "矿石的性质（氧化矿或硫化矿、复杂矿或简单矿）决定了提取方法是否适用。低品位矿石通常采用堆浸处理，而高品位矿石则需要炭浸（CIL）或槽浸（VAT）等效率更高的方法。",
+"2. Particle size and gold distribution": "2. 粒度与金的分布",
+"The success of gold extraction depends on the particle size and the degree to which gold is liberated from host minerals. Fine gold is easily extracted using cyanidation, whereas locked gold may require fine grinding or pre-treatment.": "金的提取效果取决于颗粒大小以及金从载金矿物中解离的程度。细粒金易于通过氰化法提取，而被包裹的金可能需要细磨或预处理。",
+"3. Degree of weathering and geological conditions": "3. 风化程度与地质条件",
+"Oxidized ores resulting from weathering are generally more responsive to cyanide treatment. On the other hand, complex ores may require pre-treatment steps such as roasting or oxidation before extraction.": "风化形成的氧化矿通常对氰化处理反应更好。而复杂矿石在提取前可能需要焙烧或氧化等预处理步骤。",
+"4. Economic feasibility and operating costs": "4. 经济可行性与运营成本",
+"The choice between methods depends on balancing cost and return. Methods like heap leaching are low-cost but slow, while CIL and flotation offer higher efficiency but come with greater operational expenses.": "方法的选择取决于成本与回报之间的平衡。堆浸成本低但速度慢，而炭浸（CIL）和浮选效率更高，但运营费用也更大。",
+"5. Environmental and regulatory considerations": "5. 环境与监管因素",
+"Environmental restrictions on the use of substances like cyanide can impact the choice of technology. This may necessitate the use of alternative methods such as flotation or more eco-friendly processing, along with comprehensive waste and water management plans.": "对氰化物等物质使用的环境限制会影响技术选择，可能需要采用浮选等替代方法或更环保的工艺，并配合全面的尾矿与水资源管理计划。",
+"6. Chemical and mineralogical characteristics of the ore": "6. 矿石的化学与矿物学特性",
+"The mineralogical and chemical composition affects the ore's reaction to reagents. Certain minerals may consume chemicals or produce harmful compounds, necessitating changes in reagent selection or the addition of extra processing steps.": "矿石的矿物组成和化学成分会影响其与药剂的反应。某些矿物可能消耗化学药剂或产生有害化合物，因此需要调整药剂选择或增加额外的处理步骤。"
 };
 window.ZHP=[
 [/^(\d+) programs?$/,'$1 门课程'],[/^(\d+) of (\d+) programs$/,'共 $2 门课程，显示 $1 门'],[/^(\d+) days?$/,'$1 天'],[/^(\d+) hours?$/,'$1 小时'],
