@@ -36,6 +36,8 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .note{font-size:13px;color:var(--mut)}
 .lg-w{display:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lg-c{display:none}:root:not([data-theme=light]) .lg-w{display:block}}:root[data-theme=dark] .lg-c{display:none}:root[data-theme=dark] .lg-w{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* محاذاة الطرفين للنصوص الطويلة على الجوال (تُضاف الفئة .jt تلقائياً) */
+@media(max-width:760px){.jt{text-align:justify!important;text-align-last:start;text-justify:inter-word}}
 </style>
 </head>
 <body>
@@ -501,7 +503,6 @@ html.en .sv>div::after{content:"→"}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ft>i{color:#f5ad48}}
 .feats h3{font-size:16px;margin-bottom:2px}
 .feats p{color:var(--mut);font-size:14px;line-height:1.6}
-@media(max-width:560px){.whyl>p{text-align:start!important}}
 /* لماذا الربى: أقل ارتفاعاً، عمود تعريف أعرض، ونصوص بمحاذاة الطرفين */
 .why{padding-block:clamp(14px,1.6vw,22px)!important}
 .why .wrap{grid-template-columns:minmax(0,1.35fr) minmax(0,2.3fr);gap:16px 44px;align-items:center}
@@ -2139,6 +2140,16 @@ setLang(['en','zh'].includes(lang)?lang:'ar');rvLoad();crLoad();acLoad();setTime
 try{const qc=new URLSearchParams(location.search).get('cert');if(qc){const v=qc.toUpperCase().replace(/[\/\\\s_]+/g,'-').replace(/[^A-Z0-9-]/g,'');history.replaceState(null,'',location.pathname+'#cert-'+v);curHash='#cert-'+v;route(true)}}catch(e){}
 if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{if(d&&d.content&&Object.keys(d.content).length)applyContent(d.content)}).catch(()=>{});route(true);
 }
+
+/* ---- محاذاة الطرفين على الجوال: للفقرات الطويلة غير المتوسطة فقط ---- */
+(()=>{const MQ=matchMedia('(max-width:760px)');let tm=0;
+  const SEL='p,li,dd,blockquote,.gtx>div,.ttxt,.rvtx';
+  const run=()=>{tm=0;if(!MQ.matches)return;document.querySelectorAll(SEL).forEach(el=>{if(el.classList.contains('jt')||el.closest('button,nav,.chip,.acts,.tick,.marq,label,.lic,.calb'))return;
+    const tx=(el.textContent||'').trim();if(tx.length<70)return;const cs=getComputedStyle(el);
+    if(cs.textAlign==='center')return;if(/flex|grid/.test(cs.display))return;
+    if(el.offsetWidth&&el.offsetHeight<cs.lineHeight.replace('px','')*1.6)return;el.classList.add('jt')})};
+  const q=()=>{if(!tm)tm=setTimeout(run,120)};
+  new MutationObserver(q).observe(document.body,{childList:true,subtree:true});MQ.addEventListener('change',q);addEventListener('load',q);q()})();
 </script>
 </body>
 </html>
