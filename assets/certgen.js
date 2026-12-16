@@ -1,40 +1,81 @@
 /* مولّد شهادات مركز الربى: يدمج بيانات الشهادة في القالب (صورة الإطار) ويخرج صورة أو PDF.
-   يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب). */
+   يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب).
+   لكل قالب ثلاثة تخطيطات بحسب لغة الشهادة: ar عربي، en إنجليزي، bi عربي + إنجليزي. */
 (function () {
-  const FL = { name: 'الاسم', program: 'البرنامج', desc: 'نبذة البرنامج', info: 'المدة / التفاصيل', date: 'التاريخ', trainer: 'اسم المدرب', code: 'رقم الشهادة', qr: 'رمز QR' };
+  const V = 'v=5';
+  const FL = {
+    name: 'الاسم', nameEn: 'الاسم (إنجليزي)', program: 'البرنامج', programEn: 'البرنامج (إنجليزي)',
+    desc: 'نبذة البرنامج', descEn: 'النبذة (إنجليزي)', info: 'المدة', infoEn: 'المدة (إنجليزي)', date: 'التاريخ',
+    trainer: 'اسم المدرب', trainerEn: 'المدرب (إنجليزي)', code: 'رقم الشهادة', qr: 'رمز QR',
+    sgT: 'توقيع المدرب', sgM: 'توقيع مدير المركز',
+  };
+  const IMGK = ['qr', 'sgT', 'sgM'];
+  const KEYS = {
+    ar: ['name', 'program', 'desc', 'info', 'date', 'trainer', 'sgT', 'sgM', 'code', 'qr'],
+    en: ['name', 'program', 'desc', 'info', 'date', 'trainer', 'sgT', 'sgM', 'code', 'qr'],
+    bi: ['name', 'nameEn', 'program', 'programEn', 'desc', 'descEn', 'info', 'infoEn', 'date', 'trainer', 'trainerEn', 'sgT', 'sgM', 'code', 'qr'],
+  };
+  const T0 = { c: '#16362d', a: 'center', w: 60, b: 500, on: 1, p: '', s: 1.3, x: 50, y: 50 };
+  // القيم العامة (لقالب المدربين القديم ولأي حقل لم يُحدَّد له مكان)
   const F0 = {
-    name: { x: 50, y: 48.6, s: 3.9, c: '#16362d', a: 'center', w: 62, b: 700, on: 1, p: '' },
-    program: { x: 50, y: 65.2, s: 2.7, c: '#8a6d08', a: 'center', w: 70, b: 700, on: 1, p: '' },
-    desc: { x: 50, y: 63, s: 1.25, c: '#3d4a37', a: 'center', w: 66, b: 500, on: 0, p: '', l: 2 },
-    trainer: { x: 16, y: 85.5, s: 1.3, c: '#16362d', a: 'center', w: 20, b: 700, on: 0, p: '' },
-    info: { x: 50, y: 71.9, s: 1.4, c: '#3d4a37', a: 'center', w: 74, b: 500, on: 1, p: '' },
-    date: { x: 28.5, y: 80.4, s: 1.3, c: '#3d4a37', a: 'center', w: 22, b: 500, on: 1, p: 'تاريخ الإصدار: ' },
-    code: { x: 28.5, y: 84.6, s: 1.3, c: '#16362d', a: 'center', w: 22, b: 700, on: 1, p: 'رقم التحقق: ' },
-    qr: { x: 12.4, y: 81.6, s: 9.2, on: 1 },
+    name: { y: 48.6, s: 3.9, w: 62, b: 700 },
+    program: { y: 65.2, s: 2.7, c: '#8a6d08', w: 70, b: 700 },
+    desc: { y: 63, s: 1.25, c: '#3d4a37', w: 66, on: 0, l: 2 },
+    info: { y: 71.9, s: 1.4, c: '#3d4a37', w: 74 },
+    date: { x: 28.5, y: 80.4, c: '#3d4a37', w: 22, p: 'تاريخ الإصدار: ' },
+    trainer: { x: 16, y: 85.5, w: 20, b: 700, on: 0 },
+    code: { x: 28.5, y: 84.6, w: 22, b: 700, p: 'رقم التحقق: ' },
+    qr: { x: 12.4, y: 81.6, s: 9.2 },
+    sgT: { x: 16, y: 78, s: 14, h: 8, on: 0 },
+    sgM: { x: 81, y: 78, s: 14, h: 8, on: 0 },
+    nameEn: { on: 0 }, programEn: { on: 0 }, descEn: { on: 0 }, infoEn: { on: 0 }, trainerEn: { on: 0 },
   };
-  // قالب المتدربين الافتراضي: إطار المركز (Certificate) بمربع QR أعلى اليمين وخانة المدرب أسفل اليسار
-  const FCR = {
-    name: { x: 50, y: 51.4, s: 3.3, w: 64 },
-    program: { x: 50, y: 57.9, s: 1.95, w: 70 },
-    desc: { x: 50, y: 63.2, s: 1.22, w: 64, on: 1, l: 2 },
-    info: { x: 51.5, y: 70.4, s: 1.12, w: 34, a: 'left', p: 'المدة: ' },
-    date: { x: 48.5, y: 70.4, s: 1.12, w: 24, a: 'right', b: 500, c: '#3d4a37', p: 'التاريخ: ' },
-    trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 },
-    qr: { x: 88.374, y: 16.183, s: 8.33, pad: 4.5 },
-    code: { x: 88.374, y: 24.3, s: 1.2, w: 8.75, fit: 1, a: 'center', b: 700, c: '#16362d', p: '' },
+  // قالب المتدربين: إطار المركز (Certificate) بمربع QR أعلى اليمين وخانة المدرب أسفل اليسار
+  const QR = { x: 88.374, y: 16.183, s: 8.33, pad: 4.5 };
+  const CODE = { x: 88.374, y: 24.3, s: 1.2, w: 8.75, fit: 1, b: 700, p: '' };
+  const SG = { sgT: { on: 1, x: 16.1, y: 78.6, s: 15, h: 8.5 }, sgM: { on: 1, x: 80.8, y: 79.3, s: 15, h: 8.5 } };
+  const CR = {
+    ar: {
+      name: { y: 51.4, s: 3.3, w: 64 }, program: { y: 57.9, s: 1.95, w: 70 },
+      desc: { y: 63.2, s: 1.22, w: 64, on: 1, l: 2 },
+      info: { x: 51.5, y: 70.4, s: 1.12, w: 34, a: 'left', p: 'المدة: ' },
+      date: { x: 48.5, y: 70.4, s: 1.12, w: 24, a: 'right', p: 'التاريخ: ' },
+      trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, ...SG, qr: QR, code: CODE,
+    },
+    en: {
+      name: { y: 51.4, s: 3.3, w: 64 }, program: { y: 57.9, s: 1.95, w: 70 },
+      desc: { y: 63.2, s: 1.22, w: 64, on: 1, l: 2 },
+      info: { x: 48.5, y: 70.4, s: 1.12, w: 34, a: 'right', p: 'Duration: ' },
+      date: { x: 51.5, y: 70.4, s: 1.12, w: 24, a: 'left', p: 'Date: ' },
+      trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, ...SG, qr: QR, code: CODE,
+    },
+    bi: {
+      name: { y: 50.2, s: 2.9, w: 62 }, nameEn: { on: 1, y: 54.4, s: 1.9, w: 62, b: 700, c: '#3d4a37' },
+      program: { y: 58.9, s: 1.7, w: 70 }, programEn: { on: 1, y: 61.9, s: 1.3, w: 70, c: '#8a6d08' },
+      desc: { y: 65.4, s: 1.02, w: 72, on: 1, l: 1 }, descEn: { on: 1, y: 67.8, s: 0.98, w: 72, c: '#3d4a37' },
+      info: { x: 51.5, y: 71.3, s: 1.0, w: 30, a: 'left', p: 'المدة: ' },
+      infoEn: { on: 1, x: 48.5, y: 71.3, s: 1.0, w: 30, a: 'right', c: '#3d4a37', p: 'Duration: ' },
+      date: { x: 88.374, y: 26.7, s: 0.95, w: 8.75, p: '' },
+      trainer: { on: 1, x: 16.1, y: 83.3, s: 1.12, w: 19 }, trainerEn: { on: 1, x: 16.1, y: 86.0, s: 1.0, w: 19, b: 700 },
+      sgT: { on: 1, x: 16.1, y: 77.2, s: 14, h: 7 }, sgM: SG.sgM, qr: QR, code: CODE,
+    },
   };
-  const DEF = { cr: { img: '/assets/cert/frame-cr.jpg?v=4', f: FCR }, tr: { img: '/assets/cert/frame-tr.jpg?v=4', f: {} } };
+  const DEF = { cr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: CR }, tr: { img: `/assets/cert/frame-tr.jpg?${V}`, L: { ar: {} } } };
   const isTr = (c) => /^ARC-TR-/i.test((c && c.code) || '') || (c && c.meta && c.meta.k === 'tr');
+  const modeOf = (c) => { const l = c && c.meta && c.meta.lang; return l === 'en' || l === 'bi' ? l : 'ar'; };
+  const UK = { ar: 'f', en: 'fen', bi: 'fbi' };
 
-  // القالب الفعلي لنوع الشهادة (cr متدربين، tr مدربين) بعد دمج الإعدادات المحفوظة مع الافتراضية
-  function tpl(T, kind) {
+  // القالب الفعلي لنوع الشهادة (cr متدربين، tr مدربين) ولغتها، بعد دمج المحفوظ مع الافتراضي
+  function tpl(T, kind, mode) {
     T = T && typeof T === 'object' ? T : {};
+    mode = KEYS[mode] ? mode : 'ar';
     const k = kind === 'tr' && T.trSame ? 'cr' : kind;
     const u = T[k] && typeof T[k] === 'object' ? T[k] : {};
-    const d = DEF[k];
+    if (k === 'tr') mode = 'ar';
+    const d = DEF[k], dl = d.L[mode] || {}, ul = u[UK[mode]] || {};
     const f = {};
-    for (const n in F0) f[n] = Object.assign({}, F0[n], (d.f || {})[n], (u.f || {})[n]);
-    return { img: u.img || d.img, f };
+    for (const n of KEYS[mode]) f[n] = Object.assign({}, IMGK.includes(n) ? { on: 1 } : T0, F0[n], dl[n], ul[n]);
+    return { img: u.img || d.img, f, keys: KEYS[mode], mode };
   }
 
   let fontP = null;
@@ -43,8 +84,8 @@
     const base = '/assets/fonts/readex-pro-';
     const L = [];
     for (const w of [500, 700]) {
-      L.push(new FontFace('CertReadex', `url(${base}arabic-${w}-normal.woff2?v=4)`, { weight: String(w), unicodeRange: 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F' }));
-      L.push(new FontFace('CertReadex', `url(${base}latin-${w}-normal.woff2?v=4)`, { weight: String(w), unicodeRange: 'U+0000-024F,U+2000-206F' }));
+      L.push(new FontFace('CertReadex', `url(${base}arabic-${w}-normal.woff2?${V})`, { weight: String(w), unicodeRange: 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F' }));
+      L.push(new FontFace('CertReadex', `url(${base}latin-${w}-normal.woff2?${V})`, { weight: String(w), unicodeRange: 'U+0000-024F,U+2000-206F' }));
     }
     fontP = Promise.all(L.map((f) => f.load().then((x) => { document.fonts.add(x); }).catch(() => {})));
     return fontP;
@@ -52,7 +93,7 @@
   let qrP = null;
   function qrLib() {
     if (window.qrcode) return Promise.resolve();
-    if (!qrP) qrP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/qrcode.js?v=4'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    if (!qrP) qrP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = `/assets/qrcode.js?${V}`; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     return qrP;
   }
   function loadImg(src) {
@@ -66,28 +107,49 @@
   const fmtDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : (d || ''); };
   const certUrl = (code) => `${location.origin}/c/${encodeURIComponent(code)}`;
 
-  function values(c) {
+  function values(c, mode) {
     const m = c.meta || {};
-    return { name: c.name || '', program: c.program || '', desc: m.desc || '', trainer: m.tn || '', info: c.duration || '', date: fmtDate(c.issued), code: c.code || '' };
+    const ar = { name: c.name || '', program: c.program || '', desc: m.desc || '', info: c.duration || '', trainer: m.tn || '' };
+    const en = { name: m.ne || '', program: m.pe || '', desc: m.de || '', info: m.ie || '', trainer: m.tne || '' };
+    const v = { date: fmtDate(c.issued), code: c.code || '', sgT: m.sgT || '', sgM: m.sgM || '' };
+    for (const k in ar) {
+      if (mode === 'en') v[k] = en[k] || ar[k];
+      else v[k] = ar[k] || (mode === 'ar' ? en[k] : '');
+      v[k + 'En'] = en[k];
+    }
+    return v;
   }
 
-  // يرسم الشهادة على لوحة بحجم صورة القالب. opts.boxes لعرض مستطيلات الحقول (في لوحة التحكم)
+  // يرسم الشهادة على لوحة بعرض ثابت (3508 بكسل للتنزيل) حتى لو كانت صورة الإطار أصغر
   async function render(c, T, opts) {
     opts = opts || {};
     const kind = opts.kind || (isTr(c) ? 'tr' : 'cr');
-    const t = opts.tpl || tpl(T, kind);
+    const mode = opts.mode || modeOf(c);
+    const t = opts.tpl || tpl(T, kind, mode);
     const [im] = await Promise.all([loadImg(t.img), fonts(), qrLib().catch(() => {})]);
-    // تُرسم الشهادة دائماً بعرض ثابت (3508 بكسل للتنزيل) حتى لو كانت صورة الإطار أصغر، فتبقى النصوص حادة
     const W = opts.max || 3508, H = Math.round(W * im.naturalHeight / im.naturalWidth);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
     g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
     g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H);
-    const V = values(c);
-    for (const k of ['name', 'program', 'desc', 'info', 'date', 'trainer', 'code']) {
+    const Vv = values(c, mode);
+    for (const k of ['sgT', 'sgM']) {
+      const f = t.f[k]; const src = Vv[k];
+      if (!f || !f.on || !src) continue;
+      try {
+        const si = await loadImg(src);
+        const bw = (+f.s || 14) * W / 100, bh = (+f.h || 8) * H / 100;
+        const sc = Math.min(bw / si.naturalWidth, bh / si.naturalHeight);
+        const w = si.naturalWidth * sc, h = si.naturalHeight * sc;
+        g.drawImage(si, (+f.x) * W / 100 - w / 2, (+f.y) * H / 100 - h / 2, w, h);
+      } catch (e) { /* توقيع لم يُحمَّل: تكمل الشهادة بدونه */ }
+    }
+    for (const k of t.keys) {
+      if (IMGK.includes(k)) continue;
       const f = t.f[k]; if (!f || !f.on) continue;
-      const txt = String(((V[k] && f.p) ? f.p : '') + (V[k] || '')).replace(/\s+/g, ' ').trim();
-      if (!V[k] || !txt) continue;
+      const val = Vv[k];
+      const txt = String(((val && f.p) ? f.p : '') + (val || '')).replace(/\s+/g, ' ').trim();
+      if (!val || !txt) continue;
       let px = Math.max(6, (+f.s || 2) * W / 100);
       const maxW = (+f.w || 80) * W / 100, nl = Math.max(1, Math.min(6, +f.l || 1));
       g.textBaseline = 'middle';
@@ -149,5 +211,35 @@
     if (type === 'png') save(await new Promise((r) => cv.toBlob(r, 'image/png')), name + '.png');
     else save(pdf(cv), name + '.pdf');
   }
-  window.CertGen = { FL, F0, DEF, tpl, render, pdf, download, isTr, fmtDate };
+
+  // تفريغ خلفية صورة التوقيع: يجعل الورق الأبيض شفافاً ويقصّ الفراغ حول التوقيع (PNG)
+  async function cleanSignature(file) {
+    const bmp = await createImageBitmap(file);
+    const sc = Math.min(1, 1400 / bmp.width);
+    const w = Math.max(1, Math.round(bmp.width * sc)), h = Math.max(1, Math.round(bmp.height * sc));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h), p = d.data;
+    const lum = (i) => 0.299 * p[i] + 0.587 * p[i + 1] + 0.114 * p[i + 2];
+    // لون الخلفية = متوسط إطار الصورة الخارجي
+    let bg = 0, n = 0;
+    for (let x = 0; x < w; x += 2) for (const y of [0, h - 1]) { bg += lum((y * w + x) * 4); n++; }
+    for (let y = 0; y < h; y += 2) for (const x of [0, w - 1]) { bg += lum((y * w + x) * 4); n++; }
+    bg = Math.max(150, bg / n);
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, dk = bg - lum(i);
+      const a = dk < 28 ? 0 : dk > 95 ? 255 : Math.round((dk - 28) / 67 * 255);
+      p[i + 3] = Math.min(p[i + 3], a);
+      if (p[i + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) throw new Error('empty');
+    g.putImageData(d, 0, 0);
+    const pad = 6; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(w - 1, x1 + pad); y1 = Math.min(h - 1, y1 + pad);
+    const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(cv, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    return new Promise((r) => out.toBlob(r, 'image/png'));
+  }
+
+  window.CertGen = { FL, KEYS, IMGK, DEF, tpl, render, pdf, download, isTr, modeOf, fmtDate, cleanSignature, V };
 })();

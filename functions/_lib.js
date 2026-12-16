@@ -120,7 +120,9 @@ export function cleanMeta(m) {
   const d = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '');
   const r = { k: m.k === 'tr' ? 'tr' : 'cr' };
   const ts = c(m.ts, 80); if (/^[a-z0-9-]+$/.test(ts)) r.ts = ts;
-  for (const [k, n] of [['place', 120], ['org', 160], ['tn', 120], ['desc', 400]]) { const v = c(m[k], n); if (v) r[k] = v; }
+  if (m.lang === 'en' || m.lang === 'bi') r.lang = m.lang;
+  for (const k of ['sgT', 'sgM']) { const v = String(m[k] || '').trim(); if (/^https?:\/\/[^\s"'<>]+$/.test(v) && v.length < 500) r[k] = v; }
+  for (const [k, n] of [['place', 120], ['org', 160], ['tn', 120], ['desc', 400], ['ne', 160], ['pe', 200], ['de', 400], ['ie', 200], ['tne', 120]]) { const v = c(m[k], n); if (v) r[k] = v; }
   for (const k of ['from', 'to']) { const v = d(m[k]); if (v) r[k] = v; }
   for (const k of ['hours', 'n']) { const v = Math.round(+m[k] || 0); if (v > 0 && v < 100000) r[k] = v; }
   return r;
