@@ -69,6 +69,27 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .qdlg{max-width:720px}.qprogs{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:4px!important;max-height:240px;overflow:auto;padding:4px 2px}
 .qprogs b{margin-top:8px;font-size:13px;color:#8a5a00}.qprogs b:first-child{margin-top:0}
 @media(max-width:520px){.evw{flex-wrap:wrap}.evw .evx{flex:1 1 0;min-width:0}.evact{flex:1 0 100%;justify-content:stretch}.evact .btn,.evact .calbtn{flex:1 1 0!important;justify-content:center}}
+.prt{padding-block:clamp(18px,2.4vw,30px)!important;background:var(--bg)}
+.prth{display:flex;align-items:baseline;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin-bottom:12px}.prth h2{margin:0;font-size:clamp(22px,2.4vw,28px)}.prth p{margin:0;color:var(--mut);font-size:14.5px}
+.prtm{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.prtt{display:flex;width:max-content;animation:prtm var(--dur,40s) linear infinite}.prtm:hover .prtt{animation-play-state:paused}
+.prtt>div{display:flex;gap:18px;padding-inline-end:18px}
+.prtt figure{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:150px;height:118px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #16362d0d}
+.prtt img{max-width:120px;max-height:64px;object-fit:contain}
+.prtt figcaption{font-size:11.5px;color:var(--mut);text-align:center;line-height:1.3}
+@keyframes prtm{to{transform:translateX(50%)}}[dir=ltr] .prtt{animation-name:prtml}@keyframes prtml{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.prtt{animation:none}.prtm{overflow-x:auto}}
+.sto{padding-block:clamp(22px,3vw,40px)!important}.stog{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.stc{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:16px;border:1px solid var(--line);background:var(--bg);box-shadow:0 8px 22px #16362d10}
+.stp img,.stp span{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #f5ad48;display:grid;place-items:center;background:#16362d;color:#f5ad48;font-weight:700;font-size:22px}
+.stc blockquote{margin:0;padding-top:12px;font-size:15.5px;line-height:1.8;position:relative}.stc blockquote::before{content:"”";position:absolute;inset-inline-start:-6px;top:-22px;font-size:46px;color:#f5ad4888;font-family:serif}
+.stc .stf{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}.stc .stf span{color:var(--mut);font-size:13.5px}.stc .stf em{font-style:normal;color:#8a5a00;font-size:13px}
+.faq{padding-block:clamp(22px,3vw,40px)!important}.faql{display:grid;gap:10px;max-width:900px}
+.faql details{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 16px}
+.faql summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:12px}.faql summary::-webkit-details-marker{display:none}
+.faql summary::after{content:"+";font-size:22px;line-height:1;color:#c98f05;transition:transform .2s}.faql details[open] summary::after{transform:rotate(45deg)}
+.faql details p{margin:0 0 14px;color:var(--mut);line-height:1.8}
+.rcpt input[type=file]{padding:8px;border:1px dashed var(--line);border-radius:10px;background:var(--card);font:inherit;font-size:13px;width:100%}.rcpt small{color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
@@ -1102,6 +1123,13 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 @media(max-width:900px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.form{grid-template-columns:1fr}.form .s2{grid-column:auto}}
 </style>
+<section class="band prt" id="partners" aria-labelledby="prt-h" hidden>
+  <div class="wrap"><div class="prth"><h2 id="prt-h"><span class="ar">شركاء النجاح</span><span class="en">Our partners</span></h2><p><span class="ar">جهات وشركات تعاونت مع المركز في التدريب والتدريب الميداني.</span><span class="en">Organisations that have worked with the center on training and field placements.</span></p></div></div>
+  <div class="prtm" aria-label="partners"><div class="prtt" id="prtt"></div></div>
+</section>
+<section class="band sto" id="stories" aria-labelledby="sto-h" hidden>
+  <div class="wrap"><div class="head"><h2 id="sto-h"><span class="ar">قصص نجاح</span><span class="en">Success stories</span></h2></div><div class="stog" id="stog"></div></div>
+</section>
 <section class="rv" id="reviews" aria-labelledby="rv-h">
   <div class="wrap rvbar">
     <h2 id="rv-h"><span class="ar">آراء المتدربين والزوار</span><span class="en">What trainees and visitors say</span></h2>
@@ -1172,6 +1200,7 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
       <label><span><span class="ar">عدد المشاركين</span><span class="en">Participants</span></span><input id="f-num" type="number" min="1" value="1" inputmode="numeric"></label>
       <label class="s2"><span><span class="ar">الجهة (إن وُجدت)</span><span class="en">Organisation (if any)</span></span><input id="f-org" autocomplete="organization"></label>
       <label class="s2"><span><span class="ar">ملاحظات</span><span class="en">Notes</span></span><textarea id="f-note" rows="1"></textarea></label>
+      <label class="s2 rcpt"><span><span class="ar">إيصال الدفع (اختياري)</span><span class="en">Payment receipt (optional)</span></span><input type="file" id="f-rcpt" accept="image/jpeg,image/png,image/webp,application/pdf"><small><span class="ar">إن كنت حوّلت الرسوم، أرفق صورة الإيصال أو ملف PDF (حتى 5 ميجابايت).</span><span class="en">If you have paid, attach a photo or PDF of the receipt (up to 5 MB).</span></small></label>
       <div class="fend"><button class="btn" type="submit"><span class="ar">إرسال الطلب</span><span class="en">Send request</span></button><input type="text" name="website" id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><p class="err" id="ferr" aria-live="polite"></p></div>
     </form>
     <div class="done" id="done" hidden></div>
@@ -1224,6 +1253,9 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
 @media(max-width:520px){.cinfo{grid-template-columns:1fr}}
 .wa{position:fixed;inset-inline-end:18px;bottom:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#1fa855;display:grid;place-items:center;box-shadow:0 4px 14px #0004}
 </style>
+<section class="band faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap"><div class="head"><h2 id="faq-h"><span class="ar">الأسئلة الشائعة</span><span class="en">Frequently asked questions</span></h2></div><div class="faql" id="faql"></div></div>
+</section>
 <section class="ct" id="contact" aria-label="contact">
   <img class="ctbg" src="assets/hero-1024.jpg" srcset="assets/hero-1024.jpg 1024w, assets/hero-2048.jpg 2048w" sizes="100vw" width="2048" height="768" alt="" loading="lazy">
   <div class="ctcta" id="start">
@@ -1243,7 +1275,7 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
     <div class="fol"><p class="cth"><span class="ar">تابعنا</span><span class="en">Follow us</span></p><p class="hdl" dir="ltr">@alrubactcb</p><div class="soc"><a href="https://facebook.com/alrubactcb" aria-label="Facebook" title="Facebook"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-facebook"/></svg></a><a href="https://x.com/alrubactcb" aria-label="X (Twitter)" title="X (Twitter)"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-x"/></svg></a><a href="https://linkedin.com/company/alrubactcb" aria-label="LinkedIn" title="LinkedIn"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-linkedin"/></svg></a><a href="https://t.me/alrubactcb" aria-label="Telegram" title="Telegram"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-telegram"/></svg></a><a href="https://youtube.com/@alrubactcb" aria-label="YouTube" title="YouTube"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-youtube"/></svg></a></div><a class="wch" href="https://whatsapp.com/channel/0029VbC8sXE29753AoqKta28"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg><span class="ar">قناة المركز على واتساب</span><span class="en">Our WhatsApp channel</span></a></div>
   </div>
 </section>
-<footer><span><span class="ar">© 2026 مركز الربى للتدريب وبناء القدرات. جميع الحقوق محفوظة.</span><span class="en">© 2026 Al-Ruba Center for Training &amp; Capacity Building. All rights reserved.</span></span><span class="ftlic"><span class="ar">رخصة تدريب <b>11012</b> · سجل تجاري <b>9244</b></span><span class="en">Training licence <b>11012</b> · Commercial reg. <b>9244</b></span></span><span class="ftlg"><a href="#privacy"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy policy</span></a> · <a href="#terms"><span class="ar">شروط الاستخدام</span><span class="en">Terms of use</span></a></span><span dir="ltr">alrubactcb.com</span></footer>
+<footer><span><span class="ar">© 2026 مركز الربى للتدريب وبناء القدرات. جميع الحقوق محفوظة.</span><span class="en">© 2026 Al-Ruba Center for Training &amp; Capacity Building. All rights reserved.</span></span><span class="ftlic"><span class="ar">رخصة تدريب <b>11012</b> · سجل تجاري <b>9244</b></span><span class="en">Training licence <b>11012</b> · Commercial reg. <b>9244</b></span></span><span class="ftlg"><a href="#privacy"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy policy</span></a> · <a href="#terms"><span class="ar">شروط الاستخدام</span><span class="en">Terms of use</span></a> · <a href="#faq"><span class="ar">الأسئلة الشائعة</span><span class="en">FAQ</span></a></span><span dir="ltr">alrubactcb.com</span></footer>
 <div class="dua" id="dua" dir="rtl" lang="ar" aria-label="دعاء لأم ربى رحمها الله"><div class="duat"><span class="duai"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span><span class="duai" aria-hidden="true"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span></div></div>
 <style>
 .dua{background:#0a1d16;color:#d9e6e1;border-top:1px solid #c3a33840;overflow:hidden;padding:9px 0;font-size:14px;white-space:nowrap}
@@ -1538,7 +1570,7 @@ function setLang(l){
   $('trprev').textContent=t('→','←');$('trnext').textContent=t('←','→');document.title=t('مركز الربى للتدريب','Al-Ruba Training Center');document.querySelectorAll('[data-lg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===l));
   try{localStorage.setItem('rb-lang',l)}catch(e){}
   try{const u=new URL(location.href);if(l!=='ar')u.searchParams.set('lang',l);else u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
-  tDate();wisdom();crRender();if($('cs-topic'))csSel();gmLbl();rvSel();rvRender();dnRender();cats();selects();progs();evs();trs();svs();acNav();ftSel();mobLimits();blogHome();ticker();route(false);$('vres').innerHTML='';$('done').hidden=true;$('rform').hidden=false;
+  tDate();wisdom();crRender();if($('cs-topic'))csSel();gmLbl();rvSel();rvRender();dnRender();cats();selects();progs();prtDraw();stoDraw();faqDraw();evs();trs();svs();acNav();ftSel();mobLimits();blogHome();ticker();route(false);$('vres').innerHTML='';$('done').hidden=true;$('rform').hidden=false;
 }
 document.addEventListener('click',e=>{
   const bk=e.target.closest('[data-back]');if(bk){let prev=STK.pop();if(prev===undefined||prev===curHash||prev===''||prev==='#top')prev=bk.dataset.back;go(prev||'#top',true);return}
@@ -1725,6 +1757,7 @@ function applyContent(c){if(!c||typeof c!=='object')return;
   const arr=(a,v)=>{if(Array.isArray(v))a.splice(0,a.length,...v)},obj=(o,v)=>{if(v&&typeof v==='object'){Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,v)}};
   arr(P,c.P);obj(window.PD,c.PD);obj(PIMG,c.PIMG);arr(T,c.T);{const g=T.find(x=>x&&x.s==='sayaf-elawad'),d=GMFIX;if(g&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=d.job;if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=d.sum}}arr(E,c.E);arr(NEWS,c.NEWS);arr(SV,c.SV);
   if(Array.isArray(c.DONE))window.DONE=c.DONE;
+  if(Array.isArray(c.PARTNERS))PRT=c.PARTNERS;if(Array.isArray(c.STORIES))STO=c.STORIES;if(Array.isArray(c.FAQ))FAQ=c.FAQ;prtDraw();stoDraw();faqDraw();
   if(Array.isArray(c.QUOTES))QUOTES.splice(0,QUOTES.length,...c.QUOTES);if(c.SET)QSET=c.SET;
   if(Array.isArray(c.POSTS)){POSTS=c.POSTS;CPOSTS=true;[['design-of-experiments-mineral-processing',POSTFX],['lockout-tagout-basics',POSTCR]].forEach(([o,n])=>{const oi=POSTS.findIndex(x=>x&&x.s===o);if(oi>-1&&!POSTS.some(x=>x&&x.s===n.s))POSTS.splice(oi,1,n)});POSTS.forEach(x=>{if(x&&!x.img&&POSTIMG.includes(x.s))x.img='assets/blog/'+x.s+'.jpg?v=2'});POSTS.forEach(x=>{if(x&&!x.au&&['crushing-size-reduction','gold-extraction-method-factors'].includes(x.s))x.au='sayaf-elawad'})}
   if(c.SCH&&typeof c.SCH==='object')SCH=c.SCH;if(c.FT&&typeof c.FT==='object')FTI=c.FT;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
@@ -1917,6 +1950,16 @@ function quoteDlg(pre){let d=$('qdlg');
   try{d.showModal()}catch(e){d.setAttribute('open','')}d.scrollTop=0;setTimeout(()=>$('q-org').focus(),50)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-quote]');if(b){e.preventDefault();const pm=$('pm');if(pm&&pm.open){try{pm.close()}catch(x){}}quoteDlg(b.dataset.quote)}});
 
+
+/* ---- شركاء النجاح وقصص النجاح والأسئلة الشائعة ---- */
+const PRT0=[{"n": ["بان سودان للتعدين", "Pan Sudan Mining"], "img": "assets/partners/pan-sudan.webp"}, {"n": ["صحارى للتعدين", "Sahari Mining"], "img": "assets/partners/sahari.webp"}, {"n": ["أم القرى للتعدين", "Um Al-Qura Mining"], "img": "assets/partners/um-alqura.webp"}, {"n": ["الاختيار الأفضل الهندسية", "Best Choice Engineering"], "img": "assets/partners/best-choice.webp"}, {"n": ["أبوسنينة للتعدين", "Abu Snaina Mining"], "img": "assets/partners/abu-snaina.webp"}, {"n": ["ود البطانة للتعدين", "Wad Albutana Mining"], "img": "assets/partners/wad-albutana.webp"}, {"n": ["رواء لمخلفات التعدين", "Rawa Mining Waste"], "img": "assets/partners/rawa.webp"}, {"n": ["الشركة السودانية للموارد المعدنية", "Sudanese Mineral Resources Co."], "img": "assets/partners/smrc.webp"}, {"n": ["المرسال للتعدين", "Almirsal Mining"], "img": "assets/partners/almirsal.webp"}, {"n": ["دلقو للتعدين", "Delgo Mining"], "img": "assets/partners/delgo.webp"}, {"n": ["أبورقية للتعدين", "Abu Rugia Mining"], "img": "assets/partners/abu-rugia.webp"}, {"n": ["سهل البطانة للتعدين", "Sahl Albutana Mining"], "img": "assets/partners/sahl-albutana.webp"}],FAQ0=[{"q": ["كيف أسجّل في برنامج تدريبي؟", "How do I register for a program?"], "a": ["اختر البرنامج من قسم «البرامج التدريبية» أو «الدورات القادمة» واضغط «سجّل» أو «احجز مقعدك»، ثم املأ النموذج. يصلك تأكيد من فريق المركز خلال يوم عمل.", "Choose the program under «Programs» or «Upcoming courses», press «Register» or «Book a seat», then fill in the form. The center team will confirm within one working day."]}, {"q": ["هل تتوفر البرامج عن بُعد؟", "Are programs available online?"], "a": ["نعم، تُقدَّم كثير من البرامج حضورياً أو عن بُعد أو في موقع جهتكم، وتظهر طريقة التنفيذ بجانب كل دورة قادمة.", "Yes. Many programs run in person, online or at your organisation's site; the delivery mode is shown next to each upcoming course."]}, {"q": ["كيف أدفع رسوم البرنامج؟", "How do I pay the program fee?"], "a": ["تُرسل لك تفاصيل الرسوم وطرق الدفع عند تأكيد التسجيل. ويمكنك إرفاق صورة إيصال التحويل مع نموذج التسجيل أو إرسالها لاحقاً لفريق المركز.", "Fee details and payment methods are sent when your registration is confirmed. You can attach a photo of the transfer receipt to the registration form or send it to the team later."]}, {"q": ["هل أحصل على شهادة بعد البرنامج؟", "Will I get a certificate?"], "a": ["نعم، تُصدر شهادة لمن يستوفي متطلبات الحضور والتقييم، ولكل شهادة رقم ورابط يمكن لأي جهة التحقق منه في صفحة «التحقق من شهادة»، كما يمكنك إضافتها إلى ملفك في لينكدإن.", "Yes. A certificate is issued to those who meet attendance and assessment requirements. Each has a number and link anyone can verify on the «Verify certificate» page, and you can add it to your LinkedIn profile."]}, {"q": ["هل يمكن تنفيذ برنامج خاص لشركتنا؟", "Can you run a program for our company?"], "a": ["نعم، نصمم البرامج حسب احتياج جهتكم مع تقييم قبلي وبعدي. اطلب عرض سعر من «حلول للشركات» وسنرسل لكم عرضاً مفصلاً.", "Yes. We tailor programs to your organisation with pre and post assessment. Request a quote under «Corporate solutions» and we will send a detailed proposal."]}, {"q": ["كيف أتقدم للتدريب الميداني؟", "How do I apply for field training?"], "a": ["اضغط «المنح والتدريب» في القائمة العلوية، ثم «التفاصيل والتقديم» في شريط التدريب الميداني، واملأ بياناتك وأرسل طلبك.", "Press «Opportunities» in the top menu, then «Details & apply» on the field training strip, fill in your details and send the request."]}, {"q": ["هل يقدّم المركز المنح الدراسية بنفسه؟", "Does the center award scholarships itself?"], "a": ["لا، المنح تقدمها الحكومات والجامعات. دور المركز هو الإرشاد والمساعدة في تجهيز الملف والتقديم، والقبول قرار الجهة المانحة وحدها.", "No. Scholarships are awarded by governments and universities. The center guides you and helps prepare and submit your file; admission is decided by the awarding body alone."]}, {"q": ["هل أحتاج إلى حساب في الموقع؟", "Do I need an account?"], "a": ["لا يلزم الحساب للتسجيل، لكنه يتيح لك متابعة طلباتك وشهاداتك في مكان واحد واستلام جديد المركز. يتم الدخول برمز يصلك على البريد دون كلمة مرور.", "No, but an account lets you track your requests and certificates in one place and receive center news. You sign in with a code sent to your email, no password needed."]}];let PRT=PRT0.slice(),STO=[],FAQ=FAQ0.slice();
+function prtDraw(){const L=PRT.filter(x=>x&&x.img&&!x.off);$('partners').hidden=!L.length;if(!L.length)return;
+  const one=h=>L.map(x=>`<figure${h?' aria-hidden="true"':''}><img src="${esc(x.img)}" alt="${h?'':esc(t(...x.n))}" decoding="async"><figcaption>${esc(t(...x.n))}</figcaption></figure>`).join('');
+  $('prtt').innerHTML=`<div>${one(0)}</div><div aria-hidden="true">${one(1)}</div>`;$('prtt').style.setProperty('--dur',Math.max(30,L.length*4)+'s')}
+function stoDraw(){const L=STO.filter(x=>x&&x.n&&x.n[0]&&x.q&&x.q[0]&&!x.off);$('stories').hidden=!L.length;if(!L.length)return;
+  $('stog').innerHTML=L.map(x=>`<article class="stc"><div class="stp">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:`<span>${esc(t(...x.n).charAt(0))}</span>`}</div><blockquote>${esc(t(...x.q))}</blockquote><div class="stf"><b>${esc(t(...x.n))}</b>${x.r&&x.r[0]?`<span>${esc(t(...x.r))}</span>`:''}${x.p&&x.p[0]?`<em>${esc(t(...x.p))}</em>`:''}</div></article>`).join('')}
+function faqDraw(){const L=FAQ.filter(x=>x&&x.q&&x.q[0]&&!x.off);$('faq').hidden=!L.length;
+  $('faql').innerHTML=L.map((x,i)=>`<details${i?'':' open'}><summary>${esc(t(...x.q))}</summary><p>${esc(t(...x.a))}</p></details>`).join('')}
 function certPage(code){
   const back=`<button class="back" type="button" data-back="#verify">${BK}<span>${t('رجوع','Back')}</span></button>`;
   const wrap=h=>{$('bbody').innerHTML=`<article class="cvp">${back}${h}</article>`};
@@ -1954,7 +1997,7 @@ $('rform').addEventListener('submit',e=>{
   $('again').onclick=()=>{$('rform').reset();d.hidden=true;$('rform').hidden=false};
   };
   if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0/.test(location.hostname)){alt(false);return}
-  const fd=new FormData();fd.append('name',f.name.value.trim());fd.append('phone',f.phone.value.trim());fd.append('email',f.email.value.trim());fd.append('message',msg);fd.append('website',$('f-hp').value);
+  const fd=new FormData();fd.append('name',f.name.value.trim());fd.append('phone',f.phone.value.trim());fd.append('email',f.email.value.trim());fd.append('message',msg);fd.append('website',$('f-hp').value);{const rf=$('f-rcpt').files[0];if(rf){if(rf.size>5*1024*1024){$('ferr').textContent=t('حجم الإيصال أكبر من 5 ميجابايت.','The receipt is larger than 5 MB.');return}fd.append('receipt',rf)}}
   const old=sb.innerHTML;sb.disabled=true;sb.textContent=t('جارٍ الإرسال…','Sending…');
   api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?ok():alt(true)).catch(()=>alt(true)).finally(()=>{sb.disabled=false;sb.innerHTML=old});
 });
@@ -2327,6 +2370,8 @@ if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')|
     if(el.offsetWidth&&el.offsetHeight<cs.lineHeight.replace('px','')*1.6)return;el.classList.add('jt')})};
   const q=()=>{if(!tm)tm=setTimeout(run,120)};
   new MutationObserver(q).observe(document.body,{childList:true,subtree:true});MQ.addEventListener('change',q);addEventListener('load',q);q()})();
+
+try{prtDraw();stoDraw();faqDraw()}catch(e){}
 </script>
 </body>
 </html>

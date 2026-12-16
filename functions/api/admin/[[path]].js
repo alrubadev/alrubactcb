@@ -1,7 +1,8 @@
 // واجهة لوحة التحكم: كل الطلبات تتطلب دخول المدير
 import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac } from '../../_lib.js';
+import { plan as remPlan, run as remRun } from '../../_remind.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ'];
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 
 export async function onRequest({ request, env, params }) {
@@ -57,7 +58,7 @@ export async function onRequest({ request, env, params }) {
       if (m === 'GET') return json({ ok: true, items: await db(env, 'ctcb_certs?select=*&order=created_at.desc&limit=5000') });
       if (m === 'PUT') {
         const b = await body();
-        const r = { code: clean(b.code, 40).toUpperCase(), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 80), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: clean(b.note, 400), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? { email: String(b.email).trim().toLowerCase().slice(0, 160) } : (b.old !== undefined && b.hadEmail ? { email: null } : {})), file: /^https:\/\/[^\s"'<>]+$/.test(b.file || '') ? String(b.file).slice(0, 500) : null };
+        const r = { code: clean(b.code, 40).toUpperCase().replace(/[\/\\\s_]+/g, '-').replace(/-+/g, '-'), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 80), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: clean(b.note, 400), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? { email: String(b.email).trim().toLowerCase().slice(0, 160) } : (b.old !== undefined && b.hadEmail ? { email: null } : {})), file: /^https:\/\/[^\s"'<>]+$/.test(b.file || '') ? String(b.file).slice(0, 500) : null };
         if (!/^[A-Z0-9-]{3,40}$/.test(r.code) || !r.name) return json({ ok: false, error: 'invalid' }, 400);
         if (b.old && b.old !== r.code) await db(env, `ctcb_certs?code=eq.${encodeURIComponent(b.old)}`, { method: 'DELETE' });
         await db(env, 'ctcb_certs', { method: 'POST', body: JSON.stringify(r), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
@@ -134,6 +135,10 @@ export async function onRequest({ request, env, params }) {
         await db(env, 'ctcb_newsletters', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ subject, body: text, sent }) }).catch(() => {});
         return json({ ok: true, sent, total: mails.length });
       }
+    }
+    if (route === 'reminders') {
+      if (m === 'GET') { const { jobs, off } = await remPlan(env, request); return json({ ok: true, off: !!off, jobs: jobs.map((j) => ({ type: j.type, email: j.email, name: j.name, prog: j.prog, date: j.date })) }); }
+      if (m === 'POST') return json({ ok: true, ...(await remRun(env, request)) });
     }
     if (route === 'upload' && m === 'POST') {
       const f = (await request.formData()).get('file');

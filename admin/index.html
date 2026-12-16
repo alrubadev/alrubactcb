@@ -111,8 +111,8 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=e
 async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
-  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
-  if(!DATA.FEAT)DATA.FEAT={mode:'auto'};if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(Array.isArray(DATA.T)&&DEF.T){const g=DATA.T.find(y=>y&&y.s==='sayaf-elawad'),d=DEF.T.find(y=>y.s==='sayaf-elawad');if(g&&d&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=JSON.parse(JSON.stringify(d.job));if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=[...d.sum]}}if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});DATA.POSTS.forEach(p=>{const d=p&&p.au===undefined&&DEF.POSTS.find(q=>q.s===p.s&&q.au);if(d)p.au=d.au});[['design-of-experiments-mineral-processing','gold-extraction-method-factors'],['lockout-tagout-basics','crushing-size-reduction']].forEach(([o,n])=>{const F=DEF.POSTS.find(y=>y.s===n),oi=DATA.POSTS.findIndex(y=>y&&y.s===o);if(F&&oi>-1&&!DATA.POSTS.some(y=>y&&y.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))})}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
+  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
+  if(!DATA.FEAT)DATA.FEAT={mode:'auto'};for(const k of ['PARTNERS','STORIES','FAQ'])if(!Array.isArray(DATA[k]))DATA[k]=[];if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(Array.isArray(DATA.T)&&DEF.T){const g=DATA.T.find(y=>y&&y.s==='sayaf-elawad'),d=DEF.T.find(y=>y.s==='sayaf-elawad');if(g&&d&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=JSON.parse(JSON.stringify(d.job));if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=[...d.sum]}}if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});DATA.POSTS.forEach(p=>{const d=p&&p.au===undefined&&DEF.POSTS.find(q=>q.s===p.s&&q.au);if(d)p.au=d.au});[['design-of-experiments-mineral-processing','gold-extraction-method-factors'],['lockout-tagout-basics','crushing-size-reduction']].forEach(([o,n])=>{const F=DEF.POSTS.find(y=>y.s===n),oi=DATA.POSTS.findIndex(y=>y&&y.s===o);if(F&&oi>-1&&!DATA.POSTS.some(y=>y&&y.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))})}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
 const progName=i=>DATA.P[i]?DATA.P[i][3]:'';
@@ -189,7 +189,7 @@ async function uploadFile(file,folder){
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','الشهادات'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['settings','الإعدادات العامة']];
+const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','الشهادات'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
 function nav(){$('nav').innerHTML=NAV.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
@@ -240,7 +240,7 @@ function listView({title,key,note,cols,fields,toObj,fromObj,blank,newTitle,keys,
       isNew?null:{label:'حذف',fn:async()=>{arr().splice(i,1);if(afterDelete)afterDelete(i);await save(keys||key,'تم الحذف ✓');draw()}})};
   $('main').innerHTML=head(title,`<button class="btn o" id="add">+ إضافة</button><button class="btn gh" id="rst" title="الرجوع إلى المحتوى الأصلي للموقع">استعادة الأصل</button>`)+(note?`<p class="note">${note}</p>`:'')+`<div id="lv"></div>`;
   $('add').onclick=()=>open();$('lv').onclick=async e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;if(d.ed!==undefined)return open(+d.ed);
-    if(d.eye!==undefined){const r=arr()[+d.eye];if(r[hideIdx])r.length=hideIdx;else{while(r.length<hideIdx)r.push('');r[hideIdx]=1}await save(keys||key,r[hideIdx]?'أُخفيت من الموقع ✓':'ظاهرة في الموقع ✓');draw()}
+    if(d.eye!==undefined){const r=arr()[+d.eye];if(!Array.isArray(r)){if(r[hideIdx])delete r[hideIdx];else r[hideIdx]=1}else if(r[hideIdx])r.length=hideIdx;else{while(r.length<hideIdx)r.push('');r[hideIdx]=1}await save(keys||key,r[hideIdx]?'أُخفيت من الموقع ✓':'ظاهرة في الموقع ✓');draw()}
     if(d.del!==undefined){if(!confirm('حذف هذا العنصر نهائياً؟'))return;const i=+d.del;arr().splice(i,1);if(afterDelete)afterDelete(i);await save(keys||key,'تم الحذف ✓');draw()}};
   $('rst').onclick=async()=>{if(!confirm('إرجاع هذا القسم إلى المحتوى الأصلي للموقع؟ ستُفقد تعديلاته.'))return;for(const k of [].concat(keys||key)){await api('content?key='+k,{method:'DELETE'});DATA[k]=JSON.parse(JSON.stringify(DEF[k]))}toast('تمت الاستعادة');draw()};
   draw()}
@@ -430,6 +430,42 @@ V.schc=async(kind)=>{const S=DATA.SCH,L=S[kind];const isSc=kind==='sc';
   $('cl').onclick=async e=>{const d=e.target.dataset;if(d.ed!==undefined)return open(+d.ed);const mv=(i,j)=>{[L[i],L[j]]=[L[j],L[i]]};if(d.up!==undefined){mv(+d.up,+d.up-1);await save('SCH');draw()}if(d.dn!==undefined){mv(+d.dn,+d.dn+1);await save('SCH');draw()}};
   draw()};
 
+
+/* شركاء النجاح وقصص النجاح والأسئلة الشائعة */
+const P2=v=>v&&v[0]?[v[0],v[1]||v[0]]:['',''];
+V.partners=async()=>listView({title:'شركاء النجاح',key:'PARTNERS',note:'شعارات تظهر في شريط متحرك بالصفحة الرئيسية. يُفضّل شعار بخلفية بيضاء أو شفافة (PNG أو WebP). أيقونة العين تُخفي الشعار دون حذفه.',newTitle:'شريك جديد',hideIdx:'off',rowDel:1,
+  cols:[['الشعار',x=>x.img?`<img src="${esc(x.img.startsWith('http')?x.img:'/'+x.img)}" style="height:34px;max-width:90px;object-fit:contain">`:''],['الاسم',x=>`<b${x.off?' style="opacity:.45"':''}>${esc(x.n[0])}</b>`]],
+  fields:[{k:'n',l:'اسم الجهة',t:'pair'},{k:'img',l:'الشعار',t:'image',folder:'partners'}],
+  blank:()=>({n:['',''],img:''}),toObj:x=>({n:x.n,img:x.img}),fromObj:(o,i)=>{if(!o.n[0]||!o.img)return false;const r={n:P2(o.n),img:o.img};if(i!==undefined&&DATA.PARTNERS[i]&&DATA.PARTNERS[i].off)r.off=1;return r}});
+V.stories=async()=>listView({title:'قصص النجاح',key:'STORIES',note:'قصص حقيقية لمتدربين بموافقتهم: كلمة المتدرب واسمه ووظيفته الحالية والبرنامج. يظهر القسم في الموقع عند إضافة أول قصة.',newTitle:'قصة جديدة',hideIdx:'off',rowDel:1,
+  cols:[['المتدرب',x=>`<b${x.off?' style="opacity:.45"':''}>${esc(x.n[0])}</b>`],['البرنامج',x=>esc((x.p||[''])[0])]],
+  fields:[{k:'n',l:'اسم المتدرب',t:'pair'},{k:'r',l:'وظيفته وجهة عمله الآن',t:'pair'},{k:'p',l:'البرنامج الذي حضره',t:'pair'},{k:'q',l:'كلمته عن أثر البرنامج',t:'pairarea',r:4},{k:'img',l:'صورته (اختياري، بموافقته)',t:'image',folder:'stories'}],
+  blank:()=>({n:['',''],r:['',''],p:['',''],q:['',''],img:''}),toObj:x=>({n:x.n,r:x.r||['',''],p:x.p||['',''],q:x.q,img:x.img||''}),
+  fromObj:(o,i)=>{if(!o.n[0]||!o.q[0])return false;const r={n:P2(o.n),r:P2(o.r),p:P2(o.p),q:P2(o.q),img:o.img||''};if(i!==undefined&&DATA.STORIES[i]&&DATA.STORIES[i].off)r.off=1;return r}});
+V.faq=async()=>listView({title:'الأسئلة الشائعة',key:'FAQ',note:'تظهر في قسم «الأسئلة الشائعة» أعلى قسم التواصل، بالترتيب نفسه.',newTitle:'سؤال جديد',hideIdx:'off',rowDel:1,
+  cols:[['السؤال',x=>`<b${x.off?' style="opacity:.45"':''}>${esc(x.q[0])}</b>`]],
+  fields:[{k:'q',l:'السؤال',t:'pair'},{k:'a',l:'الإجابة',t:'pairarea',r:4}],
+  blank:()=>({q:['',''],a:['','']}),toObj:x=>({q:x.q,a:x.a}),fromObj:(o,i)=>{if(!o.q[0]||!o.a[0])return false;const r={q:P2(o.q),a:P2(o.a)};if(i!==undefined&&DATA.FAQ[i]&&DATA.FAQ[i].off)r.off=1;return r}});
+
+/* التذكيرات التلقائية */
+V.reminders=async()=>{
+  $('main').innerHTML=head('التذكيرات التلقائية',`<button class="btn o" id="rmsend">إرسال المستحق الآن</button>`)+`<div class="card"><p class="note" style="margin-top:0">يرسل الموقع للمسجلين في كل دورة قادمة بريداً قبل بدئها بثلاثة أيام ثم بيوم واحد، وبعد انتهائها (خلال أسبوع) بريد شكر مع رابط لإضافة تقييمهم. لا تُرسل الرسالة نفسها للشخص مرتين.</p>
+   <ul class="note"><li>يُعرف المسجل من طلبات التسجيل في «الطلبات والحجوزات» التي ذُكر فيها اسم البرنامج.</li><li>تعمل التذكيرات تلقائياً مرة يومياً عند فتح لوحة التحكم. ولتعمل حتى دون فتحها، اتبع الخطوات أدناه مرة واحدة.</li><li>لإيقافها: الإعدادات العامة ← «إيقاف التذكيرات التلقائية».</li></ul>
+   <h3 style="margin:16px 0 8px">المستحق اليوم</h3><div id="rml">جارٍ التحميل…</div></div>
+   <div class="card"><h3 style="margin-top:0">تشغيلها يومياً دون فتح لوحة التحكم (اختياري)</h3><ol class="note" style="line-height:2"><li>في Cloudflare ← مشروع الموقع ← Settings ← Variables and Secrets: أضف متغيراً باسم <code>CRON_SECRET</code> بنوع <b>Secret</b> وقيمة طويلة عشوائية تختارها.</li><li>أنشئ حساباً مجانياً في <b>cron-job.org</b> وأضف مهمة يومية (مثلاً 8 صباحاً) على الرابط:<br><code dir="ltr">${location.origin}/api/cron/reminders?key=القيمة_التي_اخترتها</code></li></ol></div>`;
+  const draw=async()=>{const j=await api('reminders');const T={b3:'قبل 3 أيام',b1:'قبل يوم',a:'بعد الانتهاء (طلب تقييم)'};
+    $('rml').innerHTML=j.off?'<p class="note">التذكيرات موقوفة من الإعدادات.</p>':j.jobs.length?`<div class="tw"><table><thead><tr><th>النوع</th><th>البرنامج</th><th>الموعد</th><th>المتدرب</th></tr></thead><tbody>${j.jobs.map(x=>`<tr><td>${T[x.type]}</td><td>${esc(x.prog)}</td><td>${esc(x.date)}</td><td>${esc(x.name)}<br><small dir="ltr">${esc(x.email)}</small></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد رسائل مستحقة اليوم.</p>'};
+  $('rmsend').onclick=async()=>{if(!confirm('إرسال الرسائل المستحقة الآن؟'))return;const r=await api('reminders',{method:'POST'});toast(`أُرسلت ${r.sent||0} من ${r.total||0}`);draw()};
+  draw()};
+async function remAuto(){try{const k='ctcb-rem-'+new Date().toISOString().slice(0,10);if(localStorage.getItem(k))return;localStorage.setItem(k,'1');const r=await api('reminders',{method:'POST'});if(r&&r.sent)toast(`أُرسلت ${r.sent} رسالة تذكير تلقائية للمتدربين`)}catch(e){}}
+
+/* النسخ الاحتياطي */
+V.backup=async()=>{
+  $('main').innerHTML=head('النسخ الاحتياطي')+`<div class="card"><h3 style="margin-top:0">تنزيل نسخة احتياطية</h3><p class="note">ملف واحد فيه كل محتوى الموقع المعدّل من لوحة التحكم: البرامج والمدربون والمقالات والدورات والمنح والإعدادات وغيرها. احفظه في مكان آمن، ويُنصح بتنزيل نسخة كل شهر وقبل أي تعديل كبير.</p><button class="btn o" id="bkdl">تنزيل النسخة الآن</button></div>
+   <div class="card"><h3 style="margin-top:0">استعادة من نسخة</h3><p class="note">يستبدل المحتوى الحالي بمحتوى الملف. لا تُمسّ الطلبات والشهادات والأعضاء.</p><input type="file" id="bkf" accept="application/json,.json"> <button class="btn gh" id="bkre" disabled>استعادة</button><p class="note" id="bkinfo"></p></div>`;
+  $('bkdl').onclick=async()=>{const j=await api('content');const out={site:'alrubactcb.com',exported:new Date().toISOString(),content:j.content};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:'application/json'}));a.download='alruba-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast('تم تنزيل النسخة ✓')};
+  let pend=null;$('bkf').onchange=async e=>{pend=null;$('bkre').disabled=true;try{const o=JSON.parse(await e.target.files[0].text());const c=o&&o.content;if(!c||typeof c!=='object')throw 0;const ks=Object.keys(c).filter(k=>k!=='REMLOG');pend={c,ks};$('bkinfo').textContent=`نسخة بتاريخ ${(o.exported||'').slice(0,10)} فيها ${ks.length} قسماً.`;$('bkre').disabled=false}catch(x){$('bkinfo').textContent='الملف غير صالح.'}};
+  $('bkre').onclick=async()=>{if(!pend||!confirm('سيُستبدل محتوى الموقع الحالي بمحتوى النسخة. متابعة؟'))return;await api('content',{method:'PUT',json:{items:pend.ks.map(k=>({key:k,data:pend.c[k]}))}});await loadAll();toast('تمت الاستعادة ✓')}};
 /* البرامج */
 V.programs=async()=>{const P=DATA.P;
   const fields=[{k:'ar',l:'اسم البرنامج',t:'pair'},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'level',l:'المستوى',t:'select',o:()=>Object.entries(META.LV).map(([k,v])=>[k,v[0]])},
@@ -502,12 +538,13 @@ V.settings=async()=>{const S0={...{legalPriv:(DEF.SET||{}).legalPriv||['',''],le
   {k:'s_li',l:'لينكدإن',t:'sep'},
   {k:'liOrg',l:'رقم صفحة المركز في لينكدإن (Organization ID) — اختياري',t:'text',dir:'ltr',h:'رقم يظهر في رابط صفحة الإدارة في لينكدإن (linkedin.com/company/12345678/admin). بإضافته يظهر شعار المركز مع الشهادة في ملفات المتدربين'},
   {k:'s_ot',l:'إعدادات أخرى',t:'sep'},
+  {k:'remOff',l:'إيقاف التذكيرات التلقائية للمتدربين',t:'check'},
   {k:'quotePin',l:'مقولة الأسبوع',t:'select',o:()=>[['auto','تلقائياً: مقولة مختلفة كل أسبوع'],...(DATA.QUOTES||[]).map((q,i)=>[String(i),'تثبيت: '+q.q[0].slice(0,60)])]},{k:'quoteOff',l:'إخفاء شريط مقولة الأسبوع',t:'check'}];
   $('main').innerHTML=head('الإعدادات العامة')+`<div class="card"><form id="sf"><div class="db" style="padding:0">${fields.map(f=>fld(f,S0[f.k])).join('')}</div><div style="margin-top:14px"><button class="btn" type="submit">حفظ ونشر</button></div></form></div>`;
   $('sf').onsubmit=async e=>{e.preventDefault();try{const o=readForm($('sf'),fields);o.quotePin=o.quotePin==='auto'?null:+o.quotePin;DATA.SET=o;await save('SET')}catch(err){toast('تعذّر: '+err.message,1)}}};
 
 /* ---------- البدء ---------- */
-async function start(){await api('me').then(j=>$('me').textContent=j.email);$('login').style.display='none';$('app').classList.add('on');await loadAll();go('home')}
+async function start(){await api('me').then(j=>$('me').textContent=j.email);$('login').style.display='none';$('app').classList.add('on');await loadAll();go('home');remAuto()}
 (async()=>{S=store.get();if(S){try{await start()}catch(e){logout()}}})();
 })();
 </script>
