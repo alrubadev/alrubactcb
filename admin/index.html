@@ -61,6 +61,7 @@ dialog{width:min(820px,96vw);max-height:92vh;border:0;border-radius:14px;padding
 .burger{display:none}
 @media(max-width:860px){#app.on{grid-template-columns:1fr}aside{position:fixed;inset-block:0;inset-inline-start:0;width:250px;z-index:50;transform:translateX(100%);transition:transform .25s}aside.open{transform:none}.burger{display:inline-flex}.db{grid-template-columns:1fr}.row,.row.blk{grid-template-columns:1fr}}
 .f.sep{grid-column:1/-1;border-bottom:2px solid #f5ad48;padding:14px 0 4px;margin-top:6px}.f.sep b{font-size:16px;color:#16362d}.f.sep small{display:block}
+.eye{color:#1f6b45}.eye.off{color:#a33;background:#fdecea}
 </style>
 </head>
 <body>
@@ -201,7 +202,7 @@ V.home=async()=>{const s=await api('stats');BADGE=s;nav();
   <div class="card" data-go="reviews"><b>${s.pendingReviews}</b>تقييمات بانتظار الاعتماد <span class="note">من ${s.reviews}</span></div>
   <div class="card" data-go="certs"><b>${s.certs}</b>شهادة مسجلة للتحقق</div>
   <div class="card" data-go="members"><b>${s.members??0}</b>عضو مسجّل في الموقع <span class="note">${s.subscribers??0} مشترك في النشرة</span></div>
-  <div class="card" data-go="events"><b>${DATA.E.length}</b>دورة قادمة</div>
+  <div class="card" data-go="events"><b>${DATA.E.filter(e=>!e[5]).length}</b>دورة قادمة</div>
   <div class="card" data-go="programs"><b>${DATA.P.filter(p=>!p[5]).length}</b>برنامج تدريبي</div>
   <div class="card" data-go="trainers"><b>${DATA.T.length}</b>مدرب</div></div>
   <div class="card" style="margin-top:14px"><b>كيف تعمل اللوحة؟</b><p class="note" style="margin:6px 0 0">أي تعديل تحفظه هنا يظهر على الموقع خلال دقيقة تقريباً، دون الحاجة لرفع ملفات إلى GitHub. أدخل النص بالعربية والإنجليزية؛ والصينية تُعرض تلقائياً من الترجمة المحفوظة أو بالإنجليزية إن لم تتوفر.</p></div>`;
@@ -230,25 +231,31 @@ V.reviews=async()=>{const {items}=await api('reviews');
   draw()};
 
 /* قوائم عامة */
-function listView({title,key,note,cols,fields,toObj,fromObj,blank,newTitle,keys,afterDelete,sort}){
+function listView({title,key,note,cols,fields,toObj,fromObj,blank,newTitle,keys,afterDelete,sort,hideIdx,rowDel}){
   const arr=()=>DATA[key];
   const draw=()=>{const L=arr().map((x,i)=>[x,i]);if(sort)L.sort(sort);
-    $('lv').innerHTML=L.length?`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(([x,i])=>`<tr>${cols.map(c=>`<td>${c[1](x,i)}</td>`).join('')}<td><div class="acts"><button class="btn sm" data-ed="${i}">تعديل</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عناصر بعد.</p>'};
+    $('lv').innerHTML=L.length?`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(([x,i])=>`<tr>${cols.map(c=>`<td>${c[1](x,i)}</td>`).join('')}<td><div class="acts">${hideIdx!==undefined?`<button class="btn sm gh eye${x[hideIdx]?' off':''}" data-eye="${i}" title="${x[hideIdx]?'مخفية من الموقع: اضغط لإظهارها':'ظاهرة في الموقع: اضغط لإخفائها'}" aria-label="${x[hideIdx]?'إظهار':'إخفاء'}">${x[hideIdx]?EYE0:EYE1}</button>`:''}<button class="btn sm" data-ed="${i}">تعديل</button>${rowDel?`<button class="btn sm gh" data-del="${i}" title="حذف" aria-label="حذف">${TRASH}</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عناصر بعد.</p>'};
   const open=i=>{const isNew=i===undefined;const val=isNew?blank():toObj(arr()[i],i);
     editor(isNew?newTitle:'تعديل',fields,val,async o=>{const raw=fromObj(o,isNew?undefined:i);if(raw===false)throw new Error('راجع الحقول المطلوبة');if(isNew)arr().push(raw);else arr()[i]=raw;await save(keys||key);draw()},
       isNew?null:{label:'حذف',fn:async()=>{arr().splice(i,1);if(afterDelete)afterDelete(i);await save(keys||key,'تم الحذف ✓');draw()}})};
   $('main').innerHTML=head(title,`<button class="btn o" id="add">+ إضافة</button><button class="btn gh" id="rst" title="الرجوع إلى المحتوى الأصلي للموقع">استعادة الأصل</button>`)+(note?`<p class="note">${note}</p>`:'')+`<div id="lv"></div>`;
-  $('add').onclick=()=>open();$('lv').onclick=e=>{const b=e.target.dataset.ed;if(b!==undefined)open(+b)};
+  $('add').onclick=()=>open();$('lv').onclick=async e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;if(d.ed!==undefined)return open(+d.ed);
+    if(d.eye!==undefined){const r=arr()[+d.eye];if(r[hideIdx])r.length=hideIdx;else{while(r.length<hideIdx)r.push('');r[hideIdx]=1}await save(keys||key,r[hideIdx]?'أُخفيت من الموقع ✓':'ظاهرة في الموقع ✓');draw()}
+    if(d.del!==undefined){if(!confirm('حذف هذا العنصر نهائياً؟'))return;const i=+d.del;arr().splice(i,1);if(afterDelete)afterDelete(i);await save(keys||key,'تم الحذف ✓');draw()}};
   $('rst').onclick=async()=>{if(!confirm('إرجاع هذا القسم إلى المحتوى الأصلي للموقع؟ ستُفقد تعديلاته.'))return;for(const k of [].concat(keys||key)){await api('content?key='+k,{method:'DELETE'});DATA[k]=JSON.parse(JSON.stringify(DEF[k]))}toast('تمت الاستعادة');draw()};
   draw()}
 
+const EYE1='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE0='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>';
+const TRASH='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>';
 const MODES=()=>Object.entries(META.MODES).map(([k,v])=>[k,v[0]]);
-V.events=async()=>listView({title:'الدورات القادمة',key:'E',note:'تظهر في شريط «الدورات القادمة» وفي شريط الأخبار. يُستحسن حذف الدورات بعد انتهائها.',newTitle:'دورة جديدة',
+V.events=async()=>listView({title:'الدورات القادمة',key:'E',note:'يظهر في الموقع أقرب 3 دورات قادمة ظاهرة (يمكن تغيير العدد من الإعدادات). أيقونة العين تُخفي الدورة من الموقع أو تُظهرها دون حذفها، وأيقونة السلة تحذفها نهائياً.',newTitle:'دورة جديدة',hideIdx:5,rowDel:1,
   sort:([a],[b])=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]),
-  cols:[['التاريخ',x=>`<span dir="ltr">${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}</span>`],['البرنامج',x=>esc(progName(x[0]))],['الطريقة',x=>esc((META.MODES[x[4]]||[''])[0])]],
+  cols:[['التاريخ',x=>`<span dir="ltr"${x[5]?' style="opacity:.45"':''}>${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}</span>`],['الحالة',x=>x[5]?'<span class="pill" style="background:#eee;color:#777">مخفية</span>':(new Date(x[1],x[2]-1,x[3])<today0()?'<span class="pill" style="background:#fdecea;color:#a33">انتهت</span>':'<span class="pill" style="background:#e6f4ec;color:#1f6b45">ظاهرة</span>')],['البرنامج',x=>esc(progName(x[0]))],['الطريقة',x=>esc((META.MODES[x[4]]||[''])[0])]],
   fields:[{k:'p',l:'البرنامج',t:'select',o:()=>progOpts(),w:1},{k:'date',l:'تاريخ البدء',t:'date'},{k:'mode',l:'طريقة التنفيذ',t:'select',o:MODES}],
   blank:()=>({p:'',date:'',mode:'h'}),toObj:x=>({p:String(x[0]),date:`${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}`,mode:x[4]}),
-  fromObj:o=>{if(o.p===''||!o.date)return false;const [y,m,d]=o.date.split('-').map(Number);return [+o.p,y,m,d,o.mode]}});
+  fromObj:(o,i)=>{if(o.p===''||!o.date)return false;const [y,m,d]=o.date.split('-').map(Number);const r=[+o.p,y,m,d,o.mode];if(i!==undefined&&DATA.E[i]&&DATA.E[i][5])r[5]=1;return r}});
+const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 
 V.news=async()=>listView({title:'شريط الأخبار',key:'NEWS',note:'أخبار الشريط المتحرك أعلى الموقع (تُعرض مع الدورات القادمة).',newTitle:'خبر جديد',
   cols:[['الخبر',x=>esc(x[0])],['الرابط',x=>`<span dir="ltr">${esc(x[2]||'')}</span>`]],
@@ -348,7 +355,7 @@ V.members=async()=>{let items;try{items=(await api('members')).items}catch(e){$(
 V.newsletter=async()=>{let log=[];try{log=(await api('newsletter')).items}catch(e){}
   let st={};try{st=await api('stats')}catch(e){}
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const upTxt=()=>{const L=DATA.E.filter(e=>DATA.P[e[0]]&&!DATA.P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).slice(0,8);
+  const upTxt=()=>{const L=DATA.E.filter(e=>!e[5]&&DATA.P[e[0]]&&!DATA.P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).slice(0,8);
     return L.length?'الدورات القادمة:\n'+L.map(e=>`• ${DATA.P[e[0]][3]}: يبدأ ${e[3]}/${e[2]}/${e[1]} (${(META.MODES[e[4]]||[''])[0]})`).join('\n')+`\nللتسجيل: ${location.origin}/#register\n`:''};
   const newsTxt=()=>(DATA.NEWS||[]).length?'آخر الأخبار:\n'+DATA.NEWS.slice(0,6).map(n=>`• ${n[0]}${n[2]&&/^https?:/.test(n[2])?' — '+n[2]:''}`).join('\n')+'\n':'';
   $('main').innerHTML=head('النشرة البريدية')+`<p class="note">تُرسل إلى أعضاء الموقع المؤكدين والمشتركين في النشرة (${st.subscribers??'—'} مشتركاً حالياً)، وفي آخر كل رسالة رابط لإلغاء الاشتراك. اكتب <b dir="ltr">{name}</b> ليُستبدل باسم العضو.</p>
@@ -435,7 +442,7 @@ V.programs=async()=>{const P=DATA.P;
   const put=(o,i)=>{if(!o.ar[0])throw new Error('اسم البرنامج مطلوب');const days=+o.days||1;P[i]=[o.cat,days,o.level,o.ar[0],o.ar[1]||o.ar[0]].concat(o.hidden?[1]:[]);
     DATA.PD[i]={...(o.full?{ar:o.full}:{}),h:[days,+o.hh||days*4,+o.hp||((+o.hh||days*4)/days)],ax:o.ax,out:o.out};
     const slug=(DATA.PIMG[i]||[])[0]||'';if(slug||o.img||o.code)DATA.PIMG[i]=[slug,o.code].concat(o.img?[o.img]:[]);else delete DATA.PIMG[i];
-    DATA.E=DATA.E.filter(e=>+e[0]!==+i).concat((o.sched||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x=>{const [y,m,d]=x.date.split('-').map(Number);return [+i,y,m,d,x.mode||'h']}))};
+    {const HID=new Set(DATA.E.filter(e=>+e[0]===+i&&e[5]).map(e=>e[1]+'-'+e[2]+'-'+e[3]));DATA.E=DATA.E.filter(e=>+e[0]!==+i).concat((o.sched||[]).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x=>{const [y,m,d]=x.date.split('-').map(Number);const r=[+i,y,m,d,x.mode||'h'];if(HID.has(y+'-'+m+'-'+d))r[5]=1;return r}))}};
   const open=i=>{const isNew=i===undefined;const val=isNew?{ar:['',''],cat:'mine',level:'b',days:5,hh:20,hp:4,code:'',img:'',full:'',ax:[],out:[],hidden:false,sched:[]}:toObj(i);
     editor(isNew?'برنامج جديد':'تعديل برنامج',fields,val,async o=>{const idx=isNew?P.length:i;put(o,idx);await save(['P','PD','PIMG','E']);draw()})};
   const draw=()=>{const q=($('ps')?.value||'').toLowerCase();$('pl').innerHTML=`<div class="tw"><table><thead><tr><th></th><th>البرنامج</th><th>المجال</th><th>الأيام</th><th>المواعيد القادمة</th><th>الحالة</th><th></th></tr></thead><tbody>${P.map((p,i)=>[p,i]).filter(([p])=>!q||(p[3]+p[4]).toLowerCase().includes(q)).map(([p,i])=>{const m=DATA.PIMG[i];const src=m?(m[2]||`/assets/programs/${m[0]}.jpg`):'';return `<tr><td>${src?`<img class="thumb" src="${esc(src)}" alt="">`:''}</td><td><b>${esc(p[3])}</b><br><span class="note" dir="ltr">${esc(p[4])}</span></td><td>${esc((META.C[p[0]]||[''])[0])}</td><td>${p[1]}</td><td>${(()=>{const now=new Date();const L=DATA.E.filter(e=>+e[0]===i&&new Date(e[1],e[2]-1,e[3])>=new Date(now.getFullYear(),now.getMonth(),now.getDate())).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]));return L.length?`<span dir="ltr">${L[0][1]}-${String(L[0][2]).padStart(2,'0')}-${String(L[0][3]).padStart(2,'0')}</span>${L.length>1?` <span class="note">+${L.length-1}</span>`:''}`:'<span class="note">غير مجدول</span>'})()}</td><td>${p[5]?'<span class="pill hid">مخفي</span>':'<span class="pill done">ظاهر</span>'}</td><td><button class="btn sm" data-ed="${i}">تعديل</button></td></tr>`}).join('')}</tbody></table></div>`};
@@ -475,7 +482,7 @@ V.services=async()=>listView({title:'الخدمات المتقدمة للمؤس�
   fromObj:o=>o.t[0]?{ic:o.ic,...(o.free?{free:1}:{}),t:[o.t[0],o.t[1]||o.t[0]],s:[o.s[0],o.s[1]||o.s[0]],b:[o.b[0],o.b[1]||o.b[0]],p:o.p}:false});
 
 /* الإعدادات */
-V.settings=async()=>{const S0={...{quotePin:'auto',ftY1:2020,ftY2:2030,evN:4,mobTr:2,mobSv:3,featDelay:2,ftT:['',''],ftIntro:['',''],schT:['',''],schD:['','']},duaT:'رحم الله أم رُبى',dua:'اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.',...(DATA.SET||{})};const fields=[{k:'s_num',l:'شريط الأرقام أسفل صورة الواجهة',t:'sep'},{k:'progs',l:'شريط الأرقام: عدد البرامج التدريبية',t:'text',dir:'ltr',h:'اتركه فارغاً ليُحسب تلقائياً من البرامج الظاهرة'},{k:'trainers',l:'شريط الأرقام: عدد المدربين',t:'text',dir:'ltr',h:'مثل 25+'},{k:'grads',l:'شريط الأرقام: عدد الخريجين',t:'text',dir:'ltr',h:'مثل 200+'},{k:'fields',l:'شريط الأرقام: عدد المجالات التدريبية',t:'text',dir:'ltr',h:'مثل 6'},{k:'phone',l:'رقم الهاتف كما يظهر',t:'text',dir:'ltr'},{k:'wa',l:'رقم واتساب (أرقام فقط مع رمز الدولة)',t:'text',dir:'ltr',h:'مثل 249127128740'},
+V.settings=async()=>{const S0={...{quotePin:'auto',ftY1:2020,ftY2:2030,evN:3,mobTr:2,mobSv:3,featDelay:2,ftT:['',''],ftIntro:['',''],schT:['',''],schD:['','']},duaT:'رحم الله أم رُبى',dua:'اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.',...(DATA.SET||{})};const fields=[{k:'s_num',l:'شريط الأرقام أسفل صورة الواجهة',t:'sep'},{k:'progs',l:'شريط الأرقام: عدد البرامج التدريبية',t:'text',dir:'ltr',h:'اتركه فارغاً ليُحسب تلقائياً من البرامج الظاهرة'},{k:'trainers',l:'شريط الأرقام: عدد المدربين',t:'text',dir:'ltr',h:'مثل 25+'},{k:'grads',l:'شريط الأرقام: عدد الخريجين',t:'text',dir:'ltr',h:'مثل 200+'},{k:'fields',l:'شريط الأرقام: عدد المجالات التدريبية',t:'text',dir:'ltr',h:'مثل 6'},{k:'phone',l:'رقم الهاتف كما يظهر',t:'text',dir:'ltr'},{k:'wa',l:'رقم واتساب (أرقام فقط مع رمز الدولة)',t:'text',dir:'ltr',h:'مثل 249127128740'},
   {k:'email',l:'البريد الإلكتروني الظاهر',t:'text',dir:'ltr'},{k:'addr',l:'العنوان',t:'pair'},{k:'hours',l:'ساعات العمل',t:'pair'},
   {k:'duaT',l:'عنوان شريط الدعاء أسفل الموقع',t:'text',w:1,h:'يظهر بالذهبي في بداية الشريط'},{k:'dua',l:'نص الدعاء',t:'area',r:4,h:'يتحرك ببطء في آخر سطر من الموقع، ويبقى بالعربية في كل اللغات'},{k:'duaOff',l:'إخفاء شريط الدعاء',t:'check'},
   {k:'s_op',l:'شريط «التدريب الميداني والمنح» في الصفحة الرئيسية',t:'sep',h:'اترك أي نص فارغاً لاستخدام النص الحالي'},
@@ -486,7 +493,7 @@ V.settings=async()=>{const S0={...{quotePin:'auto',ftY1:2020,ftY2:2030,evN:4,mob
   {k:'opsOff',l:'إخفاء شريط التدريب الميداني والمنح من الموقع',t:'check'},
   {k:'statsOn',l:'إظهار شريط الأرقام أسفل الواجهة (مخفي افتراضياً)',t:'check'},
   {k:'s_ly',l:'العرض في الصفحة الرئيسية والهاتف',t:'sep'},
-  {k:'evN',l:'عدد الدورات القادمة الظاهرة قبل زر «عرض الكل»',t:'num',h:'الافتراضي 4'},
+  {k:'evN',l:'عدد الدورات القادمة الظاهرة في الموقع',t:'num',h:'الافتراضي 3 (من 1 إلى 10)'},
   {k:'mobTr',l:'على الهاتف: عدد المدربين والكورسات قبل زر «المزيد»',t:'num',h:'الافتراضي 2'},{k:'mobSv',l:'على الهاتف: عدد الخدمات قبل زر «المزيد»',t:'num',h:'الافتراضي 3'},
   {k:'featDelay',l:'نافذة الحدث الأبرز: تظهر بعد (ثوانٍ)',t:'num',h:'الافتراضي 2. لإيقافها أو تخصيصها: «الحدث الأبرز» في القائمة'},
   {k:'s_ot',l:'إعدادات أخرى',t:'sep'},

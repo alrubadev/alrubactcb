@@ -1265,7 +1265,7 @@ const T=[
 /* PH: trainer slugs that have a photo at assets/trainers/<slug>.jpg */
 const PH=['eslam-eltayb','adam-baleela','aed-jabra','ahmed-abbaker','ahmed-saif','alaa-eldin','alamin-aljack','ali-abdelbaqi','ali-mohamed','ayman-ibrahim','hanan-mohammed','khalid-alkhidr','mohamed-alhadi','mohamed-alrayah','mohammed-farouk','mohammed-kabashi','mohammed-mansour','mohanad-allaqani','mohieldin-hamid','murtada-asakir','mustafa-alrayah','omar-bakheit','sayaf-elawad','taha-ahmed','yasir-hashim','zainab-abdelsalam'];
 
-const E=[[3,2027,1,10,'h'],[19,2027,1,17,'o'],[0,2027,1,24,'o'],[22,2027,1,31,'h'],[5,2027,2,7,'h'],[21,2027,2,14,'o'],[17,2027,2,21,'h'],[12,2027,2,28,'h'],[8,2027,3,7,'h'],[25,2027,3,14,'o'],[10,2027,3,21,'h'],[14,2027,3,28,'h']];
+const E=[[3,2027,1,10,'h'],[19,2027,1,17,'o'],[0,2027,1,24,'o']];
 const PD=window.PD||{};Object.entries(PD).forEach(([k,v])=>{if(P[k])P[k][3]=v.ar});
 const pimg=(i,full)=>{const m=PIMG[i];return !m?'':m[2]?m[2]:`assets/programs/${m[0]}${full?'-full':''}.jpg`};
 const tphoto=x=>x.img||(PH.includes(x.s)?`assets/trainers/${x.s}.jpg`:'');
@@ -1367,7 +1367,7 @@ function postPage(slug){
 function ticker(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const it=[];
-  E.filter(e=>new Date(e[1],e[2]-1,e[3])>=today).forEach(e=>{const p=P[e[0]];it.push([t('برنامج','Program'),'#c98f05',`${t(p[3],p[4])} · ${lang==='zh'?`${e[1]}年${e[2]}月${e[3]}日开课`:`${t('يبدأ','starts')} ${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`}`,'#calendar',e[0]])});
+  E.filter(e=>!e[5]&&new Date(e[1],e[2]-1,e[3])>=today).forEach(e=>{const p=P[e[0]];it.push([t('برنامج','Program'),'#c98f05',`${t(p[3],p[4])} · ${lang==='zh'?`${e[1]}年${e[2]}月${e[3]}日开课`:`${t('يبدأ','starts')} ${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`}`,'#calendar',e[0]])});
   sorted().slice(0,3).forEach(p=>it.push([t('مقال','Article'),'#2f6f8f',t(...p.t),'#post-'+p.s]));
   NEWS.forEach(n=>it.push([t('خبر','News'),'#16362d',t(n[0],n[1]),n[2]]));
   const one=(hid)=>it.map(x=>`<a class="ti" href="${esc(x[3])}"${x[4]!=null?` data-pd="${x[4]}"`:''} style="--k:${x[1]}"${hid?' tabindex="-1"':''}><b>${esc(x[0])}</b><span>${esc(x[2])}</span></a>`).join('');
@@ -1786,15 +1786,15 @@ function mobLimits(){
 }
 MQ.addEventListener('change',()=>{trs();mobLimits()});
 
-/* ---- الدورات القادمة: صفوف عريضة، 4 في الواجهة ثم «عرض الكل» ---- */
-let evAll=false;let EVN=4;
+/* ---- الدورات القادمة: أقرب 3 دورات ظاهرة (العدد من الإعدادات) ---- */
+let evAll=false;let EVN=3;
 function evs(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const up=E.filter(e=>P[e[0]]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]));
+  const up=E.filter(e=>!e[5]&&P[e[0]]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]));
   const L=evAll?up:up.slice(0,EVN);
   $('evs').innerHTML=L.length?L.map(e=>{const p=P[e[0]],c=C[p[0]],n=Math.round((new Date(e[1],e[2]-1,e[3])-today)/864e5);
     return `<article class="evw" data-pd="${e[0]}" role="button" tabindex="0" style="--c:${c[2]}"><div class="calb"><span class="m">${MO[lang][e[2]-1]}</span><b>${e[3]}</b><span class="y">${e[1]}</span></div>${PIMG[e[0]]?`<img class="evimg" src="${esc(pimg(e[0]))}" alt="" loading="lazy">`:''}<div class="evx"><div class="r1"><span class="evtag">${esc(t(c[0],c[1]))}</span><span class="soon">${dleft(n)}</span></div><h3>${esc(t(p[3],p[4]))}</h3><p>${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</p></div><button class="btn ghost" type="button" data-reg="${e[0]}">${t('احجز مقعدك','Book a seat')}</button></article>`}).join(''):`<p class="empty" style="grid-column:1/-1">${t('لا توجد مواعيد معلنة حالياً، راسلنا لمعرفة الدفعة القادمة.','No dates announced right now. Message us about the next intake.')}</p>`;
-  $('evmore').hidden=up.length<=EVN;const b=$('evmorebtn');b.setAttribute('aria-expanded',evAll);
+  $('evmore').hidden=true;const b=$('evmorebtn');b.setAttribute('aria-expanded',evAll);
   b.innerHTML=evAll?`${t('عرض أقل','Show less')} <b>↑</b>`:`${t('عرض كل الدورات القادمة','See all upcoming courses')} (${up.length}) <b>↓</b>`;
 }
 $('evmorebtn').addEventListener('click',()=>{evAll=!evAll;evs();if(!evAll)$('calendar').scrollIntoView({block:'start'})});
@@ -1888,7 +1888,7 @@ function acPage(){
   const booked=[...MREQ.map(r=>({t:r.kind,date:r.created_at,st:r.status,msg:r.message})),...(D.booked||[]).map(x=>({t:x.t,date:x.date,st:'ok',msg:x.note}))];
   const done=[...MCERT.map(c=>({t:c.program,date:c.issued,note:c.duration,code:c.code})),...(D.done||[]).map(x=>({t:x.t,date:x.date,note:x.note}))];
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const up=E.filter(e=>P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).slice(0,4);
+  const up=E.filter(e=>!e[5]&&P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).slice(0,4);
   const row=(d,x,pill)=>`<div class="acrow"><span class="d">${d}</span><div class="x">${x}</div>${pill||''}</div>`;
   const empty=m=>`<p class="acempty">${m}</p>`;
   $('bbody').innerHTML=`<article class="acp">${back}
@@ -1933,7 +1933,7 @@ function ftApply(S){S=S||{};FTOFF=!!S.ftOff;$('ftclosed').hidden=!FTOFF;
   $('statsBar').hidden=!S.statsOn;
   $('opps').hidden=!!S.opsOff;document.querySelectorAll('a[href="#opps"]').forEach(a=>{const li=a.closest('li');if(li)li.hidden=!!S.opsOff});
   const n=(v,d,lo,hi)=>{v=parseInt(v,10);return v>=lo&&v<=hi?v:d};
-  FTY=[n(S.ftY1,2020,1950,2100),n(S.ftY2,2030,1950,2100)];EVN=n(S.evN,4,1,50);MOBN={tr:n(S.mobTr,2,1,20),sv:n(S.mobSv,3,1,20),cr:n(S.mobTr,2,1,20)};
+  FTY=[n(S.ftY1,2020,1950,2100),n(S.ftY2,2030,1950,2100)];EVN=n(S.evN,3,1,10);MOBN={tr:n(S.mobTr,2,1,20),sv:n(S.mobSv,3,1,20),cr:n(S.mobTr,2,1,20)};
   FEATD=n(S.featDelay,2,0,60)*1000;}
 
 const FTIC=['<path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6M9 16h4"/>','<path d="M3 21h18"/><path d="M5 21V8l6-4v17"/><path d="M11 21V10l8 3v8"/><path d="M8 10v.01M8 13v.01M8 16v.01M15 15v.01M15 18v.01"/>','<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M15 14.5c2.8-.6 6 1.2 6 4.5"/>','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>','<path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/>'];
@@ -2068,7 +2068,7 @@ let FEAT=null,FEATD=2600;
 function featData(){const F=FEAT||{mode:'auto'};if(F.mode==='off')return null;
   if(F.mode==='custom'&&F.t&&F.t[0])return {img:F.img||'assets/hero-1024.jpg',t:t(...F.t),d:F.d&&F.d[0]?t(...F.d):'',date:F.date||'',btn:F.btn&&F.btn[0]?t(...F.btn):t('التفاصيل','Details'),link:F.link||'#register',key:'c:'+(F.ver||'')+F.t[0]};
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const e=E.filter(e=>P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]))[0];if(!e)return null;const p=P[e[0]];
+  const e=E.filter(e=>!e[5]&&P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]))[0];if(!e)return null;const p=P[e[0]];
   return {img:pimg(e[0],1)||'assets/hero-1024.jpg',t:t(p[3],p[4]),d:`${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${t(...(MODES[e[4]]||MODES.h))}`,date:`${e[1]}-${String(e[2]).padStart(2,'0')}-${String(e[3]).padStart(2,'0')}`,btn:t('احجز مقعدك','Book your seat'),reg:e[0],key:'a:'+e.join('-')}}
 function featShow(force){const f=featData();if(!f)return;
   if(!force){try{if(sessionStorage.getItem('ctcb-fe')===f.key)return}catch(e){}if(curHash&&curHash!=='#top'&&curHash!=='#'||document.querySelector('dialog[open]'))return}
@@ -2088,7 +2088,7 @@ let SRX=[];
 function srBuild(){const L=[],now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const add=(g,title,sub,kw,act,img)=>L.push({g,title,sub,act,img,k:NRM(title+' '+sub+' '+kw)});
   P.forEach((p,i)=>{if(!vis(i))return;const d=PD[i]||{};add('pr',t(p[3],p[4]),`${t(...C[p[0]].slice(0,2))} · ${days(p[1])} · ${t(...LV[p[2]])}`,[p[3],p[4],...(C[p[0]]||[]),...((d.ax||[]).flat()),...((d.out||[]).flat())].join(' '),{pd:i},PIMG[i]?pimg(i):'')});
-  E.filter(e=>P[e[0]]&&vis(e[0])&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).forEach(e=>{const p=P[e[0]];add('ev',t(p[3],p[4]),`${e[3]} ${MO[lang][e[2]-1]} ${e[1]} · ${t(...(MODES[e[4]]||MODES.h))}`,`${p[3]} ${p[4]} ${MO.ar[e[2]-1]} ${MO.en[e[2]-1]} ${e[1]}`,{pd:e[0]})});
+  E.filter(e=>!e[5]&&P[e[0]]&&vis(e[0])&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).forEach(e=>{const p=P[e[0]];add('ev',t(p[3],p[4]),`${e[3]} ${MO[lang][e[2]-1]} ${e[1]} · ${t(...(MODES[e[4]]||MODES.h))}`,`${p[3]} ${p[4]} ${MO.ar[e[2]-1]} ${MO.en[e[2]-1]} ${e[1]}`,{pd:e[0]})});
   T.forEach(r=>add('tr',t(...r.n),t(...r.r),[...r.n,...r.r,...(r.sp||[]).flat(),...(r.sum||[])].join(' '),{h:'#trainer-'+r.s},tphoto(r)||''));
   (POSTS||[]).forEach(x=>add('po',t(...x.t),x.date||'',[...(x.t||[]),...(x.x||[])].join(' '),{h:'#post-'+x.s}));
   SV.forEach((v,i)=>add('sv',t(...v.t),t(...v.s),[...v.t,...v.s,...(v.b||[])].join(' '),{sv:i}));
