@@ -84,7 +84,7 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .stp img,.stp span{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #f5ad48;display:grid;place-items:center;background:#16362d;color:#f5ad48;font-weight:700;font-size:22px}
 .stc blockquote{margin:0;padding-top:12px;font-size:15.5px;line-height:1.8;position:relative}.stc blockquote::before{content:"”";position:absolute;inset-inline-start:-6px;top:-22px;font-size:46px;color:#f5ad4888;font-family:serif}
 .stc .stf{display:flex;flex-direction:column;gap:2px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line)}.stc .stf span{color:var(--mut);font-size:13.5px}.stc .stf em{font-style:normal;color:#8a5a00;font-size:13px}
-.faq{padding-block:clamp(22px,3vw,40px)!important}.faql{display:grid;gap:10px;max-width:900px}
+.faqdlg{width:min(720px,calc(100vw - 24px))}.faql{display:grid;gap:10px;padding:16px 18px 4px}.faqm{margin:6px 18px 18px;color:var(--mut);font-size:14px}.faqm a{color:#2f7d5b;font-weight:600}
 .faql details{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 16px}
 .faql summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:12px}.faql summary::-webkit-details-marker{display:none}
 .faql summary::after{content:"+";font-size:22px;line-height:1;color:#c98f05;transition:transform .2s}.faql details[open] summary::after{transform:rotate(45deg)}
@@ -123,7 +123,7 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .lang{display:inline-flex;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:6px;overflow:hidden}.lang button{white-space:nowrap;min-width:40px;padding:0 9px;border:0;background:none;color:var(--ink);font:600 14px inherit;font-family:inherit;cursor:pointer}.lang button+button{border-inline-start:1px solid var(--line)}.lang button[aria-pressed=true]{background:var(--slate);color:#fff}html.zh body{font-family:'Noto Sans SC','IBM Plex Sans Arabic',system-ui,sans-serif}html.zh h1,html.zh h2,html.zh h3{font-family:'Noto Sans SC',system-ui,sans-serif}
 .burger{display:none;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
 .nav .btn{white-space:nowrap;min-height:44px;padding:8px 16px}
-@media(max-width:1360px){.burger{display:block}.links{display:none;position:absolute;inset-inline:0;top:68px;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px}.links.open{display:flex}}
+@media(max-width:1420px){.burger{display:block}.links{display:none;position:absolute;inset-inline:0;top:68px;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px}.links.open{display:flex}}
 @media(max-width:760px){.nav .btn{display:none}}
 @media(max-width:480px){.nav .wrap{gap:6px!important}.burger{width:40px!important;min-width:40px;padding:0!important}.lang button{min-width:32px;padding:0 6px;font-size:13px}.acb{min-height:40px}.acav{width:30px;height:30px}.nav .logo img{max-width:150px;height:auto}}
 </style>
@@ -141,6 +141,7 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
     </ul>
     <a class="btn" href="#register"><span class="ar">سجّل الآن</span><span class="en">Register</span></a>
     <button class="acb" type="button" id="acb" aria-haspopup="dialog"><span class="acav" id="acav"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><span class="acbt" id="acbt"><span class="ar">حسابي</span><span class="en">My account</span></span></button>
+    <button class="srb faqb" type="button" data-faq aria-label="الأسئلة الشائعة" title="الأسئلة الشائعة"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
     <button class="srb" type="button" id="srb" aria-label="بحث في الموقع" title="بحث (Ctrl+K)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-lg="ar" lang="ar">ع</button><button type="button" data-lg="en">EN</button><button type="button" data-lg="zh" lang="zh-CN">中文</button></div>
     <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false">☰</button>
@@ -336,15 +337,16 @@ html[dir=rtl] .pmt a{padding:4px 4px 4px 12px}
 </style>
 <style>
 /* روابط القائمة على الحاسوب: مستطيلات باهتة */
-@media(min-width:1361px){
+@media(min-width:1421px){
   #links{gap:5px!important}
   #links a{background:color-mix(in srgb,#f5ad48 9%,transparent);border-radius:8px;padding:8px 10px!important;transition:background .15s,color .15s}
   #links a:hover,#links a:focus-visible{background:color-mix(in srgb,#f5ad48 22%,transparent);color:#16362d}
 }
-@media(min-width:1361px) and (max-width:1600px){#links{gap:4px!important}#links a{padding:7px 7px!important;font-size:14px!important}.nav .wrap{gap:10px!important}}
+@media(min-width:1421px) and (max-width:1600px){#links{gap:4px!important}#links a{padding:7px 7px!important;font-size:14px!important}.nav .wrap{gap:10px!important}}
 </style>
 <style>
 /* البحث */
+.faqb{color:#a8860a}
 .srb{display:grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
 .srb:hover{border-color:var(--gold2);color:#a0700a}
 .srh input::-webkit-search-cancel-button{display:none}
@@ -881,6 +883,7 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
   .rvf .w{grid-column:auto}
 }
 </style>
+<dialog class="pm faqdlg" id="faqdlg" aria-labelledby="faq-h"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">مساعدة</span><span class="en">Help</span></span><h2 id="faq-h" style="margin:4px 0 0;font-size:20px"><span class="ar">الأسئلة الشائعة</span><span class="en">Frequently asked questions</span></h2></div><button class="pmx" type="button" data-faqx aria-label="close">×</button></div><div class="faql" id="faql"></div><p class="faqm"><span class="ar">لم تجد إجابتك؟</span><span class="en">Didn't find your answer?</span> <a href="https://wa.me/249127128740" data-wa><span class="ar">راسلنا على واتساب</span><span class="en">Message us on WhatsApp</span></a></p></dialog>
 <dialog class="pm csdlg" id="csdlg" aria-labelledby="csdh"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">مستشارك المهني</span><span class="en">Your career advisor</span></span><h2 id="csdh" style="margin:4px 0 0;font-size:20px"></h2></div><button class="pmx" type="button" id="csx" aria-label="close">×</button></div>
   <div class="cspick" id="cspick">
     <p class="csq"><span class="ar">كيف تريد أن تنضم إلى «مستشارك المهني»؟</span><span class="en">How would you like to join “Your career advisor”?</span></p>
@@ -1253,9 +1256,6 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
 @media(max-width:520px){.cinfo{grid-template-columns:1fr}}
 .wa{position:fixed;inset-inline-end:18px;bottom:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#1fa855;display:grid;place-items:center;box-shadow:0 4px 14px #0004}
 </style>
-<section class="band faq" id="faq" aria-labelledby="faq-h">
-  <div class="wrap"><div class="head"><h2 id="faq-h"><span class="ar">الأسئلة الشائعة</span><span class="en">Frequently asked questions</span></h2></div><div class="faql" id="faql"></div></div>
-</section>
 <section class="ct" id="contact" aria-label="contact">
   <img class="ctbg" src="assets/hero-1024.jpg" srcset="assets/hero-1024.jpg 1024w, assets/hero-2048.jpg 2048w" sizes="100vw" width="2048" height="768" alt="" loading="lazy">
   <div class="ctcta" id="start">
@@ -1275,7 +1275,7 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
     <div class="fol"><p class="cth"><span class="ar">تابعنا</span><span class="en">Follow us</span></p><p class="hdl" dir="ltr">@alrubactcb</p><div class="soc"><a href="https://facebook.com/alrubactcb" aria-label="Facebook" title="Facebook"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-facebook"/></svg></a><a href="https://x.com/alrubactcb" aria-label="X (Twitter)" title="X (Twitter)"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-x"/></svg></a><a href="https://linkedin.com/company/alrubactcb" aria-label="LinkedIn" title="LinkedIn"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-linkedin"/></svg></a><a href="https://t.me/alrubactcb" aria-label="Telegram" title="Telegram"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-telegram"/></svg></a><a href="https://youtube.com/@alrubactcb" aria-label="YouTube" title="YouTube"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-youtube"/></svg></a></div><a class="wch" href="https://whatsapp.com/channel/0029VbC8sXE29753AoqKta28"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg><span class="ar">قناة المركز على واتساب</span><span class="en">Our WhatsApp channel</span></a></div>
   </div>
 </section>
-<footer><span><span class="ar">© 2026 مركز الربى للتدريب وبناء القدرات. جميع الحقوق محفوظة.</span><span class="en">© 2026 Al-Ruba Center for Training &amp; Capacity Building. All rights reserved.</span></span><span class="ftlic"><span class="ar">رخصة تدريب <b>11012</b> · سجل تجاري <b>9244</b></span><span class="en">Training licence <b>11012</b> · Commercial reg. <b>9244</b></span></span><span class="ftlg"><a href="#privacy"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy policy</span></a> · <a href="#terms"><span class="ar">شروط الاستخدام</span><span class="en">Terms of use</span></a> · <a href="#faq"><span class="ar">الأسئلة الشائعة</span><span class="en">FAQ</span></a></span><span dir="ltr">alrubactcb.com</span></footer>
+<footer><span><span class="ar">© 2026 مركز الربى للتدريب وبناء القدرات. جميع الحقوق محفوظة.</span><span class="en">© 2026 Al-Ruba Center for Training &amp; Capacity Building. All rights reserved.</span></span><span class="ftlic"><span class="ar">رخصة تدريب <b>11012</b> · سجل تجاري <b>9244</b></span><span class="en">Training licence <b>11012</b> · Commercial reg. <b>9244</b></span></span><span class="ftlg"><a href="#privacy"><span class="ar">سياسة الخصوصية</span><span class="en">Privacy policy</span></a> · <a href="#terms"><span class="ar">شروط الاستخدام</span><span class="en">Terms of use</span></a> · <a href="#faq" data-faq><span class="ar">الأسئلة الشائعة</span><span class="en">FAQ</span></a></span><span dir="ltr">alrubactcb.com</span></footer>
 <div class="dua" id="dua" dir="rtl" lang="ar" aria-label="دعاء لأم ربى رحمها الله"><div class="duat"><span class="duai"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span><span class="duai" aria-hidden="true"><b>رحم الله أم رُبى</b> ✦ اللهم اجعلها في ظل عرشك يوم لا ظل إلا ظلك، وارزقها الفردوس الأعلى من الجنة بغير حساب ولا سابق عذاب، اللهم آنس وحشتها في قبرها، واجعل القرآن نورًا لها، واجمعنا بها في جناتك جنات النعيم.</span></div></div>
 <style>
 .dua{background:#0a1d16;color:#d9e6e1;border-top:1px solid #c3a33840;overflow:hidden;padding:9px 0;font-size:14px;white-space:nowrap}
@@ -1958,8 +1958,14 @@ function prtDraw(){const L=PRT.filter(x=>x&&x.img&&!x.off);$('partners').hidden=
   $('prtt').innerHTML=`<div>${one(0)}</div><div aria-hidden="true">${one(1)}</div>`;$('prtt').style.setProperty('--dur',Math.max(30,L.length*4)+'s')}
 function stoDraw(){const L=STO.filter(x=>x&&x.n&&x.n[0]&&x.q&&x.q[0]&&!x.off);$('stories').hidden=!L.length;if(!L.length)return;
   $('stog').innerHTML=L.map(x=>`<article class="stc"><div class="stp">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:`<span>${esc(t(...x.n).charAt(0))}</span>`}</div><blockquote>${esc(t(...x.q))}</blockquote><div class="stf"><b>${esc(t(...x.n))}</b>${x.r&&x.r[0]?`<span>${esc(t(...x.r))}</span>`:''}${x.p&&x.p[0]?`<em>${esc(t(...x.p))}</em>`:''}</div></article>`).join('')}
-function faqDraw(){const L=FAQ.filter(x=>x&&x.q&&x.q[0]&&!x.off);$('faq').hidden=!L.length;
-  $('faql').innerHTML=L.map((x,i)=>`<details${i?'':' open'}><summary>${esc(t(...x.q))}</summary><p>${esc(t(...x.a))}</p></details>`).join('')}
+function faqDraw(){const L=FAQ.filter(x=>x&&x.q&&x.q[0]&&!x.off);document.querySelectorAll('[data-faq]').forEach(b=>b.hidden=!L.length);
+  $('faql').innerHTML=L.map((x,i)=>`<details${i?'':' open'} name="faq"><summary>${esc(t(...x.q))}</summary><p>${esc(t(...x.a))}</p></details>`).join('')}
+
+function openFaq(){const d=$('faqdlg');faqDraw();try{if(!d.open)d.showModal()}catch(e){d.setAttribute('open','')}d.scrollTop=0}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-faq]');if(b){e.preventDefault();openFaq();return}if(e.target.closest('[data-faqx]'))$('faqdlg').close()});
+$('faqdlg').addEventListener('click',e=>{if(e.target===$('faqdlg'))$('faqdlg').close()});
+if(location.hash==='#faq'){setTimeout(()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openFaq()},600)}
+setTimeout(()=>{try{prtDraw();stoDraw();faqDraw()}catch(e){}},0);
 function certPage(code){
   const back=`<button class="back" type="button" data-back="#verify">${BK}<span>${t('رجوع','Back')}</span></button>`;
   const wrap=h=>{$('bbody').innerHTML=`<article class="cvp">${back}${h}</article>`};
@@ -2370,8 +2376,6 @@ if(LIVE)fetch('/api/content').then(r=>/json/.test(r.headers.get('content-type')|
     if(el.offsetWidth&&el.offsetHeight<cs.lineHeight.replace('px','')*1.6)return;el.classList.add('jt')})};
   const q=()=>{if(!tm)tm=setTimeout(run,120)};
   new MutationObserver(q).observe(document.body,{childList:true,subtree:true});MQ.addEventListener('change',q);addEventListener('load',q);q()})();
-
-try{prtDraw();stoDraw();faqDraw()}catch(e){}
 </script>
 </body>
 </html>
