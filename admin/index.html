@@ -379,7 +379,7 @@ const splitNote=n=>{const s=String(n||''),i=s.indexOf('@@{');if(i<0)return{note:
 const prepCerts=a=>(a||[]).map(c=>{const{note,meta}=splitNote(c.note);return{...c,note,_meta:meta}});
 const nextCode=(pfx,items)=>{const y=new Date().getFullYear(),re=new RegExp(`^ARC-${pfx}-${y}-(\\d+)$`);let mx=0;for(const c of items){const m=re.exec(c.code||'');if(m)mx=Math.max(mx,+m[1])}return `ARC-${pfx}-${y}-${String(mx+1).padStart(4,'0')}`};
 const today=()=>new Date().toISOString().slice(0,10);
-function loadCG(){return window.CertGen?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/certgen.js?v=7';s.onload=()=>window.CertGen?ok():no(new Error('cg'));s.onerror=no;document.head.appendChild(s)})}
+function loadCG(){return window.CertGen?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/certgen.js?v=8';s.onload=()=>window.CertGen?ok():no(new Error('cg'));s.onerror=no;document.head.appendChild(s)})}
 const cgErr=e=>{console.error('certgen',e);const m=String(e&&e.message||e);return /^frame/.test(m)?'تعذّر تحميل صورة إطار الشهادة. افتح «قوالب الشهادات» وتأكد من القالب، أو اضغط «القالب الافتراضي» ثم احفظ':/cg|CertGen|not defined/.test(m)?'تعذّر تحميل مولّد الشهادات. حدّث الصفحة بالضغط على Ctrl+Shift+R ثم حاول مرة أخرى':'تعذّر توليد الشهادة: '+m};
 async function certPdf(c){toast('جارٍ تجهيز الشهادة…');try{await loadCG();await CertGen.download({...c,meta:c.meta||c._meta||null},DATA.CERTTPL,'pdf')}catch(e){toast(cgErr(e),1)}}
 const dmy=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
