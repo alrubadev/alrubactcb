@@ -2,7 +2,7 @@
    يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب).
    لكل قالب ثلاثة تخطيطات بحسب لغة الشهادة: ar عربي، en إنجليزي، bi عربي + إنجليزي. */
 (function () {
-  const V = 'v=8';
+  const V = 'v=9';
   const FL = {
     title: 'عنوان الشهادة', titleEn: 'العنوان (إنجليزي)', intro: 'عبارة «يشهد مركز الربى…»', introEn: 'العبارة (إنجليزي)',
     lead: 'عبارة «قد أكمل البرنامج»', leadEn: 'عبارة الإكمال (إنجليزي)', period: 'الفترة', periodEn: 'الفترة (إنجليزي)',
@@ -22,10 +22,12 @@
   const TYPES = {
     cr: { p: 'CR', n: 'برنامج تدريبي (كورس)', ar: 'شهادة', en: 'Certificate', ld: 'قد أكمل بنجاح البرنامج التدريبي', lde: 'has successfully completed the training program' },
     ws: { p: 'WS', n: 'حضور ورشة عمل', ar: 'شهادة حضور ورشة عمل', en: 'Certificate of Workshop Attendance', ld: 'قد حضر ورشة العمل', lde: 'has attended the workshop' },
+    tr: { p: 'TR', n: 'تقديم برنامج تدريبي', ar: 'شهادة تقديم برنامج تدريبي', en: 'Certificate of Training Delivery', it: ['يتقدّم مركز الرُبى للتدريب وبناء القدرات بالشكر والتقدير إلى', 'Al-Ruba Center for Training & Capacity Building gratefully acknowledges'], ld: 'تقديراً لتقديمه البرنامج التدريبي', lde: 'for delivering the training program' },
+    ta: { p: 'TR', n: 'شكر وتقدير', ar: 'شهادة شكر وتقدير', en: 'Certificate of Appreciation', it: ['يتقدّم مركز الرُبى للتدريب وبناء القدرات بالشكر والتقدير إلى', 'Al-Ruba Center for Training & Capacity Building extends its sincere appreciation to'], ld: 'تقديراً لجهوده المتميزة في تقديم البرنامج التدريبي', lde: 'in recognition of the outstanding delivery of the training program' },
     cf: { p: 'CF', n: 'حضور مؤتمر', ar: 'شهادة حضور مؤتمر', en: 'Certificate of Conference Attendance', ld: 'قد حضر المؤتمر', lde: 'has attended the conference' },
   };
   const INTRO = ['يشهد مركز الرُبى للتدريب وبناء القدرات بأن', 'This is to certify that'];
-  const typeOf = (c) => { const m = (c && c.meta) || {}; if (TYPES[m.ct]) return m.ct; const x = /^ARC-(WS|CF)-/.exec((c && c.code) || ''); return x ? x[1].toLowerCase() : 'cr'; };
+  const typeOf = (c) => { const m = (c && c.meta) || {}; if (TYPES[m.ct]) return m.ct; const x = /^ARC-(WS|CF|TR)-/.exec((c && c.code) || ''); return x ? x[1].toLowerCase() : 'cr'; };
   // الخطوط المتاحة لنصوص الشهادة (ملفاتها في /assets/fonts)
   const FONTS = [
     ['readex', 'Readex Pro — حديث', 'readex-pro', 'al', '500'],
@@ -103,7 +105,10 @@
       sgT: { on: 1, x: 16.1, y: 77.2, s: 14, h: 7 }, sgM: { on: 1, x: 80.9, y: 77.0, s: 15, h: 8 }, qr: QR, code: CODE,
     },
   };
-  const DEF = { cr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: CR }, tr: { img: `/assets/cert/frame-tr.jpg?${V}`, L: { ar: {} } } };
+  // شهادات المدربين: نفس إطار المركز وتخطيطاته، بلا خانة المدرب في الأسفل (المدرب هو صاحب الشهادة)
+  const NOTR = { trainer: { on: 0 }, trainerEn: { on: 0 }, tl: { on: 0 }, sgT: { on: 0 } };
+  const TRL = { ar: { ...CR.ar, ...NOTR }, en: { ...CR.en, ...NOTR }, bi: { ...CR.bi, ...NOTR } };
+  const DEF = { cr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: CR }, tr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: TRL } };
   const isTr = (c) => /^ARC-TR-/i.test((c && c.code) || '') || (c && c.meta && c.meta.k === 'tr');
   const modeOf = (c) => { const l = c && c.meta && c.meta.lang; return l === 'en' || l === 'bi' ? l : 'ar'; };
   const UK = { ar: 'f', en: 'fen', bi: 'fbi' };
@@ -114,7 +119,6 @@
     mode = KEYS[mode] ? mode : 'ar';
     const k = kind === 'tr' && T.trSame ? 'cr' : kind;
     const u = T[k] && typeof T[k] === 'object' ? T[k] : {};
-    if (k === 'tr') mode = 'ar';
     const d = DEF[k], dl = d.L[mode] || {}, ul = u[UK[mode]] || {};
     const f = {};
     for (const n of KEYS[mode]) f[n] = Object.assign({}, IMGK.includes(n) ? { on: 1 } : T0, F0[n], dl[n], ul[n]);
@@ -166,14 +170,16 @@
     const m = c.meta || {}, ty = TYPES[typeOf(c)], sg = (T && T.sig) || {};
     const d = (x) => fmtDate(x);
     const per = (lang) => {
-      const e = lang === 'en', pf = m.pf, pt = m.pt, du = e ? (m.ie || '') : (c.duration || '');
+      const e = lang === 'en', pf = m.pf || m.from, pt = m.pt || m.to, du = e ? (m.ie || '') : (c.duration || '');
       let t = pf && pt && pf !== pt ? (e ? `during the period from ${d(pf)} to ${d(pt)}` : `خلال الفترة من ${d(pf)} إلى ${d(pt)}`) : pf ? (e ? `on ${d(pf)}` : `بتاريخ ${d(pf)}`) : '';
-      if (du) t = t ? `${t} · ${du}` : (e ? `Duration: ${du}` : `المدة: ${du}`);
+      if (du && !(m.k === 'tr' && !m.pf && /\d{2}\/\d{2}\/\d{4}/.test(du))) t = t ? `${t} · ${du}` : (m.k === 'tr' ? du : e ? `Duration: ${du}` : `المدة: ${du}`);
+      else if (du) t = du;
       return t;
     };
-    const ar = { title: m.ti || ty.ar, intro: m.it || INTRO[0], lead: m.ld || ty.ld, period: per('ar'), name: c.name || '', program: c.program || '', desc: m.desc || '', info: c.duration || '', trainer: m.tn || '',
+    const IT = ty.it || INTRO;
+    const ar = { title: m.ti || ty.ar, intro: m.it || IT[0], lead: m.ld || ty.ld, period: per('ar'), name: c.name || '', program: c.program || '', desc: m.desc || (m.org ? `لصالح: ${m.org}` : ''), info: c.duration || '', trainer: m.tn || '',
       mgrN: m.mn || sg.mn || 'د. سياف مصطفى', mgrT: m.mt || sg.mt || 'المدير العام والمؤسس' };
-    const en = { title: m.tie || ty.en, intro: m.ite || INTRO[1], lead: m.lde || ty.lde, period: per('en'), name: m.ne || '', program: m.pe || '', desc: m.de || '', info: m.ie || '', trainer: m.tne || '',
+    const en = { title: m.tie || ty.en, intro: m.ite || IT[1], lead: m.lde || ty.lde, period: per('en'), name: m.ne || '', program: m.pe || '', desc: m.de || (m.oge ? `For: ${m.oge}` : ''), info: m.ie || '', trainer: m.tne || '',
       mgrN: m.mne || sg.mne || 'Dr. Sayaf Mustafa', mgrT: m.mte || sg.mte || 'General Manager & Founder' };
     const v = { date: fmtDate(c.issued), code: c.code || '', sgT: m.sgT || '', sgM: m.sgM || '', tl: mode === 'en' ? (m.tle || 'Trainer') : mode === 'bi' ? `${m.tle || 'Trainer'} · ${m.tl || 'المدرب'}` : (m.tl || 'المدرب') };
     for (const k in ar) {
