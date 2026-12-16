@@ -121,8 +121,11 @@ export function cleanMeta(m) {
   const r = { k: m.k === 'tr' ? 'tr' : 'cr' };
   const ts = c(m.ts, 80); if (/^[a-z0-9-]+$/.test(ts)) r.ts = ts;
   if (m.lang === 'en' || m.lang === 'bi') r.lang = m.lang;
+  if (['cr', 'ws', 'cf'].includes(m.ct)) r.ct = m.ct;
+  for (const k of ['ft', 'fn', 'fb']) { const v = String(m[k] || ''); if (/^[A-Za-z]{2,20}$/.test(v)) r[k] = v; }
+  for (const k of ['zt', 'zn', 'zb']) { const v = Math.round(+m[k] || 0); if (v >= 40 && v <= 250 && v !== 100) r[k] = v; }
   for (const k of ['sgT', 'sgM']) { const v = String(m[k] || '').trim(); if (/^https?:\/\/[^\s"'<>]+$/.test(v) && v.length < 500) r[k] = v; }
-  for (const [k, n] of [['place', 120], ['org', 160], ['tn', 120], ['desc', 400], ['ne', 160], ['pe', 200], ['de', 400], ['ie', 200], ['tne', 120]]) { const v = c(m[k], n); if (v) r[k] = v; }
+  for (const [k, n] of [['place', 120], ['org', 160], ['tn', 120], ['desc', 400], ['ne', 160], ['pe', 200], ['de', 400], ['ie', 200], ['tne', 120], ['ti', 120], ['tie', 120], ['mn', 120], ['mne', 120], ['mt', 120], ['mte', 120]]) { const v = c(m[k], n); if (v) r[k] = v; }
   for (const k of ['from', 'to']) { const v = d(m[k]); if (v) r[k] = v; }
   for (const k of ['hours', 'n']) { const v = Math.round(+m[k] || 0); if (v > 0 && v < 100000) r[k] = v; }
   return r;
