@@ -2,13 +2,13 @@
    يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب).
    لكل قالب ثلاثة تخطيطات بحسب لغة الشهادة: ar عربي، en إنجليزي، bi عربي + إنجليزي. */
 (function () {
-  const V = 'v=10';
+  const V = 'v=11';
   const FL = {
     title: 'عنوان الشهادة', titleEn: 'العنوان (إنجليزي)', intro: 'عبارة «يشهد مركز الربى…»', introEn: 'العبارة (إنجليزي)',
     lead: 'عبارة «قد أكمل البرنامج»', leadEn: 'عبارة الإكمال (إنجليزي)', period: 'الفترة', periodEn: 'الفترة (إنجليزي)',
     name: 'الاسم', nameEn: 'الاسم (إنجليزي)', program: 'البرنامج', programEn: 'البرنامج (إنجليزي)',
     desc: 'نبذة البرنامج', descEn: 'النبذة (إنجليزي)', info: 'المدة', infoEn: 'المدة (إنجليزي)', date: 'التاريخ',
-    trainer: 'اسم المدرب', trainerEn: 'المدرب (إنجليزي)', tl: 'كلمة «المدرب» تحت الخط',
+    trainer: 'اسم المدرب', trainerEn: 'المدرب (إنجليزي)', tl: 'صفة المدرب (المدرب)', tlEn: 'صفة المدرب (إنجليزي)',
     mgrN: 'اسم مدير المركز', mgrNEn: 'اسم المدير (إنجليزي)', mgrT: 'صفة المدير', mgrTEn: 'صفة المدير (إنجليزي)',
     code: 'رقم الشهادة', qr: 'رمز QR', sgT: 'توقيع المدرب', sgM: 'توقيع مدير المركز',
   };
@@ -16,7 +16,7 @@
   const K1 = ['title', 'intro', 'name', 'lead', 'program', 'desc', 'period', 'info', 'date', 'trainer', 'tl', 'mgrN', 'mgrT', 'sgT', 'sgM', 'code', 'qr'];
   const KEYS = {
     ar: K1, en: K1,
-    bi: ['title', 'titleEn', 'intro', 'introEn', 'name', 'nameEn', 'lead', 'leadEn', 'program', 'programEn', 'desc', 'descEn', 'period', 'periodEn', 'info', 'infoEn', 'date', 'trainer', 'trainerEn', 'tl', 'mgrN', 'mgrNEn', 'mgrT', 'mgrTEn', 'sgT', 'sgM', 'code', 'qr'],
+    bi: ['title', 'titleEn', 'intro', 'introEn', 'name', 'nameEn', 'lead', 'leadEn', 'program', 'programEn', 'desc', 'descEn', 'period', 'periodEn', 'info', 'infoEn', 'date', 'trainer', 'trainerEn', 'tl', 'tlEn', 'mgrN', 'mgrNEn', 'mgrT', 'mgrTEn', 'sgT', 'sgM', 'code', 'qr'],
   };
   // أنواع شهادات المتدربين: لكل نوع رمز في رقم الشهادة وعنوان افتراضي
   const TYPES = {
@@ -56,7 +56,7 @@
     qr: { x: 12.4, y: 81.6, s: 9.2 },
     sgT: { x: 16, y: 78, s: 14, h: 8, on: 0 },
     sgM: { x: 81, y: 78, s: 14, h: 8, on: 0 },
-    nameEn: { on: 0 }, programEn: { on: 0 }, descEn: { on: 0 }, infoEn: { on: 0 }, trainerEn: { on: 0 },
+    nameEn: { on: 0 }, programEn: { on: 0 }, descEn: { on: 0 }, infoEn: { on: 0 }, trainerEn: { on: 0 }, tlEn: { on: 0 },
     title: { on: 0, y: 40, s: 4, b: 700, g: 1 }, titleEn: { on: 0 }, tl: { on: 0 },
     intro: { on: 0, c: '#3d4a37' }, introEn: { on: 0, c: '#3d4a37' }, lead: { on: 0, c: '#3d4a37' }, leadEn: { on: 0, c: '#3d4a37' }, period: { on: 0, c: '#3d4a37' }, periodEn: { on: 0, c: '#3d4a37' },
     mgrN: { on: 0 }, mgrNEn: { on: 0 }, mgrT: { on: 0 }, mgrTEn: { on: 0 },
@@ -64,8 +64,8 @@
   // قالب المتدربين: إطار المركز (Certificate) بمربع QR أعلى اليمين وخانة المدرب أسفل اليسار
   const QR = { x: 88.374, y: 16.183, s: 8.33, pad: 4.5 };
   const CODE = { x: 88.374, y: 24.3, s: 1.2, w: 8.75, fit: 1, b: 700, p: '' };
-  const SG = { sgT: { on: 1, x: 16.1, y: 78.6, s: 15, h: 8.5 }, sgM: { on: 1, x: 80.9, y: 80.4, s: 15, h: 8.5 } };
-  const TL = { on: 1, x: 16.15, y: 90.6, s: 1.45, w: 16, b: 400, c: '#222222' };
+  const SG = { sgT: { on: 1, x: 16.15, y: 80.4, s: 15, h: 8.5 }, sgM: { on: 1, x: 80.9, y: 80.4, s: 15, h: 8.5 } };
+  const TL = { on: 1, x: 16.15, y: 90.6, s: 1.3, w: 28, b: 500, c: '#16362d' };
   const MG = { mgrN: { on: 1, x: 80.9, y: 87.0, s: 1.45, w: 26, b: 400, c: '#b9802a' }, mgrT: { on: 1, x: 80.9, y: 90.6, s: 1.3, w: 28, b: 500, c: '#16362d' } };
   const DQ = { x: 88.374, y: 26.7, s: 0.95, w: 8.75, p: '' };
   const OFF = { info: { on: 0 }, infoEn: { on: 0 } };
@@ -78,7 +78,7 @@
       program: { y: 58.9, s: 1.95, w: 70 },
       desc: { y: 63.2, s: 1.1, w: 66, on: 1, l: 2 },
       period: { on: 1, y: 69.8, s: 1.15, w: 70 }, ...OFF, date: DQ,
-      trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
+      trainer: { on: 1, x: 16.15, y: 87.0, s: 1.45, w: 26, b: 400, c: '#b9802a' }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
     },
     en: {
       title: { on: 1, y: 37.8, s: 5.6, w: 60 },
@@ -88,7 +88,7 @@
       program: { y: 58.9, s: 1.95, w: 70 },
       desc: { y: 63.2, s: 1.1, w: 66, on: 1, l: 2 },
       period: { on: 1, y: 69.8, s: 1.15, w: 70 }, ...OFF, date: DQ,
-      trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
+      trainer: { on: 1, x: 16.15, y: 87.0, s: 1.45, w: 26, b: 400, c: '#b9802a' }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
     },
     bi: {
       title: { on: 1, y: 35.0, s: 3.0, w: 60 }, titleEn: { on: 1, y: 39.6, s: 3.0, w: 60, b: 700, g: 1 },
@@ -98,15 +98,15 @@
       program: { y: 58.5, s: 1.6, w: 70 }, programEn: { on: 1, y: 61.4, s: 1.2, w: 70, c: '#8a6d08' },
       desc: { y: 64.5, s: 0.95, w: 72, on: 1, l: 1 }, descEn: { on: 1, y: 66.7, s: 0.92, w: 72, c: '#3d4a37' },
       period: { on: 1, x: 51, y: 70.3, s: 0.95, w: 36, a: 'left' }, periodEn: { on: 1, x: 49, y: 70.3, s: 0.95, w: 36, a: 'right' }, ...OFF, date: DQ,
-      trainer: { on: 1, x: 16.1, y: 83.3, s: 1.12, w: 19 }, trainerEn: { on: 1, x: 16.1, y: 86.0, s: 1.0, w: 19, b: 700 },
-      tl: { ...TL, s: 1.25, w: 18 },
+      trainer: { on: 1, x: 16.15, y: 84.0, s: 1.2, w: 26, b: 400, c: '#b9802a' }, trainerEn: { on: 1, x: 16.15, y: 86.6, s: 1.2, w: 26, b: 400, c: '#b9802a' },
+      tl: { ...TL, y: 89.3, s: 1.0 }, tlEn: { ...TL, y: 91.7, s: 1.0 },
       mgrN: { ...MG.mgrN, y: 84.0, s: 1.2, w: 26 }, mgrNEn: { on: 1, x: 80.9, y: 86.6, s: 1.2, w: 26, b: 400, c: '#b9802a' },
       mgrT: { ...MG.mgrT, y: 89.3, s: 1.0 }, mgrTEn: { on: 1, x: 80.9, y: 91.7, s: 1.0, w: 28, b: 500, c: '#16362d' },
-      sgT: { on: 1, x: 16.1, y: 77.2, s: 14, h: 7 }, sgM: { on: 1, x: 80.9, y: 77.0, s: 15, h: 8 }, qr: QR, code: CODE,
+      sgT: { on: 1, x: 16.15, y: 77.0, s: 15, h: 8 }, sgM: { on: 1, x: 80.9, y: 77.0, s: 15, h: 8 }, qr: QR, code: CODE,
     },
   };
   // شهادات المدربين: نفس إطار المركز وتخطيطاته، بلا خانة المدرب في الأسفل (المدرب هو صاحب الشهادة)
-  const NOTR = { trainer: { on: 0 }, trainerEn: { on: 0 }, tl: { on: 0 }, sgT: { on: 0 } };
+  const NOTR = { trainer: { on: 0 }, trainerEn: { on: 0 }, tl: { on: 0 }, tlEn: { on: 0 }, sgT: { on: 0 } };
   const TRL = { ar: { ...CR.ar, ...NOTR }, en: { ...CR.en, ...NOTR }, bi: { ...CR.bi, ...NOTR } };
   const DEF = { cr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: CR }, tr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: TRL } };
   const isTr = (c) => /^ARC-TR-/i.test((c && c.code) || '') || (c && c.meta && c.meta.k === 'tr');
@@ -184,7 +184,7 @@
       mgrN: m.mn || sg.mn || 'د. سياف مصطفى', mgrT: m.mt || sg.mt || 'المدير العام والمؤسس' };
     const en = { title: m.tie || ty.en, intro: m.ite || IT[1], lead: m.lde || ty.lde, period: per('en'), name: m.ne || '', program: m.pe || '', desc: m.de || (m.oge ? `For: ${m.oge}` : ''), info: m.ie || '', trainer: m.tne || '',
       mgrN: m.mne || sg.mne || 'Dr. Sayaf Mustafa', mgrT: m.mte || sg.mte || 'General Manager & Founder' };
-    const v = { date: fmtDate(c.issued), code: c.code || '', sgT: m.sgT || '', sgM: m.sgM || '', tl: mode === 'en' ? (m.tle || 'Trainer') : mode === 'bi' ? `${m.tle || 'Trainer'} · ${m.tl || 'المدرب'}` : (m.tl || 'المدرب') };
+    const v = { date: fmtDate(c.issued), code: c.code || '', sgT: m.sgT || '', sgM: m.sgM || '', tl: mode === 'en' ? (m.tle || 'Trainer') : (m.tl || 'المدرب'), tlEn: m.tle || 'Trainer' };
     for (const k in ar) {
       if (mode === 'en') v[k] = en[k] || ar[k];
       else v[k] = ar[k] || (mode === 'ar' ? en[k] : '');
