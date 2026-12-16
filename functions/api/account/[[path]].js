@@ -1,6 +1,6 @@
 // حسابات زوار الموقع: إنشاء حساب بالاسم والهاتف والبريد، والدخول برمز يصل إلى البريد (بلا كلمة مرور)
 // هذه الحسابات لمتابعة الأخبار والملف التدريبي فقط، وهي منفصلة عن التسجيل في الدورات وعن دخول لوحة التحكم
-import { json, db, clean, sendMail, hmac, signToken, readToken, page } from '../../_lib.js';
+import { json, db, clean, sendMail, hmac, signToken, readToken, page, upload } from '../../_lib.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DAY = 864e5;
@@ -96,7 +96,23 @@ export async function onRequest({ request, env, params }) {
         db(env, `ctcb_certs?email=ilike.${enc(em)}&select=code,name,program,duration,issued,file&order=issued.desc`).catch(() => []),
       ]);
       const mine = (x) => String(x.email || em).toLowerCase() === em;
-      return json({ ok: true, member: pub(m), requests: (rq || []).filter(mine).map((r) => ({ kind: r.kind, status: r.status || 'new', created_at: r.created_at, message: String(r.message || '').slice(0, 1500) })), certs: ce || [] });
+      return json({ ok: true, member: pub(m), requests: (rq || []).filter(mine).map((r) => ({ id: r.id, kind: r.kind, status: r.status || 'new', created_at: r.created_at, message: String(r.message || '').slice(0, 1500) })), certs: ce || [] });
+    }
+
+    // إرفاق إيصال الدفع لطلب تسجيل يخص صاحب الحساب
+    if (route === 'receipt' && method === 'POST') {
+      const f = await request.formData(), id = String(f.get('id') || ''), file = f.get('file');
+      if (!/^[0-9a-f-]{36}$/.test(id) || !file || typeof file === 'string') return json({ ok: false, error: 'invalid' }, 400);
+      const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' }[file.type];
+      if (!ext || file.size > 5 * 1024 * 1024) return json({ ok: false, error: 'file' }, 400);
+      const [rq] = (await db(env, `ctcb_requests?id=eq.${id}&select=id,kind,name,email,message`)) || [];
+      if (!rq || String(rq.email || '').toLowerCase() !== m.email.toLowerCase() || !/تسجيل|registration/i.test(rq.kind || '')) return json({ ok: false, error: 'not found' }, 404);
+      const rnd = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const url = await upload(env, `receipts/${new Date().toISOString().slice(0, 7)}/${rnd}.${ext}`, await file.arrayBuffer(), file.type);
+      const line = `إيصال الدفع / Payment receipt (${new Date().toISOString().slice(0, 10)}): ${url}`;
+      await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ message: String(rq.message || '') + '\n\n' + line, status: 'new' }) });
+      await sendMail(env, { subject: `إيصال دفع جديد - ${m.name}`, text: `أرفق ${m.name} (${m.email}) إيصال الدفع لطلبه:\n\n${String(rq.message || '').slice(0, 600)}\n\n${line}`, replyTo: m.email });
+      return json({ ok: true });
     }
 
     if (route === 'me' && method === 'PATCH') {
