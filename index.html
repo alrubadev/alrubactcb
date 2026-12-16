@@ -66,8 +66,7 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .pmxl{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 2px}
 .pmxl .lnk,.ftq{background:none;border:0;padding:0;color:#2f7d5b;font:inherit;font-weight:600;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .ftq{margin-top:6px;font-size:13.5px}
-.qdlg{max-width:720px}.qprogs{display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:4px!important;max-height:240px;overflow:auto;padding:4px 2px}
-.qprogs b{margin-top:8px;font-size:13px;color:#8a5a00}.qprogs b:first-child{margin-top:0}
+#rform .orgf[hidden]{display:none!important}.orgnote{margin:4px 0 0;padding:10px 14px;border-radius:10px;background:#f5ad4818;border-inline-start:4px solid #f5ad48;font-size:14px;color:var(--ink)}
 @media(max-width:520px){.evw{flex-wrap:wrap}.evw .evx{flex:1 1 0;min-width:0}.evact{flex:1 0 100%;justify-content:stretch}.evact .btn,.evact .calbtn{flex:1 1 0!important;justify-content:center}}
 .prt{padding-block:clamp(18px,2.4vw,30px)!important;background:var(--bg)}
 .prth{display:flex;align-items:baseline;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;margin-bottom:12px}.prth h2{margin:0;font-size:clamp(22px,2.4vw,28px)}.prth p{margin:0;color:var(--mut);font-size:14.5px}
@@ -1203,6 +1202,11 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
       <label><span><span class="ar">نمط الحضور</span><span class="en">Delivery</span></span><select id="f-mode"></select></label>
       <label><span><span class="ar">عدد المشاركين</span><span class="en">Participants</span></span><input id="f-num" type="number" min="1" value="1" inputmode="numeric"></label>
       <label class="s2"><span><span class="ar">الجهة (إن وُجدت)</span><span class="en">Organisation (if any)</span></span><input id="f-org" autocomplete="organization"></label>
+      <p class="s2 orgf orgnote" hidden><span class="ar">لطلبات الجهات والشركات نرسل لكم عرض سعر مفصلاً بالبرنامج والمدة والتكلفة خلال يومي عمل. أكملوا البيانات التالية:</span><span class="en">For organisations we send a detailed quote (program, duration and cost) within two working days. Please complete:</span></p>
+      <label class="orgf" hidden><span><span class="ar">المسمى الوظيفي</span><span class="en">Job title</span></span><input id="f-role" maxlength="120" autocomplete="organization-title"></label>
+      <label class="orgf" hidden><span><span class="ar">القطاع</span><span class="en">Sector</span></span><select id="f-sec"></select></label>
+      <label class="orgf" hidden><span><span class="ar">الدولة والمدينة</span><span class="en">Country and city</span></span><input id="f-city" maxlength="120"></label>
+      <label class="orgf" hidden><span><span class="ar">الموعد المفضل</span><span class="en">Preferred timing</span></span><input id="f-when" maxlength="80"></label>
       <label class="s2"><span><span class="ar">ملاحظات</span><span class="en">Notes</span></span><textarea id="f-note" rows="1"></textarea></label>
       <div class="fend"><button class="btn" type="submit"><span class="ar">إرسال الطلب</span><span class="en">Send request</span></button><input type="text" name="website" id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp"><p class="err" id="ferr" aria-live="polite"></p></div>
     </form>
@@ -1556,7 +1560,8 @@ function selects(){
   $('f-prog').value=keep;
   const lk=$('lvl').value;
   $('lvl').innerHTML=`<option value="">${t('كل المستويات','All levels')}</option>`+Object.entries(LV).map(([k,v])=>`<option value="${k}">${t(...v)}</option>`).join('');$('lvl').value=lk;
-  const ty=$('f-type').value;$('f-type').innerHTML=`<option value="i">${t('فرد','Individual')}</option><option value="o">${t('جهة / شركة','Organisation / company')}</option>`;$('f-type').value=ty||'i';
+  const ty=$('f-type').value;$('f-type').innerHTML=`<option value="i">${t('فرد','Individual')}</option><option value="o">${t('جهة / شركة','Organisation / company')}</option>`;$('f-type').value=ty||'i';try{ftype()}catch(e){}
+  {const sv=$('f-sec').value;$('f-sec').innerHTML=[['التعدين','Mining'],['معالجة المعادن والمصانع','Mineral processing & plants'],['النفط والطاقة','Oil & energy'],['جهة حكومية','Government'],['جامعة أو مؤسسة تعليمية','University / education'],['قطاع آخر','Other sector']].map(x=>`<option value="${x[0]}">${t(...x)}</option>`).join('');if(sv)$('f-sec').value=sv;$('f-when').placeholder=t('مثل: مارس 2027','e.g. March 2027')}
   const md=$('f-mode').value;$('f-mode').innerHTML=Object.entries(MODES).map(([k,v])=>`<option value="${k}">${t(...v)}</option>`).join('');$('f-mode').value=md||'h';
   $('q').placeholder=t('ابحث باسم البرنامج، مثل: ذهب، Surpac، سلامة','Search by name, e.g. gold, Surpac, safety');
 }
@@ -1578,13 +1583,13 @@ document.addEventListener('click',e=>{
   if(ln&&!e.target.closest('[data-close]')&&!ln.hasAttribute('data-reg')&&!ln.hasAttribute('data-pd')){const h=ln.getAttribute('href');if(h.length>1){e.preventDefault();$('links').classList.remove('open');go(h);return}}
   const s=e.target.closest('.cat');if(s){cat=s.dataset.c;cats();progs();return}
   const r=e.target.closest('[data-reg]');if(r){{const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}}$('f-prog').value=r.dataset.reg;$('done').hidden=true;$('rform').hidden=false;if(document.body.classList.contains('pg')){go('#register')}else $('register').scrollIntoView();$('f-name').focus({preventScroll:true});return}
-  const sq=e.target.closest('[data-svreq]');if(sq){const v=SV[sq.dataset.svreq];try{$('pm').close()}catch(x){}$('f-prog').value='custom';$('f-type').value='o';$('f-note').value=t('طلب خدمة: ','Service request: ')+t(...v.t);$('done').hidden=true;$('rform').hidden=false;go('#register');return}
+  const sq=e.target.closest('[data-svreq]');if(sq){const v=SV[sq.dataset.svreq];try{$('pm').close()}catch(x){}$('f-prog').value='custom';$('f-type').value='o';ftype();$('f-note').value=t('طلب خدمة: ','Service request: ')+t(...v.t);$('done').hidden=true;$('rform').hidden=false;go('#register');return}
   const svc=e.target.closest('[data-sv]');if(svc){openSV(svc.dataset.sv);return}
   const cl=e.target.closest('[data-close]');if(cl){const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}if(cl.tagName==='A'){e.preventDefault();go(cl.getAttribute('href'));return}}
   const pd=e.target.closest('[data-pd]');if(pd&&!e.target.closest('[data-reg],.calmenu,[data-cal]')){e.preventDefault();openPD(pd.dataset.pd);return}
   const td=e.target.closest('[data-td]');if(td){tdep=td.dataset.td;trs();return}
   const bc=e.target.closest('[data-bc]');if(bc){bcat=bc.dataset.bc;blogPage();return}
-  const b=e.target.closest('[data-book]');if(b){const r=T[b.dataset.book];$('f-prog').value='custom';$('f-type').value='o';$('f-note').value=t('نرغب في حجز المدرب: ','We would like to book trainer: ')+t(...r.n);go('#register');return}
+  const b=e.target.closest('[data-book]');if(b){const r=T[b.dataset.book];$('f-prog').value='custom';$('f-type').value='o';ftype();$('f-note').value=t('نرغب في حجز المدرب: ','We would like to book trainer: ')+t(...r.n);go('#register');return}
   if(e.target.closest('.links a'))$('links').classList.remove('open');
 });
 window.addEventListener('hashchange',()=>{curHash=location.hash;route(true)});
@@ -1913,42 +1918,11 @@ ${up.length?`<div class="full"><section><h2>${t('المواعيد القادمة
   const bu=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));const w=window.open(bu,'_blank');if(!w){location.href=bu;return}setTimeout(()=>URL.revokeObjectURL(bu),60000)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-broch]');if(b){e.preventDefault();brochure(+b.dataset.broch)}});
 
-/* ---- طلب عرض سعر للشركات ---- */
-function quoteDlg(pre){let d=$('qdlg');
-  if(!d){d=document.createElement('dialog');d.id='qdlg';d.className='pm csdlg qdlg';d.setAttribute('aria-labelledby','qdh');document.body.appendChild(d)}
-  const cats=Object.keys(C);const SEC=[['التعدين','Mining'],['معالجة المعادن والمصانع','Mineral processing & plants'],['النفط والطاقة','Oil & energy'],['جهة حكومية','Government'],['جامعة أو مؤسسة تعليمية','University / education'],['قطاع آخر','Other sector']];
-  d.innerHTML=`<div class="pmh" style="--c:#16362d"><div><span class="tag">${t('حلول للشركات','Corporate solutions')}</span><h2 id="qdh" style="margin:4px 0 0;font-size:20px">${t('طلب عرض سعر لتدريب فريقكم','Request a quote for your team')}</h2></div><button class="pmx" type="button" data-qx aria-label="close">×</button></div>
-  <form class="rvf" id="qform" novalidate>
-   <p class="w" style="margin:0;color:var(--mut);font-size:14px">${t('أخبرنا باحتياج جهتكم، ونرسل لكم عرضاً مفصلاً بالبرنامج والمدة والتكلفة خلال يومي عمل.','Tell us what your organisation needs and we will send a detailed proposal with program, duration and cost within two working days.')}</p>
-   <label><span>${t('اسم الجهة','Organisation')} *</span><input id="q-org" maxlength="160" required autocomplete="organization"></label>
-   <label><span>${t('القطاع','Sector')}</span><select id="q-sec">${SEC.map(x=>`<option value="${esc(x[0])}">${t(...x)}</option>`).join('')}</select></label>
-   <label><span>${t('اسم المسؤول','Contact person')} *</span><input id="q-name" maxlength="120" required autocomplete="name"></label>
-   <label><span>${t('المسمى الوظيفي','Job title')}</span><input id="q-role" maxlength="120" autocomplete="organization-title"></label>
-   <label><span>${t('البريد الإلكتروني','Email')} *</span><input id="q-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
-   <label><span>${t('الهاتف أو واتساب','Phone or WhatsApp')} *</span><span class="ph"><select id="q-cc" aria-label="country code">${ccOpts('+966')}</select><input id="q-phone" type="tel" dir="ltr" inputmode="tel" maxlength="16" required></span></label>
-   <label><span>${t('الدولة والمدينة','Country and city')}</span><input id="q-city" maxlength="120"></label>
-   <label><span>${t('عدد المتدربين التقريبي','Approx. number of trainees')} *</span><select id="q-n" required><option value="">${t('اختر','Choose')}</option>${['5 – 10','11 – 20','21 – 40','41 – 100','100+'].map(x=>`<option>${x}</option>`).join('')}</select></label>
-   <label><span>${t('مكان التنفيذ المفضل','Preferred delivery')}</span><select id="q-mode"><option value="s">${t('في موقع جهتكم','At your site')}</option><option value="h">${t('في مقر المركز','At the center')}</option><option value="o">${t('عن بُعد','Online')}</option><option value="x">${t('لم يتحدد بعد','Not decided')}</option></select></label>
-   <label><span>${t('الموعد المفضل','Preferred timing')}</span><input id="q-when" maxlength="80" placeholder="${t('مثل: مارس 2027','e.g. March 2027')}"></label>
-   <fieldset class="w csck"><legend>${t('البرامج المطلوبة (اختر واحداً أو أكثر)','Programs needed (choose one or more)')} *</legend><div class="qprogs">${cats.map(k=>{const L=P.map((p,i)=>[p,i]).filter(([p,i])=>p[0]===k&&vis(i));return L.length?`<b>${esc(t(C[k][0],C[k][1]))}</b>${L.map(([p,i])=>`<label><input type="checkbox" value="${i}"${+pre===i?' checked':''}>${esc(t(p[3],p[4]))}</label>`).join('')}`:''}).join('')}<b>${t('أخرى','Other')}</b><label><input type="checkbox" value="custom">${t('برنامج مخصص حسب احتياجنا','A custom program for our needs')}</label></div></fieldset>
-   <label class="w"><span>${t('تفاصيل الاحتياج (اختياري)','Details of your needs (optional)')}</span><textarea id="q-note" rows="3" maxlength="2000" placeholder="${t('مستوى المشاركين، أهداف التدريب، أي متطلبات خاصة…','Participants\' level, goals, any special requirements…')}"></textarea></label>
-   <input type="text" id="q-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-   <div class="w rvfe"><button class="btn" type="submit">${t('إرسال طلب العرض','Send request')}</button><p class="err" id="qerr" aria-live="polite"></p></div>
-  </form>`;
-  d.querySelector('[data-qx]').onclick=()=>d.close();
-  $('qform').onsubmit=ev=>{ev.preventDefault();const g=id=>$(id).value.trim(),org=g('q-org'),nm=g('q-name'),em=g('q-email'),ph=digits(g('q-phone')),n=g('q-n');
-    const pr=[...d.querySelectorAll('.qprogs input:checked')].map(x=>x.value==='custom'?'برنامج مخصص / Custom program':(P[+x.value]?P[+x.value][3]+' / '+P[+x.value][4]:''));
-    if(!org||!nm||ph.length<6||!EMRE.test(em)||!n){$('qerr').textContent=t('أكمل اسم الجهة واسم المسؤول والبريد والهاتف وعدد المتدربين.','Fill in organisation, contact name, email, phone and number of trainees.');return}
-    if(!pr.length){$('qerr').textContent=t('اختر برنامجاً واحداً على الأقل.','Choose at least one program.');return}
-    $('qerr').textContent='';const MD={s:'في موقع الجهة',h:'في مقر المركز',o:'عن بُعد',x:'لم يتحدد'};
-    const msg=['طلب عرض سعر للشركات / Corporate quote request','','الجهة / Organisation: '+org,'القطاع / Sector: '+g('q-sec'),'المسؤول / Contact: '+nm+(g('q-role')?' — '+g('q-role'):''),'الهاتف / Phone: '+g('q-cc')+ph,'البريد / Email: '+em,'الدولة والمدينة / Location: '+(g('q-city')||'-'),'عدد المتدربين / Trainees: '+n,'مكان التنفيذ / Delivery: '+MD[g('q-mode')],'الموعد / Timing: '+(g('q-when')||'-'),'البرامج / Programs:',...pr.map(x=>'• '+x),g('q-note')?'التفاصيل / Details: '+g('q-note'):''].filter(Boolean).join('\n');
-    const f=$('qform'),done=()=>{f.innerHTML=`<p class="rvok">✓ ${t('شكراً لكم! وصل طلبكم، وسيرسل لكم فريق المركز عرضاً مفصلاً خلال يومي عمل.','Thank you! Your request was received; we will send a detailed proposal within two working days.')}</p>`},
-      alt=()=>{f.innerHTML=`<p class="rvok">${t('أرسلوا الطلب بإحدى الطريقتين:','Send your request one of these ways:')}</p><div class="w acts" style="justify-content:center;margin:0 0 8px"><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('إرسال عبر واتساب','Send via WhatsApp')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${encodeURIComponent('طلب عرض سعر للشركات')}&body=${encodeURIComponent(msg)}">${t('إرسال بالبريد','Send by email')}</a></div>`};
-    if(!LIVE){alt();return}
-    const fd=new FormData();fd.append('name',nm+' — '+org);fd.append('phone',g('q-cc')+ph);fd.append('email',em);fd.append('message',msg);fd.append('subject','طلب عرض سعر للشركات');fd.append('website',g('q-hp'));
-    f.querySelector('[type=submit]').disabled=true;api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?done():alt()).catch(alt)};
-  try{d.showModal()}catch(e){d.setAttribute('open','')}d.scrollTop=0;setTimeout(()=>$('q-org').focus(),50)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-quote]');if(b){e.preventDefault();const pm=$('pm');if(pm&&pm.open){try{pm.close()}catch(x){}}quoteDlg(b.dataset.quote)}});
+/* ---- طلب عرض سعر للشركات: مدمج في نموذج التسجيل عند اختيار «جهة / شركة» ---- */
+document.addEventListener('change',e=>{if(e.target.id==='f-type')ftype()});
+function ftype(){const o=$('f-type').value==='o';{const sp=$('f-org').closest('label').firstElementChild;sp.innerHTML=o?'<span class="ar">اسم الجهة أو الشركة</span><span class="en">Organisation name</span> *':'<span class="ar">الجهة (إن وُجدت)</span><span class="en">Organisation (if any)</span>'}document.querySelectorAll('#rform .orgf').forEach(el=>el.hidden=!o);$('f-org').required=o;$('rform').classList.toggle('isorg',o)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-quote]');if(!b)return;e.preventDefault();const pm=$('pm');if(pm&&pm.open){try{pm.close()}catch(x){}}
+  $('done').hidden=true;$('rform').hidden=false;$('f-type').value='o';if(b.dataset.quote!==''&&P[+b.dataset.quote])$('f-prog').value=b.dataset.quote;else if(!$('f-prog').value)$('f-prog').value='custom';if($('f-mode').value==='h')$('f-mode').value='s';ftype();go('#register');setTimeout(()=>$('f-org').focus(),350)});
 
 
 /* ---- شركاء النجاح وقصص النجاح والأسئلة الشائعة ---- */
@@ -1995,9 +1969,10 @@ $('rform').addEventListener('submit',e=>{
   for(const k in f){const el=f[k];let ok=el.value.trim()!=='';if(k==='email')ok=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(el.value.trim());el.setAttribute('aria-invalid',!ok);if(!ok)bad.push(el)}
   if(bad.length){$('ferr').textContent=t('أكمل الحقول المطلوبة بشكل صحيح.','Please complete the required fields correctly.');bad[0].focus();return}
   $('ferr').textContent='';
+  const isOrg=$('f-type').value==='o';if(isOrg&&!$('f-org').value.trim()){$('ferr').textContent=t('اكتب اسم الجهة أو الشركة.','Enter the organisation name.');$('f-org').focus();return}
   const pv=f.prog.value,pn=pv==='custom'?t('برنامج مخصص','Custom program'):t(P[pv][3],P[pv][4]);
   const org=$('f-org').value.trim(),note=$('f-note').value.trim();
-  const msg=[t('طلب تسجيل - مركز الربى','Registration request - Al-Ruba Center'),t('الاسم: ','Name: ')+f.name.value.trim(),t('الهاتف: ','Phone: ')+f.phone.value.trim(),t('البريد: ','Email: ')+f.email.value.trim(),t('نوع التسجيل: ','Registering as: ')+$('f-type').selectedOptions[0].text,org?t('الجهة: ','Organisation: ')+org:'',t('البرنامج: ','Program: ')+pn,t('نمط الحضور: ','Delivery: ')+$('f-mode').selectedOptions[0].text,t('عدد المشاركين: ','Participants: ')+($('f-num').value||1),note?t('ملاحظات: ','Notes: ')+note:''].filter(Boolean).join('\n');
+  const msg=[isOrg?t('طلب عرض سعر لتدريب فريق - مركز الربى','Team training quote request - Al-Ruba Center'):t('طلب تسجيل - مركز الربى','Registration request - Al-Ruba Center'),t('الاسم: ','Name: ')+f.name.value.trim(),t('الهاتف: ','Phone: ')+f.phone.value.trim(),t('البريد: ','Email: ')+f.email.value.trim(),t('نوع التسجيل: ','Registering as: ')+$('f-type').selectedOptions[0].text,org?t('الجهة: ','Organisation: ')+org:'',t('البرنامج: ','Program: ')+pn,t('نمط الحضور: ','Delivery: ')+$('f-mode').selectedOptions[0].text,t('عدد المشاركين: ','Participants: ')+($('f-num').value||1),...(isOrg?[$('f-role').value.trim()?t('المسمى الوظيفي: ','Job title: ')+$('f-role').value.trim():'',t('القطاع: ','Sector: ')+$('f-sec').selectedOptions[0].text,$('f-city').value.trim()?t('الدولة والمدينة: ','Location: ')+$('f-city').value.trim():'',$('f-when').value.trim()?t('الموعد المفضل: ','Preferred timing: ')+$('f-when').value.trim():'']:[]),note?t('ملاحظات: ','Notes: ')+note:''].filter(Boolean).join('\n');
   const d=$('done'),sb=$('rform').querySelector('[type=submit]');
   const alt=failed=>{
   d.innerHTML=`<h3>${failed?t('تعذّر الإرسال المباشر','Direct sending did not go through'):t('طلبك جاهز للإرسال','Your request is ready to send')}</h3><p class="note">${failed?t('أرسل طلبك بإحدى الطرق التالية، وسيصل إلى فريق المركز.','Send your request one of these ways and it will reach the center team.'):t('اختر طريقة الإرسال، وسيصل الطلب إلى فريق المركز.','Choose how to send it to the center team.')}</p><pre></pre><div class="acts" style="margin:0"><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('إرسال عبر واتساب','Send via WhatsApp')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${encodeURIComponent(t('طلب تسجيل','Registration request'))}&body=${encodeURIComponent(msg)}">${t('إرسال بالبريد','Send by email')}</a><button class="btn ghost" type="button" id="cp">${t('نسخ النص','Copy text')}</button><button class="lnk" type="button" id="edit">${t('تعديل الطلب','Edit request')}</button></div><p class="note">${t('إن لم يفتح البريد، أرسل النص إلى ','If email does not open, send the text to ')}${MAIL}</p>`;
@@ -2009,10 +1984,10 @@ $('rform').addEventListener('submit',e=>{
   const ok=()=>{
   d.innerHTML=`<h3>✓ ${t('تم إرسال طلبك بنجاح','Your request has been sent')}</h3><p class="note">${t('وصل طلبك إلى بريد المركز ','Your request reached the center at ')}<b>${MAIL}</b>${t('، وسيتواصل معك فريقنا خلال يوم عمل واحد.',', and our team will contact you within one business day.')}<br>${t('بعد تحويل الرسوم يمكنك إرفاق الإيصال من «حسابي» في أعلى الموقع (بنفس بريدك).','After paying, you can attach the receipt from «My account» at the top of the site (same email).')}</p><div class="acts" style="margin:0"><a class="btn ghost" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('متابعة عبر واتساب','Follow up on WhatsApp')}</a><button class="lnk" type="button" id="again">${t('إرسال طلب آخر','Send another request')}</button></div>`;
   $('rform').hidden=true;d.hidden=false;
-  $('again').onclick=()=>{$('rform').reset();d.hidden=true;$('rform').hidden=false};
+  $('again').onclick=()=>{$('rform').reset();ftype();d.hidden=true;$('rform').hidden=false};
   };
   if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0/.test(location.hostname)){alt(false);return}
-  const fd=new FormData();fd.append('name',f.name.value.trim());fd.append('phone',f.phone.value.trim());fd.append('email',f.email.value.trim());fd.append('message',msg);fd.append('website',$('f-hp').value);
+  const fd=new FormData();fd.append('name',f.name.value.trim());fd.append('phone',f.phone.value.trim());fd.append('email',f.email.value.trim());fd.append('message',msg);fd.append('website',$('f-hp').value);if(isOrg)fd.append('subject','طلب عرض سعر للشركات');
   const old=sb.innerHTML;sb.disabled=true;sb.textContent=t('جارٍ الإرسال…','Sending…');
   api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?ok():alt(true)).catch(()=>alt(true)).finally(()=>{sb.disabled=false;sb.innerHTML=old});
 });
