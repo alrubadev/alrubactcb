@@ -1360,7 +1360,7 @@ const fmtD=d=>{const [y,m,dd]=d.split('-').map(Number);return lang==='zh'?`${y}�
 const ptxt=p=>p.b.map(x=>x.ul?x.ul.map(u=>t(...u)).join(' '):t(...(x.p||x.h))).join(' ');
 const mins=p=>Math.max(1,Math.round(ptxt(p).split(/\s+/).length/180));
 const rt=p=>{const m=mins(p);if(lang==='zh')return '阅读约 '+m+' 分钟';return lang==='ar'?(m===1?'دقيقة قراءة':m===2?'دقيقتا قراءة':m<=10?m+' دقائق قراءة':m+' دقيقة قراءة'):m+' min read'};
-const bcard=p=>`<a class="bc" href="#post-${esc(p.s)}" style="--c:${C[p.cat]?C[p.cat][2]:'#16362d'}">${p.img?`<img class="bcimg" src="${esc(p.img)}" alt="" loading="lazy" width="1600" height="900">`:''}<span class="tag">${esc(C[p.cat]?t(C[p.cat][0],C[p.cat][1]):'')}</span><h3>${esc(t(...p.t))}</h3><p>${esc(t(...p.x))}</p><span class="note">${fmtD(p.date)} · ${rt(p)}</span></a>`;
+const bcard=p=>`<a class="bc" href="#post-${esc(p.s)}" style="--c:${C[p.cat]?C[p.cat][2]:'#16362d'}"><span class="tag">${esc(C[p.cat]?t(C[p.cat][0],C[p.cat][1]):'')}</span><h3>${esc(t(...p.t))}</h3><p>${esc(t(...p.x))}</p><span class="note">${fmtD(p.date)} · ${rt(p)}</span></a>`;
 const sorted=()=>POSTS.slice().sort((a,b)=>a.date<b.date?1:-1);
 function blogHome(){$('bhome').innerHTML=sorted().slice(0,3).map(bcard).join('')||`<p class="empty">${t('لا توجد مقالات بعد.','No articles yet.')}</p>`;$('blog-home').hidden=!POSTS.length}
 function blogPage(){
