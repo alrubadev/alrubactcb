@@ -1047,6 +1047,14 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 .done{padding:20px;border:2px solid var(--gold2);border-radius:10px;display:grid;gap:12px;background:var(--bg)}.done[hidden]{display:none}
 .vmsg{margin:6px 0 0;color:#ffd9a0;font-weight:600;min-height:0}.vmsg:empty{display:none}
 .cvp{max-width:760px;margin-inline:auto}
+.cvsh{margin:22px auto 4px;max-width:520px;padding-top:18px;border-top:1px dashed var(--line)}
+.cvsh>p{margin:0 0 12px;font-weight:600;color:var(--ink)}
+.cvshb{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.cvshb>a,.cvshb>button{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:0;background:var(--b);color:#fff;cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s;box-shadow:0 4px 12px #0002}
+.cvshb>a:hover,.cvshb>button:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0003}
+.cvshb [data-shapp=ig]{background:radial-gradient(circle at 30% 110%,#fdf497 0,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+@media(max-width:420px){.cvshb{gap:7px}.cvshb>a,.cvshb>button{width:40px;height:40px}}
+.cvshm{margin:10px 0 0;min-height:1.2em;font-size:13.5px;color:#2f7d5b}
 .cvc{margin:14px 0 30px;padding:28px 24px;border-radius:18px;border:1px solid var(--line);background:var(--bg);text-align:center;box-shadow:0 12px 40px #16362d14}
 .cvc.ok{border-top:6px solid #2f7d5b}.cvc.bad{border-top:6px solid #c0392b}
 .cvi{display:inline-grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#2f7d5b;color:#fff;font:800 32px "Readex Pro",sans-serif}
@@ -1749,6 +1757,24 @@ $('vform').addEventListener('submit',e=>{
   $('vres').textContent='';$('cert').value='';go('#cert-'+v);
 });
 let CERTC={};
+const SHI={
+ fb:'<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.7V14h2.7v8z"/></svg>',
+ x:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg>',
+ li:'<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zm6.5 0h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6v5.4h-4v-4.8c0-1.2 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.9h-4z"/></svg>',
+ tg:'<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M21.4 3.6 2.9 10.8c-1.3.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.1.9.8.9.5 0 .7-.2 1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.5-1.5zM8.6 13.4l9.6-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.4z"/></svg>',
+ ig:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+ tt:'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M16.6 3c.4 2.2 1.8 3.7 4 3.9v3.3c-1.4.1-2.8-.3-4-1.1v6.4c0 3.4-2.7 6-6 5.9-3.2-.1-5.7-2.8-5.6-6 .1-3.4 3.1-5.9 6.4-5.4v3.4c-1.4-.5-2.9.4-3 1.9-.1 1.3.9 2.4 2.2 2.5 1.4.1 2.6-1 2.6-2.4V3z"/></svg>',
+ cp:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'};
+const certShare=c=>{const url=location.origin+'/c/'+encodeURIComponent(c.code),u=encodeURIComponent(url);
+  const txt=t(`حصلت على شهادة${c.program?' «'+c.program+'»':''} من مركز الربى للتدريب وبناء القدرات. يمكنكم التحقق منها عبر الرابط:`,`I earned a certificate${c.program?' in “'+c.program+'”':''} from Al-Ruba Center for Training & Capacity Building. Verify it here:`,`我获得了阿鲁巴培训与能力建设中心颁发的${c.program?'《'+c.program+'》':''}证书，可通过以下链接验证：`),x=encodeURIComponent(txt);
+  const L=[['fb','Facebook','#1877f2',`https://www.facebook.com/sharer/sharer.php?u=${u}`],['x','X (Twitter)','#000',`https://twitter.com/intent/tweet?text=${x}&url=${u}`],['li','LinkedIn','#0a66c2',`https://www.linkedin.com/sharing/share-offsite/?url=${u}`],['tg','Telegram','#229ed9',`https://t.me/share/url?url=${u}&text=${x}`],['ig','Instagram','#d62976',''],['tt','TikTok','#111','']];
+  return `<div class="cvsh" data-url="${esc(url)}" data-txt="${esc(txt)}"><p>${t('شارك إنجازك','Share your achievement','分享您的成就')}</p><div class="cvshb">${L.map(([k,n,col,h])=>h?`<a href="${h}" target="_blank" rel="noopener" style="--b:${col}" aria-label="${n}" title="${n}">${SHI[k]}</a>`:`<button type="button" data-shapp="${k}" style="--b:${col}" aria-label="${n}" title="${n}">${SHI[k]}</button>`).join('')}<button type="button" data-shapp="cp" style="--b:#5d6b66" aria-label="${t('نسخ الرابط','Copy link')}" title="${t('نسخ الرابط','Copy link')}">${SHI.cp}</button></div><p class="cvshm" aria-live="polite"></p></div>`};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-shapp]');if(!b)return;const w=b.closest('.cvsh'),url=w.dataset.url,txt=w.dataset.txt,m=w.querySelector('.cvshm'),k=b.dataset.shapp;
+  const copy=async()=>{try{await navigator.clipboard.writeText(txt+' '+url);return true}catch(_){const ta=document.createElement('textarea');ta.value=txt+' '+url;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}};
+  if(k!=='cp'&&navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:t('شهادة من مركز الربى','Al-Ruba certificate'),text:txt,url});return}catch(err){if(err&&err.name==='AbortError')return}}
+  const ok=await copy();
+  m.textContent=k==='cp'?(ok?t('تم نسخ رابط الشهادة ✓','Certificate link copied ✓','已复制证书链接 ✓'):url):(ok?t(`تم نسخ نص الشهادة ورابطها ✓ الصقه في منشورك أو قصتك على ${k==='ig'?'إنستغرام':'تيك توك'}`,`Text and link copied ✓ Paste it in your ${k==='ig'?'Instagram':'TikTok'} post or story`,`已复制文字和链接 ✓ 请粘贴到您的${k==='ig'?'Instagram':'TikTok'}帖子或快拍中`):url);
+  if(k!=='cp')window.open(k==='ig'?'https://www.instagram.com/':'https://www.tiktok.com/','_blank','noopener')});
 function certPage(code){
   const back=`<button class="back" type="button" data-back="#verify">${BK}<span>${t('رجوع','Back')}</span></button>`;
   const wrap=h=>{$('bbody').innerHTML=`<article class="cvp">${back}${h}</article>`};
@@ -1756,6 +1782,7 @@ function certPage(code){
     wrap(`<div class="cvc ok"><span class="cvi">${'<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>'}</span><p class="cvk">${t('شهادة صالحة صادرة من مركز الربى للتدريب وبناء القدرات','A valid certificate issued by Al-Ruba Center for Training & Capacity Building')}${c.demo?t(' (سجل تجريبي)',' (sample record)'):''}</p><h1 dir="auto">${esc(c.name)}</h1>
       <dl><dt>${t('رقم الشهادة','Certificate no.')}</dt><dd dir="ltr">${esc(c.code)}</dd>${c.program?`<dt>${t('البرنامج','Program')}</dt><dd dir="auto">${esc(c.program)}</dd>`:''}${c.duration?`<dt>${t('المدة','Duration')}</dt><dd dir="auto">${esc(c.duration)}</dd>`:''}${c.issued?`<dt>${t('تاريخ الإصدار','Issued')}</dt><dd>${fmtD(c.issued)}</dd>`:''}</dl>
       ${c.file&&/^https:\/\//.test(c.file)?`<div class="acts" style="justify-content:center"><a class="btn" href="${esc(c.file)}" target="_blank" rel="noopener">${t('عرض الشهادة وتحميلها','View & download certificate','查看并下载证书')} ↗</a></div>`:''}
+      ${c.demo?'':certShare(c)}
       <p class="cvf">${t('للاستفسار عن هذه الشهادة: ','Questions about this certificate: ')}<a href="mailto:${MAIL}">${MAIL}</a></p></div>`)};
   if(CERTC[code]!==undefined){draw(CERTC[code]);return true}
   wrap(`<div class="cvc"><p>${t('جارٍ التحقق…','Checking…','正在查询…')}</p></div>`);
