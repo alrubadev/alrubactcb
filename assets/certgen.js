@@ -2,7 +2,7 @@
    يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب).
    لكل قالب ثلاثة تخطيطات بحسب لغة الشهادة: ar عربي، en إنجليزي، bi عربي + إنجليزي. */
 (function () {
-  const V = 'v=9';
+  const V = 'v=10';
   const FL = {
     title: 'عنوان الشهادة', titleEn: 'العنوان (إنجليزي)', intro: 'عبارة «يشهد مركز الربى…»', introEn: 'العبارة (إنجليزي)',
     lead: 'عبارة «قد أكمل البرنامج»', leadEn: 'عبارة الإكمال (إنجليزي)', period: 'الفترة', periodEn: 'الفترة (إنجليزي)',
@@ -57,7 +57,7 @@
     sgT: { x: 16, y: 78, s: 14, h: 8, on: 0 },
     sgM: { x: 81, y: 78, s: 14, h: 8, on: 0 },
     nameEn: { on: 0 }, programEn: { on: 0 }, descEn: { on: 0 }, infoEn: { on: 0 }, trainerEn: { on: 0 },
-    title: { on: 0, y: 40, s: 4, b: 700, g: 1, ff: 'amiri' }, titleEn: { on: 0 }, tl: { on: 0 },
+    title: { on: 0, y: 40, s: 4, b: 700, g: 1 }, titleEn: { on: 0 }, tl: { on: 0 },
     intro: { on: 0, c: '#3d4a37' }, introEn: { on: 0, c: '#3d4a37' }, lead: { on: 0, c: '#3d4a37' }, leadEn: { on: 0, c: '#3d4a37' }, period: { on: 0, c: '#3d4a37' }, periodEn: { on: 0, c: '#3d4a37' },
     mgrN: { on: 0 }, mgrNEn: { on: 0 }, mgrT: { on: 0 }, mgrTEn: { on: 0 },
   };
@@ -65,13 +65,13 @@
   const QR = { x: 88.374, y: 16.183, s: 8.33, pad: 4.5 };
   const CODE = { x: 88.374, y: 24.3, s: 1.2, w: 8.75, fit: 1, b: 700, p: '' };
   const SG = { sgT: { on: 1, x: 16.1, y: 78.6, s: 15, h: 8.5 }, sgM: { on: 1, x: 80.9, y: 80.4, s: 15, h: 8.5 } };
-  const TL = { on: 1, x: 16.15, y: 90.6, s: 1.45, w: 16, b: 400, c: '#222222', ff: 'amiri' };
-  const MG = { mgrN: { on: 1, x: 80.9, y: 87.0, s: 1.45, w: 26, b: 400, c: '#b9802a', ff: 'amiri' }, mgrT: { on: 1, x: 80.9, y: 90.6, s: 1.3, w: 28, b: 500, c: '#16362d' } };
+  const TL = { on: 1, x: 16.15, y: 90.6, s: 1.45, w: 16, b: 400, c: '#222222' };
+  const MG = { mgrN: { on: 1, x: 80.9, y: 87.0, s: 1.45, w: 26, b: 400, c: '#b9802a' }, mgrT: { on: 1, x: 80.9, y: 90.6, s: 1.3, w: 28, b: 500, c: '#16362d' } };
   const DQ = { x: 88.374, y: 26.7, s: 0.95, w: 8.75, p: '' };
   const OFF = { info: { on: 0 }, infoEn: { on: 0 } };
   const CR = {
     ar: {
-      title: { on: 1, y: 37.4, s: 4.6, w: 60, ff: 'amiri' },
+      title: { on: 1, y: 37.4, s: 4.6, w: 60 },
       intro: { on: 1, y: 44.4, s: 1.4, w: 70 },
       name: { y: 49.8, s: 3.0, w: 64 },
       lead: { on: 1, y: 55.0, s: 1.3, w: 70 },
@@ -81,7 +81,7 @@
       trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
     },
     en: {
-      title: { on: 1, y: 37.8, s: 5.6, w: 60, ff: 'cormorantI' },
+      title: { on: 1, y: 37.8, s: 5.6, w: 60 },
       intro: { on: 1, y: 44.4, s: 1.4, w: 70 },
       name: { y: 49.8, s: 3.0, w: 64 },
       lead: { on: 1, y: 55.0, s: 1.3, w: 70 },
@@ -91,7 +91,7 @@
       trainer: { on: 1, x: 16.1, y: 85.4, s: 1.3, w: 19 }, tl: TL, ...MG, ...SG, qr: QR, code: CODE,
     },
     bi: {
-      title: { on: 1, y: 35.0, s: 3.0, w: 60, ff: 'amiri' }, titleEn: { on: 1, y: 39.6, s: 3.0, w: 60, b: 700, g: 1, ff: 'cormorantI' },
+      title: { on: 1, y: 35.0, s: 3.0, w: 60 }, titleEn: { on: 1, y: 39.6, s: 3.0, w: 60, b: 700, g: 1 },
       intro: { on: 1, x: 51, y: 44.0, s: 1.05, w: 38, a: 'left' }, introEn: { on: 1, x: 49, y: 44.0, s: 1.05, w: 36, a: 'right' },
       name: { y: 47.9, s: 2.5, w: 62 }, nameEn: { on: 1, y: 51.6, s: 1.6, w: 62, b: 700, c: '#3d4a37' },
       lead: { on: 1, x: 51, y: 55.1, s: 1.0, w: 38, a: 'left' }, leadEn: { on: 1, x: 49, y: 55.1, s: 1.0, w: 36, a: 'right' },
@@ -100,7 +100,7 @@
       period: { on: 1, x: 51, y: 70.3, s: 0.95, w: 36, a: 'left' }, periodEn: { on: 1, x: 49, y: 70.3, s: 0.95, w: 36, a: 'right' }, ...OFF, date: DQ,
       trainer: { on: 1, x: 16.1, y: 83.3, s: 1.12, w: 19 }, trainerEn: { on: 1, x: 16.1, y: 86.0, s: 1.0, w: 19, b: 700 },
       tl: { ...TL, s: 1.25, w: 18 },
-      mgrN: { ...MG.mgrN, y: 84.0, s: 1.2, w: 26 }, mgrNEn: { on: 1, x: 80.9, y: 86.6, s: 1.2, w: 26, b: 400, c: '#b9802a', ff: 'amiri' },
+      mgrN: { ...MG.mgrN, y: 84.0, s: 1.2, w: 26 }, mgrNEn: { on: 1, x: 80.9, y: 86.6, s: 1.2, w: 26, b: 400, c: '#b9802a' },
       mgrT: { ...MG.mgrT, y: 89.3, s: 1.0 }, mgrTEn: { on: 1, x: 80.9, y: 91.7, s: 1.0, w: 28, b: 500, c: '#16362d' },
       sgT: { on: 1, x: 16.1, y: 77.2, s: 14, h: 7 }, sgM: { on: 1, x: 80.9, y: 77.0, s: 15, h: 8 }, qr: QR, code: CODE,
     },
@@ -134,6 +134,9 @@
       const L = [];
       const AR = 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F', LA = 'U+0000-024F,U+2000-206F,U+20AC,U+2122';
       if (id === 'base') {
+        // الخط الأساسي للشهادات: Ubuntu Arabic (العادي للنص الرقيق، والعريض للنص العريض)
+        L.push(new FontFace('CertUbuntu', `url(/assets/fonts/ubuntu-arabic-regular.woff2?${V})`, { weight: '100 599' }));
+        L.push(new FontFace('CertUbuntu', `url(/assets/fonts/ubuntu-arabic-bold.woff2?${V})`, { weight: '600 900' }));
         for (const w of [500, 700]) {
           L.push(new FontFace('CertReadex', `url(/assets/fonts/readex-pro-arabic-${w}-normal.woff2?${V})`, { weight: String(w), unicodeRange: AR }));
           L.push(new FontFace('CertReadex', `url(/assets/fonts/readex-pro-latin-${w}-normal.woff2?${V})`, { weight: String(w), unicodeRange: LA }));
@@ -200,7 +203,7 @@
     const t = opts.tpl || tpl(T, kind, mode);
     const m = c.meta || {};
     const ov = (k) => { const gr = GRP(k); return gr ? { ff: m['f' + gr] || '', z: +m['z' + gr] || 100 } : { ff: '', z: 100 }; };
-    const need = new Set(); for (const k of t.keys) { const f = t.f[k]; if (f && f.on && !IMGK.includes(k)) { const o = ov(k); if (o.ff || f.ff) need.add(o.ff || f.ff); } }
+    const need = new Set(); for (const k of t.keys) { const f = t.f[k]; if (f && f.on && !IMGK.includes(k)) { const o = ov(k); if ((o.ff || f.ff) && !['readex', 'ubuntu'].includes(o.ff || f.ff)) need.add(o.ff || f.ff); } }
     const [im] = await Promise.all([loadImg(t.img), fonts([...need]), qrLib().catch(() => {})]);
     const W = opts.max || 3508, H = Math.round(W * im.naturalHeight / im.naturalWidth);
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -230,7 +233,7 @@
       const maxW = (+f.w || 80) * W / 100, nl = Math.max(1, Math.min(6, +f.l || 1));
       g.textBaseline = 'middle';
       g.direction = /[؀-ۿ]/.test(txt) ? 'rtl' : 'ltr';
-      const font = () => `${f.b || 500} ${px}px ${ff && ff !== 'readex' ? `"CF_${ff}", ` : ''}CertReadex, "Readex Pro", "IBM Plex Sans Arabic", sans-serif`;
+      const font = () => `${f.b || 500} ${px}px ${ff === 'readex' ? 'CertReadex, ' : ff && ff !== 'ubuntu' ? `"CF_${ff}", ` : ''}CertUbuntu, CertReadex, sans-serif`;
       // يقسّم النص إلى أسطر (بحد أقصى l سطراً) ويصغّر الخط إن لم يتسع
       const wrap = () => { if (nl === 1) return [txt]; const L = []; let cur = ''; for (const w of txt.split(' ')) { const tryL = cur ? cur + ' ' + w : w; if (cur && g.measureText(tryL).width > maxW) { L.push(cur); cur = w; } else cur = tryL; } if (cur) L.push(cur); return L; };
       g.font = font();
