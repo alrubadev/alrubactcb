@@ -322,8 +322,9 @@ const splitNote=n=>{const s=String(n||''),i=s.indexOf('@@{');if(i<0)return{note:
 const prepCerts=a=>(a||[]).map(c=>{const{note,meta}=splitNote(c.note);return{...c,note,_meta:meta}});
 const nextCode=(pfx,items)=>{const y=new Date().getFullYear(),re=new RegExp(`^ARC-${pfx}-${y}-(\\d+)$`);let mx=0;for(const c of items){const m=re.exec(c.code||'');if(m)mx=Math.max(mx,+m[1])}return `ARC-${pfx}-${y}-${String(mx+1).padStart(4,'0')}`};
 const today=()=>new Date().toISOString().slice(0,10);
-function loadCG(){return window.CertGen?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/certgen.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function certPdf(c){toast('جارٍ تجهيز الشهادة…');try{await loadCG();await CertGen.download(c,DATA.CERTTPL,'pdf')}catch(e){toast('تعذّر توليد الشهادة: تأكد من رفع القالب بصيغة صورة صحيحة',1)}}
+function loadCG(){return window.CertGen?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/certgen.js?v=4';s.onload=()=>window.CertGen?ok():no(new Error('cg'));s.onerror=no;document.head.appendChild(s)})}
+const cgErr=e=>{console.error('certgen',e);const m=String(e&&e.message||e);return /^frame/.test(m)?'تعذّر تحميل صورة إطار الشهادة. افتح «قوالب الشهادات» وتأكد من القالب، أو اضغط «القالب الافتراضي» ثم احفظ':/cg|CertGen|not defined/.test(m)?'تعذّر تحميل مولّد الشهادات. حدّث الصفحة بالضغط على Ctrl+Shift+R ثم حاول مرة أخرى':'تعذّر توليد الشهادة: '+m};
+async function certPdf(c){toast('جارٍ تجهيز الشهادة…');try{await loadCG();await CertGen.download({...c,meta:c.meta||c._meta||null},DATA.CERTTPL,'pdf')}catch(e){toast(cgErr(e),1)}}
 const dmy=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
 const trInfo=o=>[o.hours?`${o.hours} ساعة تدريبية`:'',o.from&&o.to&&o.from!==o.to?`خلال الفترة ${dmy(o.from)} – ${dmy(o.to)}`:o.from?`بتاريخ ${dmy(o.from)}`:'',o.place||''].filter(Boolean).join(' · ');
 
@@ -357,7 +358,7 @@ V.trcerts=async()=>{let items=[],q='';const load=async()=>{items=prepCerts((awai
     if(k.ed)open(c);else if(k.pdf)certPdf(c);else if(k.qr)showQR(c.code);else if(k.cp){const u=certUrl(c.code);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('نُسخ الرابط: '+u)).catch(()=>prompt('انسخ الرابط:',u))}};
   draw()};
 
-V.certtpl=async()=>{try{await loadCG()}catch(e){$('main').innerHTML='<p class="err">تعذّر تحميل مولّد الشهادات.</p>';return}
+V.certtpl=async()=>{try{await loadCG()}catch(e){$('main').innerHTML='<p class="err">تعذّر تحميل مولّد الشهادات. حدّث الصفحة بالضغط على Ctrl+Shift+R ثم حاول مرة أخرى.</p>';return}
   let cfg=JSON.parse(JSON.stringify(DATA.CERTTPL&&typeof DATA.CERTTPL==='object'?DATA.CERTTPL:{}));if(cfg.keepFiles===undefined)cfg.keepFiles=true;
   let kind='cr',dirty=false,rt=0,W=1;const FL=CertGen.FL,KEYS=['name','program','desc','info','date','trainer','code','qr'];
   const sample=k=>k==='tr'?{code:`ARC-TR-${new Date().getFullYear()}-0001`,name:'د. اسم المدرب الكامل',program:'اسم البرنامج التدريبي كما يظهر',duration:'20 ساعة تدريبية · خلال الفترة 10/12/2026 – 14/12/2026 · الخرطوم',issued:today()}:{code:`ARC-CR-${new Date().getFullYear()}-0001`,name:'اسم المتدرب الكامل',program:'اسم البرنامج التدريبي كما يظهر',duration:'5 أيام (20 ساعة تدريبية)',issued:today(),meta:{tn:'د. اسم المدرب',desc:'برنامج تدريبي تطبيقي يزوّد المشارك بالمعارف والمهارات العملية في مجال البرنامج، وفق أفضل الممارسات المعتمدة في الصناعة.'}};
@@ -405,7 +406,7 @@ V.certtpl=async()=>{try{await loadCG()}catch(e){$('main').innerHTML='<p class="e
     try{const bmp=await createImageBitmap(fl);if(bmp.width<bmp.height)toast('تنبيه: الصورة طولية؛ الشهادات عادة أفقية',1);if(bmp.width<1600)toast('تنبيه: دقة الصورة منخفضة ('+bmp.width+' بكسل)، يُفضَّل 3508 بكسل للطباعة',1)}catch(x){}
     toast('جارٍ رفع التصميم…');try{const fd=new FormData();fd.append('file',fl,fl.type==='image/png'?'frame.png':'frame.jpg');const {url}=await api('upload?folder=certtpl',{method:'POST',body:fd});cfg[kind]=cfg[kind]||{};cfg[kind].img=url;mark();toast('تم رفع التصميم ✓ اضبط أماكن البيانات ثم احفظ');render()}catch(x){toast('تعذّر الرفع: '+x.message,1)}};
   $('trs').onclick=()=>{if(locked())return;if(!confirm('إعادة هذا القالب إلى التصميم الافتراضي للمركز وأماكن البيانات الافتراضية؟'))return;delete cfg[kind];mark();panel();render()};
-  $('tpv').onclick=async()=>{try{await CertGen.download(sample(kind),cfg,'pdf')}catch(e){toast('تعذّر توليد الملف',1)}};
+  $('tpv').onclick=async()=>{try{await CertGen.download(sample(kind),cfg,'pdf')}catch(e){toast(cgErr(e),1)}};
   $('tsv').onclick=async()=>{DATA.CERTTPL=JSON.parse(JSON.stringify(cfg));try{await save(['CERTTPL'],'تم حفظ القالب ونُشر ✓ الشهادات تُنزَّل الآن بهذا التصميم');dirty=false;$('tsv').disabled=true}catch(e){toast('تعذّر الحفظ: '+e.message,1)}};
   window.addEventListener('resize',boxes);panel();render()};
 

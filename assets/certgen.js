@@ -23,7 +23,7 @@
     qr: { x: 88.374, y: 16.183, s: 8.33, pad: 4.5 },
     code: { x: 88.374, y: 24.3, s: 1.2, w: 8.75, fit: 1, a: 'center', b: 700, c: '#16362d', p: '' },
   };
-  const DEF = { cr: { img: '/assets/cert/frame-cr.jpg?v=2', f: FCR }, tr: { img: '/assets/cert/frame-tr.jpg', f: {} } };
+  const DEF = { cr: { img: '/assets/cert/frame-cr.jpg?v=4', f: FCR }, tr: { img: '/assets/cert/frame-tr.jpg?v=4', f: {} } };
   const isTr = (c) => /^ARC-TR-/i.test((c && c.code) || '') || (c && c.meta && c.meta.k === 'tr');
 
   // القالب الفعلي لنوع الشهادة (cr متدربين، tr مدربين) بعد دمج الإعدادات المحفوظة مع الافتراضية
@@ -43,8 +43,8 @@
     const base = '/assets/fonts/readex-pro-';
     const L = [];
     for (const w of [500, 700]) {
-      L.push(new FontFace('CertReadex', `url(${base}arabic-${w}-normal.woff2)`, { weight: String(w), unicodeRange: 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F' }));
-      L.push(new FontFace('CertReadex', `url(${base}latin-${w}-normal.woff2)`, { weight: String(w), unicodeRange: 'U+0000-024F,U+2000-206F' }));
+      L.push(new FontFace('CertReadex', `url(${base}arabic-${w}-normal.woff2?v=4)`, { weight: String(w), unicodeRange: 'U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F' }));
+      L.push(new FontFace('CertReadex', `url(${base}latin-${w}-normal.woff2?v=4)`, { weight: String(w), unicodeRange: 'U+0000-024F,U+2000-206F' }));
     }
     fontP = Promise.all(L.map((f) => f.load().then((x) => { document.fonts.add(x); }).catch(() => {})));
     return fontP;
@@ -52,14 +52,14 @@
   let qrP = null;
   function qrLib() {
     if (window.qrcode) return Promise.resolve();
-    if (!qrP) qrP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/qrcode.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+    if (!qrP) qrP = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/assets/qrcode.js?v=4'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
     return qrP;
   }
   function loadImg(src) {
     return new Promise((ok, no) => {
       const im = new Image();
       if (!/^(\/|data:|blob:)/.test(src) && new URL(src, location.href).origin !== location.origin) im.crossOrigin = 'anonymous';
-      im.onload = () => ok(im); im.onerror = () => no(new Error('frame'));
+      im.onload = () => ok(im); im.onerror = () => no(new Error('frame:' + src));
       im.src = src;
     });
   }
