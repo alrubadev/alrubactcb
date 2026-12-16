@@ -15,7 +15,10 @@ export async function onRequestGet({ params, request, env }) {
       cert = (rows && rows[0]) || null;
     } catch (e) { cert = null; }
   }
-  const title = cert
+  const tr = /^ARC-TR-/.test(code);
+  const title = cert && tr
+    ? `شهادة تقديم برنامج تدريبي${cert.program ? ' «' + cert.program + '»' : ''} للمدرب ${cert.name} | مركز الربى للتدريب وبناء القدرات`
+    : cert
     ? `شهادة ${cert.program ? '«' + cert.program + '» ' : ''}لـ ${cert.name} | مركز الربى للتدريب وبناء القدرات`
     : 'التحقق من شهادة | مركز الربى للتدريب وبناء القدرات';
   const desc = cert

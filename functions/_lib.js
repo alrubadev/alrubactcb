@@ -106,3 +106,22 @@ export async function authAdmin(env, request) {
   const email = String(u.email || '').toLowerCase();
   return allow.includes(email) ? { email } : null;
 }
+
+// بيانات إضافية للشهادة تُحفظ في آخر حقل الملاحظة بعد @@ (لا تحتاج تعديل الجدول)
+export function certMeta(note) {
+  const s = String(note || ''); const i = s.indexOf('@@{');
+  if (i < 0) return { note: s, meta: null };
+  let meta = null; try { meta = JSON.parse(s.slice(i + 2)); } catch (e) { meta = null; }
+  return { note: s.slice(0, i).trim(), meta: meta && typeof meta === 'object' ? meta : null };
+}
+export function cleanMeta(m) {
+  if (!m || typeof m !== 'object') return null;
+  const c = (v, n) => String(v ?? '').replace(/[\u0000\r\n<>]/g, ' ').trim().slice(0, n);
+  const d = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : '');
+  const r = { k: m.k === 'tr' ? 'tr' : 'cr' };
+  const ts = c(m.ts, 80); if (/^[a-z0-9-]+$/.test(ts)) r.ts = ts;
+  for (const [k, n] of [['place', 120], ['org', 160]]) { const v = c(m[k], n); if (v) r[k] = v; }
+  for (const k of ['from', 'to']) { const v = d(m[k]); if (v) r[k] = v; }
+  for (const k of ['hours', 'n']) { const v = Math.round(+m[k] || 0); if (v > 0 && v < 100000) r[k] = v; }
+  return r;
+}

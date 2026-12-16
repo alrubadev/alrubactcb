@@ -1,8 +1,8 @@
 // واجهة لوحة التحكم: كل الطلبات تتطلب دخول المدير
-import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac } from '../../_lib.js';
+import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac, certMeta, cleanMeta } from '../../_lib.js';
 import { plan as remPlan, run as remRun } from '../../_remind.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL'];
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 
 export async function onRequest({ request, env, params }) {
@@ -58,11 +58,18 @@ export async function onRequest({ request, env, params }) {
       if (m === 'GET') return json({ ok: true, items: await db(env, 'ctcb_certs?select=*&order=created_at.desc&limit=5000') });
       if (m === 'PUT') {
         const b = await body();
-        const r = { code: clean(b.code, 40).toUpperCase().replace(/[\/\\\s_]+/g, '-').replace(/-+/g, '-'), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 80), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: clean(b.note, 400), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? { email: String(b.email).trim().toLowerCase().slice(0, 160) } : (b.old !== undefined && b.hadEmail ? { email: null } : {})), file: /^https:\/\/[^\s"'<>]+$/.test(b.file || '') ? String(b.file).slice(0, 500) : null };
+        const r = { code: clean(b.code, 40).toUpperCase().replace(/[\/\\\s_]+/g, '-').replace(/-+/g, '-'), name: clean(b.name, 160), program: clean(b.program, 200), duration: clean(b.duration, 200), issued: /^\d{4}-\d{2}-\d{2}$/.test(b.issued || '') ? b.issued : null, note: (() => { const mt = cleanMeta(b.meta); const n = clean(certMeta(b.note).note, 400); return (n + (mt ? `\n@@${JSON.stringify(mt)}` : '')).trim(); })(), ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? { email: String(b.email).trim().toLowerCase().slice(0, 160) } : (b.old !== undefined && b.hadEmail ? { email: null } : {})), file: /^https:\/\/[^\s"'<>]+$/.test(b.file || '') ? String(b.file).slice(0, 500) : null };
         if (!/^[A-Z0-9-]{3,40}$/.test(r.code) || !r.name) return json({ ok: false, error: 'invalid' }, 400);
         if (b.old && b.old !== r.code) await db(env, `ctcb_certs?code=eq.${encodeURIComponent(b.old)}`, { method: 'DELETE' });
         await db(env, 'ctcb_certs', { method: 'POST', body: JSON.stringify(r), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
-        return json({ ok: true });
+        let mailed = false;
+        if (b.notify && r.email) {
+          const link = `${new URL(request.url).origin}/c/${encodeURIComponent(r.code)}`;
+          const tr = /^ARC-TR-/.test(r.code);
+          const hi = tr ? `الأستاذ/ة ${r.name}،\n\nيسعدنا في مركز الربى للتدريب وبناء القدرات أن نشكرك على تقديم البرنامج التدريبي «${r.program}»، وقد أصدرنا لك شهادة تقديم برنامج تدريبي موثقة.` : `${r.name}،\n\nنهنئك على إتمام البرنامج التدريبي «${r.program}» في مركز الربى للتدريب وبناء القدرات، وقد صدرت شهادتك الموثقة.`;
+          mailed = await sendMail(env, { to: r.email, subject: tr ? 'شهادة تقديم برنامج تدريبي - مركز الربى' : 'شهادتك من مركز الربى للتدريب وبناء القدرات', text: `${hi}\n\nرقم التحقق: ${r.code}\nعرض الشهادة وتنزيلها (PDF) والتحقق منها:\n${link}\n\nيمكنك مشاركتها على لينكدإن ومنصات التواصل من الصفحة نفسها.\n\nمع تحيات مركز الربى للتدريب وبناء القدرات\nhttps://alrubactcb.com` });
+        }
+        return json({ ok: true, mailed });
       }
       if (m === 'DELETE') { await db(env, `ctcb_certs?code=eq.${encodeURIComponent(q('code') || '')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
