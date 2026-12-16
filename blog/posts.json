@@ -84,90 +84,172 @@
   "img": "assets/blog/cil-gold-processing.jpg?v=2"
  },
  {
-  "s": "lockout-tagout-basics",
-  "cat": "safe",
-  "date": "2026-11-20",
+  "s": "crushing-size-reduction",
+  "cat": "proc",
+  "date": "2026-12-16",
+  "img": "assets/blog/crushing-size-reduction.jpg?v=1",
+  "rel": [
+   7,
+   3
+  ],
   "t": [
-   "العزل والتأمين (LOTO): ثماني خطوات تفصل بين الصيانة الآمنة والحادث",
-   "Lockout/Tagout: eight steps between safe maintenance and an accident"
+   "التكسير في الاستخلاص: المفهوم والأهمية والتحكم",
+   "Crushing in extraction: concept, importance and control",
+   "选冶中的破碎：概念、重要性与控制"
   ],
   "x": [
-   "لماذا لا يكفي إطفاء المفتاح قبل الصيانة، وكيف يُطبق نظام العزل والتأمين خطوة بخطوة في المناجم والمصانع.",
-   "Why switching off is not enough before maintenance, and how lockout/tagout works step by step in mines and plants."
+   "كيف تُهيّئ مراحل التكسير الخام لاستخلاص أعلى، وما الفرق بين التكسير الأولي والثانوي، وكيف تُضبط العملية وتُقاس بمؤشرات الأداء.",
+   "How crushing prepares ore for higher recovery, the difference between primary and secondary crushing, and how the process is controlled and measured with KPIs.",
+   "破碎如何为提高回收率做好矿石准备、粗碎与中碎的区别，以及如何通过关键绩效指标控制和衡量破碎过程。"
   ],
   "b": [
    {
-    "p": [
-     "كثير من الإصابات الخطيرة في المناجم ومصانع المعالجة لا تقع أثناء التشغيل، بل أثناء الصيانة والتنظيف، عندما تعود آلة للحركة فجأة أو تنطلق طاقة مخزنة في خط ضغط أو نابض. نظام العزل والتأمين (Lockout/Tagout) وُضع لمنع ذلك تحديداً.",
-     "Many serious injuries in mines and processing plants happen not during operation but during maintenance and cleaning, when a machine restarts unexpectedly or stored energy escapes from a pressure line or spring. Lockout/tagout exists to prevent exactly that."
-    ]
-   },
-   {
     "h": [
-     "مصادر الطاقة التي يجب عزلها",
-     "Energy sources to isolate"
+     "تعريف عمليات التصغير الحجمي (Size Reduction)",
+     "What is size reduction?",
+     "什么是粒度减小（Size Reduction）"
     ]
    },
    {
     "p": [
-     "لا تقتصر الطاقة على الكهرباء. فهناك الطاقة الميكانيكية والهيدروليكية والهوائية والحرارية والكيميائية، والجاذبية في الأحمال المعلقة، والطاقة المخزنة في المكثفات والنوابض.",
-     "Energy is not only electrical. There is mechanical, hydraulic, pneumatic, thermal and chemical energy, gravity in suspended loads, and energy stored in capacitors and springs."
+     "تشكّل عمليات التصغير الحجمي أولى المراحل الحيوية في معالجة الخامات المعدنية، إذ يُقلَّص حجم الصخور الكبيرة لتصبح مناسبة للمعالجة الكيميائية أو الفيزيائية اللاحقة. وتُعرَّف بأنها الجهود الميكانيكية التي تُبذل لتقليل حجم الخام الطبيعي إلى أحجام أصغر تتناسب مع طبيعة العملية التالية، سواء كانت طحناً أو ترشيحاً أو تركيزاً. والهدف منها تحقيق تحرير فعّال للمعادن الثمينة داخل الصخور، وزيادة المساحة السطحية المتاحة للتفاعل، مما يحسّن كفاءة الاستخلاص الكلية.",
+     "Size reduction is the first vital stage of mineral processing: large rocks are reduced to sizes suitable for the chemical or physical processing that follows. It is defined as the mechanical effort applied to reduce run-of-mine ore to smaller sizes that suit the next process, whether grinding, leaching or concentration. The aim is to liberate the valuable minerals locked in the rock and to increase the surface area available for reaction, improving overall recovery.",
+     "粒度减小是矿物加工中第一个关键阶段：将大块岩石破碎到适合后续化学或物理处理的粒度。它是指通过机械作用将原矿减小到与下一工序（磨矿、浸出或选别）相适应的粒度。其目的在于使岩石中的有价矿物有效解离，并增加可供反应的比表面积，从而提高整体回收率。"
     ]
    },
    {
     "h": [
-     "الخطوات الأساسية",
-     "The core steps"
+     "أنواع التكسير",
+     "Types of crushing",
+     "破碎的类型"
+    ]
+   },
+   {
+    "p": [
+     "تمر الخامات عادة بمرحلتين رئيسيتين من التكسير، تضمن كل منهما تقليصاً تدريجياً لحجم الصخور بما يواكب الاحتياجات التشغيلية لخط الإنتاج.",
+     "Ore usually passes through two main crushing stages, each reducing rock size step by step to match the production line's needs.",
+     "矿石通常经过两个主要破碎阶段，每个阶段逐步减小岩石粒度，以满足生产线的运行需求。"
     ]
    },
    {
     "ul": [
      [
-      "التحضير: تحديد كل مصادر الطاقة في المعدة من إجراء العزل المكتوب الخاص بها.",
-      "Prepare: identify every energy source on the equipment from its written isolation procedure."
+      "التكسير الأولي: يتعامل مع الصخور الكبيرة المستخرجة مباشرة من المنجم أو من مناطق التفجير، ويهدف إلى تقليلها إلى حجم يسهل نقله بالسيور أو الشاحنات. وتُستخدم فيه غالباً الكسارة الفكية (Jaw Crusher) أو الكسارة الدوارة (Gyratory Crusher) لقدرتهما على التعامل مع الأحجام الضخمة والصلابة العالية.",
+      "Primary crushing: handles the large rocks coming straight from the mine or blast areas, reducing them to a size that conveyors or trucks can move easily. Jaw crushers or gyratory crushers are usually used here because they handle very large, hard rock.",
+      "粗碎：处理直接来自采场或爆破区的大块岩石，将其破碎到便于皮带或卡车运输的粒度。此阶段通常使用颚式破碎机（Jaw Crusher）或旋回破碎机（Gyratory Crusher），因为它们能处理大块、高硬度的矿石。"
      ],
      [
-      "الإبلاغ: إخطار المشغلين وكل من يتأثر بالإيقاف.",
-      "Notify: tell operators and everyone affected by the shutdown."
+      "التكسير الثانوي: يأتي بعد المرحلة الأولية، فيُعاد تكسير الناتج إلى حجم أدق وأكثر تجانساً. وتُستخدم فيه الكسارات المخروطية (Cone Crushers) والكسارات التصادمية (Impact Crushers) التي توفر كفاءة عالية في الوصول إلى الحجم الأمثل للمعالجة التالية.",
+      "Secondary crushing: follows the primary stage, re-crushing the product to a finer, more uniform size. Cone crushers and impact crushers are used, efficiently reaching the optimum size for the next process.",
+      "中碎：在粗碎之后进行，将产品进一步破碎至更细、更均匀的粒度。此阶段使用圆锥破碎机（Cone Crusher）和反击式破碎机（Impact Crusher），能高效达到后续工序所需的最佳粒度。"
+     ]
+    ]
+   },
+   {
+    "h": [
+     "أهمية التكسير في الاستخلاص",
+     "Why crushing matters for recovery",
+     "破碎对回收率的重要性"
+    ]
+   },
+   {
+    "p": [
+     "تؤدي مراحل التكسير دوراً محورياً في رفع كفاءة الاستخلاص، لأنها تهيئ الخام بالشكل المثالي للمعالجة الكيميائية أو الفيزيائية:",
+     "Crushing plays a central role in raising recovery, because it prepares the ore ideally for chemical or physical processing:",
+     "破碎在提高回收率方面起着核心作用，因为它为化学或物理处理理想地准备了矿石："
+    ]
+   },
+   {
+    "ul": [
+     [
+      "زيادة السطح النوعي لحبيبات الخام، مما يتيح تفاعلاً أفضل مع الكواشف الكيميائية مثل السيانيد في عمليات الترشيح.",
+      "It increases the specific surface of the ore particles, allowing better contact with reagents such as cyanide during leaching.",
+      "增加矿石颗粒的比表面积，使其在浸出过程中与氰化物等药剂更好地反应。"
      ],
      [
-      "الإيقاف: إطفاء المعدة بالطريقة التشغيلية المعتادة.",
-      "Shut down: stop the equipment the normal operating way."
+      "تحرير الحبيبات الدقيقة من المعادن الحاملة لها، وهو أمر أساسي لتحقيق معدل استخلاص مرتفع.",
+      "It liberates fine particles from their host minerals, which is essential for high recovery.",
+      "使细粒有价矿物从载体矿物中解离，这是实现高回收率的关键。"
      ],
      [
-      "العزل: فصل كل مصدر طاقة من نقطة العزل الخاصة به، لا من مفتاح التحكم.",
-      "Isolate: disconnect each energy source at its isolation point, not at the control switch."
+      "تخفيف الحمل على وحدات الطحن، وتقليل استهلاك الطاقة والكواشف، مما يخفض التكلفة التشغيلية للمصنع.",
+      "It eases the load on the grinding circuit and cuts energy and reagent consumption, lowering the plant's operating cost.",
+      "减轻磨矿系统的负荷，降低能耗和药剂消耗，从而降低工厂的运营成本。"
+     ]
+    ]
+   },
+   {
+    "h": [
+     "كيفية التحكم في عمليات التكسير",
+     "How crushing is controlled",
+     "如何控制破碎过程"
+    ]
+   },
+   {
+    "ul": [
+     [
+      "ضبط فتحة الخروج في الكسارات بما يتناسب مع الحجم المطلوب للمرحلة التالية.",
+      "Set the crusher discharge opening to match the size required by the next stage.",
+      "根据下一工序所需粒度调整破碎机排料口。"
      ],
      [
-      "القفل والبطاقة: يضع كل عامل قفله الشخصي وبطاقته على نقطة العزل، ويحتفظ بمفتاحه.",
-      "Lock and tag: each worker puts a personal lock and tag on the isolation point and keeps the key."
+      "تنظيم كمية التغذية للحفاظ على أداء مستقر، لأن التحميل الزائد قد يسبب الانسداد أو التآكل المبكر للمعدات.",
+      "Regulate the feed rate for stable performance, since overloading can cause blockages or early wear.",
+      "调节给矿量以保持稳定运行，因为过载可能导致堵塞或设备过早磨损。"
      ],
      [
-      "تصريف الطاقة المخزنة: تفريغ الضغط، وتثبيت الأجزاء المعلقة، وتفريغ المكثفات.",
-      "Release stored energy: bleed pressure, block suspended parts, discharge capacitors."
+      "استخدام نظام الغربلة (Screening) لعزل الأحجام المطلوبة وإرجاع المواد الكبيرة لإعادة تكسيرها، لضمان توزيع حجمي متجانس.",
+      "Use screening to separate the required sizes and return oversize for re-crushing, ensuring a uniform size distribution.",
+      "利用筛分（Screening）分离所需粒级，并将粗粒返回再破碎，以确保粒度分布均匀。"
      ],
      [
-      "التحقق: محاولة التشغيل وقياس انعدام الجهد قبل لمس أي جزء.",
-      "Verify: try to start the machine and test for zero voltage before touching anything."
+      "الصيانة الدورية، وإجراء تحاليل دورية على الناتج لتقييم الأداء وضمان استمرار الإنتاج بجودة عالية.",
+      "Carry out regular maintenance and routine analysis of the product to assess performance and keep production at high quality.",
+      "定期维护，并定期分析产品，以评估性能并确保持续高质量生产。"
+     ]
+    ]
+   },
+   {
+    "h": [
+     "مؤشرات الأداء الرئيسية (KPIs)",
+     "Key performance indicators (KPIs)",
+     "关键绩效指标（KPIs）"
+    ]
+   },
+   {
+    "p": [
+     "لتقييم فعالية عمليات التكسير تُستخدم مجموعة من المؤشرات الفنية التي تساعد في تحسين التشغيل وتحقيق أفضل النتائج:",
+     "A set of technical indicators is used to assess crushing performance and improve operation:",
+     "评估破碎效果时会使用一组技术指标，以帮助优化运行并取得最佳结果："
+    ]
+   },
+   {
+    "ul": [
+     [
+      "حجم الناتج P80: وهو الحجم الذي يمر منه 80% من العينة، ويعطي فكرة دقيقة عن فعالية التكسير.",
+      "Product size P80: the size through which 80% of the sample passes; it gives a precise picture of crushing effectiveness.",
+      "产品粒度P80：80%样品能通过的粒度，可准确反映破碎效果。"
      ],
      [
-      "الإعادة الآمنة: بعد انتهاء العمل، يُتأكد من خلو المكان، ثم يزيل كل عامل قفله بنفسه.",
-      "Restore safely: when the work is done, clear the area, and each worker removes their own lock."
+      "كفاءة التكسير مقارنةً بالطاقة المستهلكة.",
+      "Crushing efficiency relative to the energy consumed.",
+      "相对于能耗的破碎效率。"
+     ],
+     [
+      "معدل الإنتاج بالطن في الساعة.",
+      "Throughput in tonnes per hour.",
+      "每小时处理吨数（产能）。"
      ]
     ]
    },
    {
     "p": [
-     "القاعدة الذهبية في هذا النظام: قفل واحد لكل شخص، ومفتاح واحد لكل قفل، ولا يزيل أحد قفل غيره. وفي الولايات المتحدة ينظم هذا الإجراء معيار OSHA 1910.147، وتعتمد كثير من الشركات في المنطقة معايير مماثلة.",
-     "The golden rule: one lock per person, one key per lock, and nobody removes another person's lock. In the United States the practice is governed by OSHA standard 1910.147, and many companies in the region adopt similar standards."
+     "وتعطي هذه المؤشرات رؤية شاملة عن أداء المعدات وجودة المنتج، مما يساعد على اتخاذ قرارات تشغيلية دقيقة مبنية على البيانات.",
+     "Together these indicators give a full picture of equipment performance and product quality, supporting precise, data-driven operating decisions.",
+     "这些指标全面反映设备性能和产品质量，有助于做出精准、基于数据的运行决策。"
     ]
    }
-  ],
-  "rel": [
-   17,
-   19
-  ],
-  "img": "assets/blog/lockout-tagout-basics.jpg?v=2"
+  ]
  },
  {
   "s": "gold-extraction-method-factors",
