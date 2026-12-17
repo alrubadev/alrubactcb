@@ -91,8 +91,44 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .acrc{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 12px;border-radius:20px;border:1px dashed #c98f05;color:#8a5a00;font-size:13px;font-weight:600;cursor:pointer;width:fit-content}.acrc:hover{background:#f5ad4818}.acrc.ok{border-style:solid;border-color:#2f7d5b55;color:#2f7d5b;cursor:default}
 .rcpt input[type=file]{padding:8px;border:1px dashed var(--line);border-radius:10px;background:var(--card);font:inherit;font-size:13px;width:100%}.rcpt small{color:var(--mut);font-size:12px}
 </style>
+<style>
+.hero .wis{display:none!important}
+/* ===== الواجهة المختصرة: الرئيسية وصفحات داخلية ===== */
+body[data-v="home"] #partners{padding-block:14px 14px!important;border-bottom:1px solid var(--line);background:light-dark(#fbfaf6,var(--bg))}
+body[data-v="home"] .prth{margin-bottom:8px}body[data-v="home"] .prth h2{font-size:15px;color:var(--mut);font-weight:600;letter-spacing:.2px}body[data-v="home"] .prth p{display:none}
+body[data-v="home"] .prtt figure{width:116px;height:72px;padding:8px;box-shadow:none}body[data-v="home"] .prtt figcaption{display:none}body[data-v="home"] .prtt img{max-width:96px;max-height:50px}
+body[data-v="about"]{display:flex;flex-direction:column}body[data-v="about"]>*{order:9}body[data-v="about"]>.top,body[data-v="about"]>nav.nav,body[data-v="about"]>.tick{order:0}
+body[data-v="about"]>#vhead{order:1}body[data-v="about"]>#about{order:2}body[data-v="about"]>#gm-word{order:3}body[data-v="about"]>#delivered{order:4}body[data-v="about"]>#stories{order:5}body[data-v="about"]>#partners{order:6}body[data-v="about"]>#reviews{order:7}
+
+body[data-v="home"]>section[data-vw]:not([data-vw~="home"]){display:none!important}
+body[data-v="home"]>#reviews[data-n="0"]{display:none!important}
+body[data-v]:not([data-v="home"])>header.hero,body[data-v]:not([data-v="home"]) .tick{display:none!important}
+body[data-v]:not([data-v="home"]) .fback{display:grid}
+body[data-v="org"]>section[data-vw]:not([data-vw~="org"]){display:none!important}
+body[data-v="opps"]>section[data-vw]:not([data-vw~="opps"]){display:none!important}
+body[data-v="about"]>section[data-vw]:not([data-vw~="about"]){display:none!important}
+body[data-v="register"]>section[data-vw]:not([data-vw~="register"]){display:none!important}
+body[data-v="verify"]>section[data-vw]:not([data-vw~="verify"]){display:none!important}
+body[data-v="courses"]>section[data-vw]:not([data-vw~="courses"]){display:none!important}
+.vhead{background:linear-gradient(180deg,light-dark(#f6f1e4,#14231c),var(--bg));border-bottom:1px solid var(--line);padding:clamp(26px,4vw,46px) 0 clamp(18px,2.6vw,28px)}
+.vhead .wrap{max-width:1180px}.vcrumb{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--mut);margin-bottom:8px}.vcrumb a{color:var(--mut);text-decoration:none}.vcrumb a:hover{color:inherit;text-decoration:underline}
+.vhead h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.25}.vhead p{margin:8px 0 0;color:var(--mut);font-size:clamp(15px,1.4vw,17px);max-width:760px}.vhead p:empty{display:none}
+body[data-v]:not([data-v="home"])>section[data-vw]:not(.vhead){scroll-margin-top:80px}
+.links .more{position:relative}.links .mbtn{font:inherit;font-weight:500;color:inherit;background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:10px 9px;border-radius:6px}.links .mbtn:hover,.links .more.open .mbtn{background:var(--card)}
+.links .sub{display:none;position:absolute;top:calc(100% + 4px);inset-inline-start:0;min-width:230px;list-style:none;margin:0;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px #0c1a1422;z-index:60}
+.links .more.open .sub{display:block}.links .sub a{padding:10px 12px;border-radius:8px}
+#links a{background:transparent!important}#links a:hover,#links a:focus-visible,#links .more.open .mbtn,#links .mbtn:hover{background:color-mix(in srgb,#f5ad48 18%,transparent)!important}#links>li>a,#links .mbtn{padding:8px 12px!important}#links .sub a{padding:9px 12px!important}#links a.on,#links a[aria-current]{background:color-mix(in srgb,#f5ad48 16%,transparent)}
+@media(min-width:1281px) and (max-width:1439px){#links>li>a,#links .mbtn{padding:8px 8px!important}}
+@media(min-width:1281px){.burger{display:none!important}#links{display:flex!important;position:static!important;flex-direction:row!important;background:none!important;border:0!important;padding:0!important;gap:2px;max-height:none;overflow:visible}}
+@media(max-width:1280px){.burger{display:block}#links{display:none;position:absolute;inset-inline:0;top:68px;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 16px;max-height:calc(100vh - 80px);overflow:auto}.links.open,#links.open{display:flex}.links .mbtn{display:none}.links .sub{display:block;position:static;box-shadow:none;border:0;padding:0;min-width:0;background:none}.links .sub a{padding:10px 12px!important}}
+.top{display:none!important}footer .tdate{display:inline-flex;align-items:center;gap:6px;opacity:.85}footer .tdate svg{flex:none}footer .tdate i{width:1px;height:12px;background:currentColor;opacity:.4;margin-inline:4px}
+.dua{white-space:normal;text-align:center;padding:12px max(5vw,16px);font-size:13.5px;line-height:1.9;background:#0a1d16}.dua .duat{animation:none!important;display:block}.dua .duai{padding:0}.dua .duai[aria-hidden]{display:none}
+.mbar{display:none}
+@media(max-width:760px){.mbar{display:flex;gap:8px;position:fixed;inset-inline:0;bottom:0;z-index:40;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:light-dark(#fffffff2,#0f1d17f2);backdrop-filter:blur(8px);border-top:1px solid var(--line);box-shadow:0 -6px 18px #0c1a1414}.mbar .btn{flex:1;justify-content:center;min-height:46px;display:inline-flex;align-items:center;gap:6px}.mbar .mwa{background:#1fa855;border-color:#1fa855;color:#fff}.wa{display:none!important}body{padding-bottom:70px}.fback{bottom:84px!important}}
+.wis.wisb{position:static;border-radius:12px;margin:14px 0 22px;box-shadow:none}
+</style>
 </head>
-<body>
+<body data-v="home">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M14 8V6.3c0-.8.2-1.3 1.4-1.3H17V2.1A21 21 0 0 0 14.6 2C12.2 2 10.6 3.4 10.6 6v2H8v3.2h2.6V22H14V11.2h2.6l.4-3.2z"/></symbol>
@@ -132,12 +168,18 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
     <a class="logo" href="#top" aria-label="مركز الربى للتدريب وبناء القدرات"><img class="lg-c" src="assets/logo-h.png" width="779" height="120" alt="مركز الربى للتدريب وبناء القدرات"><img class="lg-w" src="assets/logo-h-dark.png" width="779" height="120" alt=""></a>
     <ul class="links" id="links">
       <li><a href="#programs"><span class="ar">البرامج</span><span class="en">Programs</span></a></li>
-      <li><a href="#services"><span class="ar">الخدمات</span><span class="en">Services</span></a></li>
       <li><a href="#trainers"><span class="ar">المدربون</span><span class="en">Trainers</span></a></li>
-      <li><a href="#blog"><span class="ar">المدونة العلمية</span><span class="en">Blog</span></a></li>
+      <li><a href="#services"><span class="ar">للمؤسسات</span><span class="en">For organisations</span></a></li>
       <li><a href="#opps"><span class="ar">المنح والتدريب</span><span class="en">Opportunities</span></a></li>
-      <li><a href="#verify"><span class="ar">التحقق من شهادة</span><span class="en">Verify certificate</span></a></li>
-      <li><a href="#contact"><span class="ar">تواصل معنا</span><span class="en">Contact</span></a></li>
+      <li class="more"><button type="button" class="mbtn" aria-expanded="false" aria-haspopup="true"><span class="ar">المزيد</span><span class="en">More</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <ul class="sub">
+          <li><a href="#about-us"><span class="ar">من نحن</span><span class="en">About us</span></a></li>
+          <li><a href="#calendar"><span class="ar">الدورات القادمة</span><span class="en">Upcoming courses</span></a></li>
+          <li><a href="#courses"><span class="ar">الكورسات المسجلة</span><span class="en">Recorded courses</span></a></li>
+          <li><a href="#blog"><span class="ar">المدونة العلمية</span><span class="en">Blog</span></a></li>
+          <li><a href="#verify"><span class="ar">التحقق من شهادة</span><span class="en">Verify certificate</span></a></li>
+          <li><a href="#contact"><span class="ar">تواصل معنا</span><span class="en">Contact</span></a></li>
+        </ul></li>
     </ul>
     <a class="btn" href="#register"><span class="ar">سجّل الآن</span><span class="en">Register</span></a>
     <button class="acb" type="button" id="acb" aria-haspopup="dialog"><span class="acav" id="acav"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><span class="acbt" id="acbt"><span class="ar">حسابي</span><span class="en">My account</span></span></button>
@@ -252,6 +294,11 @@ a.st{text-decoration:none;color:inherit}a.st:hover i{background:#f5ad48;color:#1
 .st>div{white-space:normal;flex-wrap:wrap;gap:2px 6px}
 }
 </style>
+<section data-vw="home about" class="band prt" id="partners" aria-labelledby="prt-h" hidden>
+  <div class="wrap"><div class="prth"><h2 id="prt-h"><span class="ar">شركاء النجاح</span><span class="en">Our partners</span></h2><p><span class="ar">جهات وشركات تعاونت مع المركز في التدريب والتدريب الميداني.</span><span class="en">Organisations that have worked with the center on training and field placements.</span></p></div></div>
+  <div class="prtm" aria-label="partners"><div class="prtt" id="prtt"></div></div>
+</section>
+<section class="vhead" id="vhead" data-vw="org opps about register verify courses"><div class="wrap"><nav class="vcrumb"><a href="#top"><span class="ar">الرئيسية</span><span class="en">Home</span></a><span aria-hidden="true">‹</span><span id="vcur"></span></nav><h1 id="vtitle"></h1><p id="vsub"></p></div></section>
 <section class="stats" id="statsBar" aria-label="figures" hidden>
   <div class="wrap">
     <div class="st"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5C5.5 4.5 8.5 4.5 12 6c3.5-1.5 6.5-1.5 9-.5v13c-2.5-1-5.5-1-9 .5-3.5-1.5-6.5-1.5-9-.5z"/><path d="M12 6v13.5"/></svg></i><div><b id="nProg">26</b><span><span class="ar">برنامجاً تدريبياً</span><span class="en">training programs</span></span></div></div>
@@ -408,7 +455,7 @@ html.en .sv>div::after{content:"→"}
 .sv>div:hover::after{background:#f5ad48;color:#16362d}
 @media(max-width:560px){.sv p{-webkit-line-clamp:2}}
 </style>
-<section class="band" id="programs">
+<section data-vw="home" class="band" id="programs">
   <div class="wrap">
     <div class="head">
       <h2><span class="ar">البرامج التدريبية</span><span class="en">Training programs</span></h2>
@@ -454,7 +501,7 @@ html.en .sv>div::after{content:"→"}
 .evbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
 .evbtns{gap:5px}.evbtns .btn{min-height:30px;padding:2px 8px;font-size:11.5px}.evbtns .mor{font-size:11.5px;padding:2px 8px}
 </style>
-<section class="band cal" id="calendar">
+<section data-vw="home" class="band cal" id="calendar">
   <div class="wrap">
     <div class="head">
       <h2><span class="ar">الدورات القادمة</span><span class="en">Upcoming courses</span></h2>
@@ -464,7 +511,7 @@ html.en .sv>div::after{content:"→"}
     <div class="evmore" id="evmore" hidden><button class="btn ghost" type="button" id="evmorebtn" aria-expanded="false"></button></div>
   </div>
 </section>
-<section class="dn" id="delivered" aria-labelledby="dn-h" hidden>
+<section data-vw="about" class="dn" id="delivered" aria-labelledby="dn-h" hidden>
   <div class="wrap dnbar">
     <div class="dnt">
       <span class="eyb"><span class="ar">سجل الإنجاز</span><span class="en">Track record</span></span>
@@ -504,7 +551,7 @@ html.en .sv>div::after{content:"→"}
 @media(max-width:760px){.dngo{inset-inline-start:118px}}
 @media(prefers-reduced-motion:reduce){.dns{transition:none}}
 </style>
-<section class="band crs" id="courses" aria-labelledby="crs-h" hidden>
+<section data-vw="courses" class="band crs" id="courses" aria-labelledby="crs-h" hidden>
   <div class="wrap">
     <div class="crshd"><div><span class="eyb"><span class="ar">تعلّم في أي وقت</span><span class="en">Learn anytime</span></span><h2 id="crs-h"><span class="ar">الكورسات المسجلة</span><span class="en">Recorded courses</span></h2><p class="sub"><span class="ar">دروس مسجلة لمتدربي المركز، تُفتح بكود الدخول الذي يصلك عند التسجيل.</span><span class="en">Recorded lessons for the center's trainees, unlocked with the access code you receive on enrolment.</span></p></div></div>
     <div class="crsl" id="crsl"></div>
@@ -585,7 +632,7 @@ html.en .sv>div::after{content:"→"}
 .gm.open .gsig{display:block}.gm .gsig b{display:block;font-size:16px}.gm .gsig small{color:var(--mut);font-size:13.5px}.gm .gsig:hover b{color:var(--gold)}
 @media(max-width:640px){.gm .wrap{grid-template-columns:1fr;gap:14px}.gm .gph{width:96px}}
 </style>
-<section class="band why" id="about">
+<section data-vw="home about" class="band why" id="about">
   <div class="wrap">
     <div class="whyl">
       <div class="whyhd"><img class="brand lg-c" src="assets/logo-full.png" width="640" height="376" alt="شعار مركز الربى للتدريب وبناء القدرات"><img class="brand lg-w" src="assets/logo-white.png" width="640" height="376" alt="شعار مركز الربى للتدريب وبناء القدرات">
@@ -602,7 +649,7 @@ html.en .sv>div::after{content:"→"}
     </div>
   </div>
 </section>
-<section class="band gm" id="gm-word" aria-labelledby="gm-h">
+<section data-vw="about" class="band gm" id="gm-word" aria-labelledby="gm-h">
   <div class="wrap">
     <a href="#trainer-sayaf-elawad" aria-label="Dr. Sayaf Mustafa Elawad"><img class="gph" src="assets/trainers/sayaf-elawad.jpg" width="480" height="480" alt="" loading="lazy"></a>
     <div>
@@ -638,7 +685,7 @@ html.en .sv>div::after{content:"→"}
 @media(max-width:860px){.sv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.sv{grid-template-columns:1fr}}
 </style>
-<section class="band svc" id="services">
+<section data-vw="org" class="band svc" id="services">
   <div class="wrap">
     <div class="head">
       <h2><span class="ar">خدمات متقدمة للمؤسسات</span><span class="en">Advanced services for organisations</span></h2>
@@ -648,7 +695,7 @@ html.en .sv>div::after{content:"→"}
     </div>
   </div>
 </section>
-<section class="cs" id="advisor" aria-labelledby="cs-h">
+<section data-vw="opps" class="cs" id="advisor" aria-labelledby="cs-h">
   <div class="wrap csbar">
     <i class="csi"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M15.5 4.5h6v5h-3.5l-2.5 2v-2"/></svg></i>
     <div class="cst"><h2 id="cs-h"><span class="ar">مستشارك المهني</span><span class="en">Your career advisor</span></h2><p><span class="ar">احجز جلسة مع مستشار مهني متخصص: اختيار التخصص، والمسار الوظيفي، والسيرة الذاتية والمقابلات، والدراسات العليا والمنح.</span><span class="en">Book a session with a specialist career advisor: choosing a field, career path, CV and interviews, postgraduate study and scholarships.</span></p></div>
@@ -656,7 +703,7 @@ html.en .sv>div::after{content:"→"}
     <button class="btn" type="button" id="csbook"><span class="ar">سجّل الآن</span><span class="en">Register now</span></button>
   </div>
 </section>
-<section class="opps" id="opps" aria-label="opportunities">
+<section data-vw="opps" class="opps" id="opps" aria-label="opportunities">
   <div class="wrap opbar">
     <div class="opi"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20h20"/><path d="M5 20V9l7-5 7 5v11"/><path d="M9 20v-5h6v5"/><circle cx="12" cy="10.5" r="1.6"/></svg></i><div class="opt"><b id="ftT"><span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span></b><span id="ftintro"><span class="ar">تدريب عملي في مواقع التعدين ومصانع المعالجة والمختبرات لطلاب السنوات النهائية وحديثي التخرج.</span><span class="en">Hands-on training at mine sites, plants and labs for final-year students and fresh graduates.</span></span></div><button class="btn" type="button" id="ftopen"><span class="ar">التفاصيل والتقديم</span><span class="en">Details &amp; apply</span></button><span class="opclosed" id="ftclosed" hidden><span class="ar">التقديم مغلق حالياً</span><span class="en">Applications closed</span></span></div>
     <div class="opi"><i class="o2"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 9-10-5L2 9l10 5 10-5z"/><path d="M6 11v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/><path d="M22 9v6"/></svg></i><div class="opt"><b id="schT"><span class="ar">المنح الدراسية والدراسة في الخارج</span><span class="en">Scholarships &amp; study abroad</span></b><span id="schD"><span class="ar">أحدث المنح المعلنة وإرشاد كامل في التقديم والقبول.</span><span class="en">The latest scholarships and full guidance on applying and admission.</span></span></div><a class="btn ghost" href="#scholarships"><span class="ar">تصفّح المنح</span><span class="en">Browse scholarships</span></a></div>
@@ -1009,7 +1056,7 @@ body.pg .fback{display:grid}
 @media(max-width:760px){.pgrid{grid-template-columns:1fr}.pgrid aside{position:static;grid-template-columns:140px minmax(0,1fr);align-items:start}.pgrid aside .btn{grid-column:1/-1}.pphoto.ini{font-size:56px}}
 #trainers{padding-top:clamp(8px,1.2vw,16px)!important}#trainers .head{margin-top:0}
 </style>
-<section class="band" id="trainers">
+<section data-vw="home" class="band" id="trainers">
   <div class="wrap">
     <div class="head">
       <h2><span class="ar">نخبة المدربين</span><span class="en">Our trainers</span></h2>
@@ -1074,7 +1121,7 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 .res dt,.res dd{display:inline}
 .ok{color:#1f7a4f;font-weight:700}.bad{color:#b33a26;font-weight:700}
 </style>
-<section class="vr" id="verify" aria-label="certificate verification">
+<section data-vw="verify" class="vr" id="verify" aria-label="certificate verification">
   <div class="wrap">
     <span class="cert" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m9.3 9 1.8 1.8 3.6-3.6"/><path d="M8.5 14 7 21.5l5-2.5 5 2.5-1.5-7.5"/></svg></span>
     <div class="vt"><h2><span class="ar">التحقق من شهادة</span><span class="en">Verify a certificate</span></h2><p><span class="ar">أدخل الرقم المطبوع على الشهادة، أو امسح رمز QR الموجود عليها، للتأكد من صحتها.</span><span class="en">Enter the number printed on the certificate, or scan its QR code, to confirm it is genuine.</span></p></div>
@@ -1129,14 +1176,11 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 @media(max-width:900px){.form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.form{grid-template-columns:1fr}.form .s2{grid-column:auto}}
 </style>
-<section class="band prt" id="partners" aria-labelledby="prt-h" hidden>
-  <div class="wrap"><div class="prth"><h2 id="prt-h"><span class="ar">شركاء النجاح</span><span class="en">Our partners</span></h2><p><span class="ar">جهات وشركات تعاونت مع المركز في التدريب والتدريب الميداني.</span><span class="en">Organisations that have worked with the center on training and field placements.</span></p></div></div>
-  <div class="prtm" aria-label="partners"><div class="prtt" id="prtt"></div></div>
-</section>
-<section class="band sto" id="stories" aria-labelledby="sto-h" hidden>
+
+<section data-vw="about" class="band sto" id="stories" aria-labelledby="sto-h" hidden>
   <div class="wrap"><div class="head"><h2 id="sto-h"><span class="ar">قصص نجاح</span><span class="en">Success stories</span></h2></div><div class="stog" id="stog"></div></div>
 </section>
-<section class="rv" id="reviews" aria-labelledby="rv-h">
+<section data-vw="home about" class="rv" id="reviews" data-n="0" aria-labelledby="rv-h">
   <div class="wrap rvbar">
     <h2 id="rv-h"><span class="ar">آراء المتدربين والزوار</span><span class="en">What trainees and visitors say</span></h2>
     <div class="rvsum"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg></i><b id="rvAvg">–</b><span class="stars" id="rvStars" style="--v:0%" aria-hidden="true"></span><small id="rvCnt"></small></div>
@@ -1185,7 +1229,7 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 .rvok{grid-column:1/-1;text-align:center;padding:16px;color:var(--ink);margin:0}
 @media(max-width:760px){.rvl{flex-basis:100%;order:5}.rvbar .btn{margin-inline-start:0}}
 </style>
-<section class="band reg" id="register">
+<section data-vw="register" class="band reg" id="register">
   <div class="wrap">
     <div class="head">
       <h2><span class="ar">التسجيل وطلب العروض</span><span class="en">Registration &amp; quotes</span></h2>
@@ -1217,7 +1261,7 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
   </div>
 </section>
 
-<section class="band" id="blog-home" style="background:var(--card);padding-block:clamp(22px,2.4vw,34px)">
+<section data-vw="home" class="band" id="blog-home" style="background:var(--card);padding-block:clamp(22px,2.4vw,34px)">
   <div class="wrap">
     <div class="head" style="margin-bottom:14px;align-items:center"><h2 style="font-size:clamp(24px,2.6vw,32px)"><span class="ar">من المدونة العلمية</span><span class="en">From the blog</span></h2><a class="btn ghost" href="#blog" style="min-height:40px;padding:6px 16px;font-size:15px"><span class="ar">كل المقالات</span><span class="en">All articles</span></a></div>
     <div class="bgrid" id="bhome"></div>
@@ -1294,6 +1338,7 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
 </style>
 <button class="fback" type="button" data-back="#top" aria-label="رجوع"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 <dialog class="pm" id="pm" aria-labelledby="pmtitle"><div id="pmbody"></div></dialog>
+<nav class="mbar" aria-label="quick actions"><a class="btn" href="#register"><span class="ar">سجّل الآن</span><span class="en">Register now</span></a><a class="btn mwa" href="https://wa.me/249127128740"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg><span class="ar">واتساب</span><span class="en">WhatsApp</span></a></nav>
 <a class="wa" href="https://wa.me/249127128740" aria-label="WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg></a>
 
 <script src="data/details.js"></script>
@@ -1478,10 +1523,21 @@ const PATHH={blog:'#post-',program:'#program-',trainer:'#trainer-'};
 let curHash=location.hash;const STK=[];
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/blog/"],a[href^="/program/"],a[href^="/trainer/"]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;const m=a.getAttribute('href').match(/^\/(blog|program|trainer)\/([a-z0-9-]+)\/?$/);if(!m)return;e.preventDefault();if(a.hasAttribute('data-close')){const d=a.closest('dialog');if(d&&d.open){try{d.close()}catch(x){}}}go(PATHH[m[1]]+m[2])},true);
 function go(h,nostack){if(!nostack&&h!==curHash)STK.push(curHash);curHash=h;try{if(location.hash!==h)history.pushState(null,'',h)}catch(e){}route(true)}
+// الصفحات الداخلية: أقسام تُعرض في صفحة مستقلة بدل الصفحة الرئيسية
+const VWH={'#services':'org','#org':'org','#opps':'opps','#advisor':'opps','#about-us':'about','#gm-word':'about','#delivered':'about','#stories':'about','#register':'register','#verify':'verify','#courses':'courses'};
+const VPRIM=['#services','#org','#opps','#about-us','#register','#verify','#courses'];
+const VHT={org:[['للمؤسسات والشركات','For organisations','面向机构'],['خدمات متقدمة وبرامج مصممة لفرق العمل. لطلب عرض سعر لتدريب فريقك، اختر «جهة / شركة» في نموذج التسجيل.','Advanced services and programs designed for teams. To request a quote for your team, choose “Organisation” in the registration form.','为团队设计的高级服务与课程。']],
+ opps:[['المنح والتدريب الميداني','Scholarships & field training','奖学金与实地培训'],['المنح الدراسية، والدراسة في الخارج، والتدريب الميداني، واستشارات مهنية لمسارك.','Scholarships, study abroad, field training and career advice.','奖学金、海外留学、实地培训与职业咨询。']],
+ about:[['من نحن','About us','关于我们'],['مركز الربى للتدريب وبناء القدرات: لماذا نحن، وكلمة المدير العام، وما أنجزناه.','Al-Ruba Center: why us, a word from the general manager, and what we have delivered.','阿鲁巴培训与能力建设中心。']],
+ register:[['سجّل الآن','Register now','立即报名'],['سجّل في برنامج بنفسك، أو اطلب عرضاً لتدريب فريق جهتك، ونرد عليك خلال يوم عمل.','Register for a program yourself, or request an offer to train your team. We reply within one working day.','个人报名或为团队申请报价。']],
+ verify:[['التحقق من الشهادات','Certificate verification','证书验证'],['تأكد من صحة أي شهادة صادرة من المركز برقمها أو بمسح رمز QR المطبوع عليها.','Check any certificate issued by the center by its number or by scanning its QR code.','通过编号或二维码验证证书。']],
+ courses:[['الكورسات المسجلة','Recorded courses','录播课程'],['دروس مسجلة لمدربي المركز، تُفتح بكود الدخول الذي يصلك عند التسجيل.','Recorded lessons by our trainers, unlocked with the access code you receive on registration.','中心培训师的录播课程。']]};
+function vHead(v){const x=VHT[v];if(!x)return;$('vtitle').textContent=t(...x[0]);$('vcur').textContent=t(...x[0]);$('vsub').textContent=t(...x[1]);document.title=t(...x[0])+' | '+t('مركز الربى للتدريب وبناء القدرات','Al-Ruba Center for Training & Capacity Building')}
+function wisBlog(){const w=$('wis');if(!w||w.hidden||!$('bbody'))return;const c=w.cloneNode(true);c.id='';c.classList.add('wisb');const h=$('bbody').querySelector('h1');if(h)h.after(c)}
 function route(scroll){
   const h=curHash;let on=null,m;
   if(prof())on='profile';
-  else if(h==='#blog'){blogPage();on='blogpage'}
+  else if(h==='#blog'){blogPage();wisBlog();on='blogpage'}
   else if((m=h.match(/^#post-([a-z0-9-]+)$/))&&postPage(m[1]))on='blogpage';
   else if((m=h.match(/^#done-([a-z0-9-]+)$/))&&donePage(m[1]))on='blogpage';
   else if((m=h.match(/^#course-([a-z0-9-]+)$/))&&coursePage(m[1]))on='blogpage';
@@ -1495,6 +1551,8 @@ function route(scroll){
   {const DT=t('مركز الربى للتدريب وبناء القدرات','Al-Ruba Center for Training & Capacity Building');let tt='';if((m=h.match(/^#post-([a-z0-9-]+)$/))){const q=POSTS.find(x=>x.s===m[1]);if(q)tt=t(...q.t)}else if((m=h.match(/^#trainer-([a-z0-9-]+)$/))){const q=T.find(x=>x.s===m[1]);if(q)tt=t(...q.n)}else if(h==='#blog')tt=t('المدونة العلمية','Blog');else if(h==='#scholarships'||/^#scholarships-/.test(h))tt=t('المنح والدراسة في الخارج','Scholarships & study abroad');else if(h==='#privacy')tt=t('سياسة الخصوصية','Privacy policy');else if(h==='#terms')tt=t('شروط الاستخدام','Terms of use');document.title=tt?tt+' | '+DT:DT}
   document.body.classList.toggle('pg',!!on);
   for(const id of ['profile','blogpage'])$(id).classList.toggle('on',id===on);
+  {const v=on?'':(VWH[h]||'home');if(v)document.body.dataset.v=v;else delete document.body.dataset.v;
+   if(v&&v!=='home'){vHead(v);if(scroll&&VPRIM.includes(h)){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));return}}}
   if(on){if(scroll)window.scrollTo(0,0);return}
   const el=h.length>1&&document.getElementById(h.slice(1));if(scroll&&el)el.scrollIntoView();
 }
@@ -1585,7 +1643,7 @@ document.addEventListener('click',e=>{
   const ln=e.target.closest('a[href^="#"]');
   if(ln&&!e.target.closest('[data-close]')&&!ln.hasAttribute('data-reg')&&!ln.hasAttribute('data-pd')){const h=ln.getAttribute('href');if(h.length>1){e.preventDefault();$('links').classList.remove('open');go(h);return}}
   const s=e.target.closest('.cat');if(s){cat=s.dataset.c;cats();progs();return}
-  const r=e.target.closest('[data-reg]');if(r){{const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}}$('f-prog').value=r.dataset.reg;$('done').hidden=true;$('rform').hidden=false;if(document.body.classList.contains('pg')){go('#register')}else $('register').scrollIntoView();$('f-name').focus({preventScroll:true});return}
+  const r=e.target.closest('[data-reg]');if(r){{const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}}$('f-prog').value=r.dataset.reg;$('done').hidden=true;$('rform').hidden=false;if(document.body.classList.contains('pg')||document.body.dataset.v!=='register'){go('#register')}else $('register').scrollIntoView();$('f-name').focus({preventScroll:true});return}
   const sq=e.target.closest('[data-svreq]');if(sq){const v=SV[sq.dataset.svreq];try{$('pm').close()}catch(x){}$('f-prog').value='custom';$('f-type').value='o';ftype();$('f-note').value=t('طلب خدمة: ','Service request: ')+t(...v.t);$('done').hidden=true;$('rform').hidden=false;go('#register');return}
   const svc=e.target.closest('[data-sv]');if(svc){openSV(svc.dataset.sv);return}
   const cl=e.target.closest('[data-close]');if(cl){const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}if(cl.tagName==='A'){e.preventDefault();go(cl.getAttribute('href'));return}}
@@ -1621,7 +1679,7 @@ function rvRender(){
   $('rvCnt').textContent=n?(lang==='ar'?(n===1?'تقييم واحد':n===2?'تقييمان':n<=10?n+' تقييمات':n+' تقييماً'):lang==='zh'?n+' 条评价':n+(n===1?' review':' reviews')):t('لا توجد تقييمات بعد','No reviews yet','暂无评价');
   $('rAvg').textContent=n?nf(avg):'';$('rStars').style.setProperty('--v',(avg/5*100)+'%');
   if(n)$('rCnt').textContent=$('rvCnt').textContent+t(' من المتدربين',' from trainees','（来自学员）');
-  $('rvl').innerHTML=n?RV.map(r=>{const pi=/^\d+$/.test(r.program||'')&&P[+r.program]?t(P[+r.program][3],P[+r.program][4]):(r.program==='o'?t('برنامج آخر أو خدمة','Another program or service'):esc(r.program||''));
+  $('reviews').dataset.n=n;$('rvl').innerHTML=n?RV.map(r=>{const pi=/^\d+$/.test(r.program||'')&&P[+r.program]?t(P[+r.program][3],P[+r.program][4]):(r.program==='o'?t('برنامج آخر أو خدمة','Another program or service'):esc(r.program||''));
     return `<article class="rvc" title="${esc(r.text)}"><span class="stars" style="--v:${(+r.stars||0)*20}%" role="img" aria-label="${+r.stars}/5"></span><div class="who"><b dir="auto">${esc(r.name)}</b>${pi?' · '+pi:''}</div><q dir="auto">${esc(r.text)}</q></article>`}).join('')
     :`<p class="rvempty">${t('كن أول من يشارك تجربته مع المركز.','Be the first to share your experience with the center.')}</p>`;
 }
@@ -2301,15 +2359,17 @@ function featData(){const F=FEAT||{mode:'auto'};if(F.mode==='off')return null;
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const e=E.filter(e=>!e[5]&&P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]))[0];if(!e)return null;const p=P[e[0]];
   return {img:pimg(e[0],1)||'assets/hero-1024.jpg',t:t(p[3],p[4]),d:`${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${t(...(MODES[e[4]]||MODES.h))}`,date:`${e[1]}-${String(e[2]).padStart(2,'0')}-${String(e[3]).padStart(2,'0')}`,btn:t('احجز مقعدك','Book your seat'),reg:e[0],key:'a:'+e.join('-')}}
+(function(){const mo=document.querySelector('.links .more');if(mo){const b=mo.querySelector('.mbtn');b.addEventListener('click',e=>{e.stopPropagation();const o=mo.classList.toggle('open');b.setAttribute('aria-expanded',o)});document.addEventListener('click',e=>{if(!e.target.closest('.links .more')){mo.classList.remove('open');b.setAttribute('aria-expanded','false')}});mo.querySelectorAll('.sub a').forEach(a=>a.addEventListener('click',()=>{mo.classList.remove('open');b.setAttribute('aria-expanded','false')}))}
+ const td=$('tdate'),ft=document.querySelector('body>footer');if(td&&ft)ft.append(td)})();
 function featShow(force){const f=featData();if(!f)return;
-  if(!force){try{if(sessionStorage.getItem('ctcb-fe')===f.key)return}catch(e){}if(curHash&&curHash!=='#top'&&curHash!=='#'||document.querySelector('dialog[open]'))return}
+  if(!force){try{if(localStorage.getItem('ctcb-fe')===f.key)return}catch(e){}if(curHash&&curHash!=='#top'&&curHash!=='#'||document.querySelector('dialog[open]'))return}
   $('feimg').src=f.img;$('feimg').parentNode.style.setProperty('--fbg',`url("${f.img.replace(/"/g,'%22')}")`);$('feh').textContent=f.t;$('fetxt').textContent=f.d;
   const dd=f.date?new Date(f.date+'T00:00'):null,today=new Date();today.setHours(0,0,0,0);
   $('fedate').textContent=dd&&!isNaN(dd)?`${dd.getDate()} ${MO[lang][dd.getMonth()]} ${dd.getFullYear()}`:'';
   const n=dd&&!isNaN(dd)?Math.round((dd-today)/864e5):null;$('fecd').textContent=n!==null&&n>=0?dleft(n):'';
   const g=$('fego');g.textContent=f.btn;g.removeAttribute('data-reg');g.removeAttribute('target');
   if(f.reg!==undefined){g.href='#register';g.setAttribute('data-reg',f.reg)}else{g.href=f.link;if(/^https?:/.test(f.link)){g.target='_blank';g.rel='noopener'}}
-  try{$('fedlg').showModal()}catch(e){$('fedlg').setAttribute('open','')}try{sessionStorage.setItem('ctcb-fe',f.key)}catch(e){}}
+  try{$('fedlg').showModal()}catch(e){$('fedlg').setAttribute('open','')}try{localStorage.setItem('ctcb-fe',f.key)}catch(e){}}
 $('fedlg').addEventListener('click',e=>{if(e.target.closest('[data-fex]')||e.target===$('fedlg')||e.target.closest('#fego'))$('fedlg').close()});
 
 /* ---- البحث في الموقع ---- */
