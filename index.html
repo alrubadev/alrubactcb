@@ -94,6 +94,17 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 <style>
 .hero .wis{display:none!important}
 /* ===== الواجهة المختصرة: الرئيسية وصفحات داخلية ===== */
+/* الجوال: شعار المركز وعبارة «ابدأ رحلتك» في صف واحد وبنفس الارتفاع، والأزرار تحتهما */
+@media(max-width:760px){
+ #contact #start{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:stretch!important;gap:16px 14px!important;padding:24px 0 20px!important;text-align:start!important}
+ #contact #start .brandw{grid-column:1;grid-row:1;align-self:stretch!important;height:100%!important;min-height:0;width:clamp(138px,42.5vw,182px)!important;max-width:none!important;margin:0!important;object-fit:contain;object-position:center}
+ #contact #start .ctt{grid-column:2;grid-row:1;min-width:0!important;padding-inline-start:14px!important;border-inline-start:1px solid #ffffff33!important;display:flex;flex-direction:column;justify-content:center;text-align:start!important;margin:0!important}
+ #contact #start h2{font-size:clamp(15.5px,4.3vw,18px)!important;line-height:1.28;margin:0 0 4px!important}
+ #contact #start p{font-size:clamp(11.5px,3.15vw,13px)!important;line-height:1.5;max-width:none!important;width:auto!important;white-space:normal!important;text-align:start!important;text-align-last:auto!important}
+ #contact #start .acts{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:0!important;width:100%}
+ #contact #start .acts .btn{justify-content:center;min-height:46px;padding-inline:8px;font-size:clamp(13.5px,3.8vw,15px);white-space:nowrap;width:auto}
+}
+
 /* شريط التحقق من الشهادة بين البرامج والدورات القادمة: يأخذ مكان المسافة بينهما */
 body[data-v="home"] #programs{padding-bottom:22px!important}body[data-v="home"] #calendar{padding-top:24px!important}
 body[data-v="home"] #verify{padding-block:10px}body[data-v="home"] #verify .wrap{gap:8px 18px}
