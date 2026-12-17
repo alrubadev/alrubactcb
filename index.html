@@ -94,6 +94,16 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 <style>
 .hero .wis{display:none!important}
 /* ===== الواجهة المختصرة: الرئيسية وصفحات داخلية ===== */
+/* شريط التحقق من الشهادة بين البرامج والدورات القادمة: يأخذ مكان المسافة بينهما */
+body[data-v="home"] #programs{padding-bottom:22px!important}body[data-v="home"] #calendar{padding-top:24px!important}
+body[data-v="home"] #verify{padding-block:10px}body[data-v="home"] #verify .wrap{gap:8px 18px}
+body[data-v="home"] #verify h2{font-size:18px;margin:0}body[data-v="home"] #verify .vt p{margin:2px 0 0;font-size:13.5px;opacity:.9}
+body[data-v="home"] #verify .cert svg{width:22px;height:22px}body[data-v="home"] #verify .vf input,body[data-v="home"] #verify .vf .btn{min-height:40px}
+@media(max-width:760px){body[data-v="home"] #programs{padding-bottom:8px!important}body[data-v="home"] #calendar{padding-top:12px!important}
+ body[data-v="home"] #verify{padding-block:8px}body[data-v="home"] #verify .vt,body[data-v="home"] #verify .cert{display:none}body[data-v="home"] #verify .vf{flex:1 1 100%;max-width:none}
+ body[data-v="home"] #verify .vf .btn{white-space:nowrap}body[data-v="home"] #verify .vm{display:inline}}
+#verify .vm{display:none}
+
 body[data-v="home"] #partners{padding-block:14px 14px!important;border-bottom:1px solid var(--line);background:light-dark(#fbfaf6,var(--bg))}
 body[data-v="home"] .prth{margin-bottom:8px}body[data-v="home"] .prth h2{font-size:15px;color:var(--mut);font-weight:600;letter-spacing:.2px}body[data-v="home"] .prth p{display:none}
 body[data-v="home"] .prtt figure{width:116px;height:72px;padding:8px;box-shadow:none}body[data-v="home"] .prtt figcaption{display:none}body[data-v="home"] .prtt img{max-width:96px;max-height:50px}
@@ -501,6 +511,17 @@ html.en .sv>div::after{content:"→"}
 .evbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:auto;padding-top:6px}
 .evbtns{gap:5px}.evbtns .btn{min-height:30px;padding:2px 8px;font-size:11.5px}.evbtns .mor{font-size:11.5px;padding:2px 8px}
 </style>
+<section data-vw="home verify" class="vr" id="verify" aria-label="certificate verification">
+  <div class="wrap">
+    <span class="cert" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m9.3 9 1.8 1.8 3.6-3.6"/><path d="M8.5 14 7 21.5l5-2.5 5 2.5-1.5-7.5"/></svg></span>
+    <div class="vt"><h2><span class="ar">التحقق من شهادة</span><span class="en">Verify a certificate</span></h2><p><span class="ar">أدخل الرقم المطبوع على الشهادة، أو امسح رمز QR الموجود عليها، للتأكد من صحتها.</span><span class="en">Enter the number printed on the certificate, or scan its QR code, to confirm it is genuine.</span></p></div>
+    <form class="vf" id="vform">
+      <input id="cert" placeholder="ARC-CR-2026-0001" aria-label="certificate number" autocomplete="off">
+      <button class="btn" type="submit"><span class="ar">تحقّق<span class="vm"> من شهادة</span></span><span class="en">Verify<span class="vm"> certificate</span></span></button>
+    </form>
+    <p class="vmsg" id="vres" aria-live="polite"></p>
+  </div>
+</section>
 <section data-vw="home" class="band cal" id="calendar">
   <div class="wrap">
     <div class="head">
@@ -1121,17 +1142,7 @@ html[dir=rtl] .vr{background:linear-gradient(270deg,#16362d 0%,#3c5532 45%,#8a82
 .res dt,.res dd{display:inline}
 .ok{color:#1f7a4f;font-weight:700}.bad{color:#b33a26;font-weight:700}
 </style>
-<section data-vw="verify" class="vr" id="verify" aria-label="certificate verification">
-  <div class="wrap">
-    <span class="cert" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m9.3 9 1.8 1.8 3.6-3.6"/><path d="M8.5 14 7 21.5l5-2.5 5 2.5-1.5-7.5"/></svg></span>
-    <div class="vt"><h2><span class="ar">التحقق من شهادة</span><span class="en">Verify a certificate</span></h2><p><span class="ar">أدخل الرقم المطبوع على الشهادة، أو امسح رمز QR الموجود عليها، للتأكد من صحتها.</span><span class="en">Enter the number printed on the certificate, or scan its QR code, to confirm it is genuine.</span></p></div>
-    <form class="vf" id="vform">
-      <input id="cert" placeholder="ARC-CR-2026-0001" aria-label="certificate number" autocomplete="off">
-      <button class="btn" type="submit"><span class="ar">تحقّق</span><span class="en">Verify</span></button>
-    </form>
-    <p class="vmsg" id="vres" aria-live="polite"></p>
-  </div>
-</section>
+
 
 <style>
 .reg{padding-block:clamp(26px,3vw,40px)!important;background:var(--card)}
