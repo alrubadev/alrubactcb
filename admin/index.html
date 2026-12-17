@@ -113,7 +113,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=e
 async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
-  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ','CERTTPL'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
+  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ','CERTTPL','DUES'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
   if(!DATA.FEAT)DATA.FEAT={mode:'auto'};for(const k of ['PARTNERS','STORIES','FAQ'])if(!Array.isArray(DATA[k]))DATA[k]=[];if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(schAdd(DATA.SCH))setTimeout(()=>save(['SCH']).catch(()=>{}),1500);if(Array.isArray(DATA.T)&&DEF.T){const g=DATA.T.find(y=>y&&y.s==='sayaf-elawad'),d=DEF.T.find(y=>y.s==='sayaf-elawad');if(g&&d&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=JSON.parse(JSON.stringify(d.job));if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=[...d.sum]}}if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});DATA.POSTS.forEach(p=>{const d=p&&p.au===undefined&&DEF.POSTS.find(q=>q.s===p.s&&q.au);if(d)p.au=d.au});[['design-of-experiments-mineral-processing','gold-extraction-method-factors'],['lockout-tagout-basics','crushing-size-reduction']].forEach(([o,n])=>{const F=DEF.POSTS.find(y=>y.s===n),oi=DATA.POSTS.findIndex(y=>y&&y.s===o);if(F&&oi>-1&&!DATA.POSTS.some(y=>y&&y.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))})}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
@@ -191,7 +191,7 @@ async function uploadFile(file,folder){
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية'],['dues','مستحقات المدربين'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
 function nav(){$('nav').innerHTML=NAV.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
@@ -515,6 +515,114 @@ V.courses=async()=>{let {items}=await api('courses');
     paint();try{d.showModal()}catch(e){d.setAttribute('open','')}};
   $('main').innerHTML=head('الكورسات المسجلة',`<button class="btn o" id="add">+ كورس</button>`)+`<p class="note">كورسات مسجلة تُفتح للمتدربين بكود دخول خاص. يظهر كل كورس أيضاً في صفحة مدربه.</p><div id="cv"></div>`;
   $('add').onclick=()=>open();$('cv').onclick=e=>{if(e.target.dataset.ed!==undefined)open(+e.target.dataset.ed);if(e.target.dataset.codes!==undefined)codes(+e.target.dataset.codes)};
+  draw()};
+
+/* مستحقات المدربين (خاص بالإدارة: لا يظهر في الموقع) */
+const DUEK={live:'دورة حضورية',online:'دورة مباشرة (أونلاين)',corp:'برنامج مغلق لجهة',rec_t:'كورس مسجل (إنتاج المدرب)',rec_c:'كورس مسجل (إنتاج المركز)',buy:'شراء محتوى مسجل'};
+const DUEM={share:'نسبة من صافي الإيراد',fixed:'أجر ثابت للبرنامج',hours:'ساعات × أجر الساعة',hybrid:'مختلط: أجر أساسي + نسبة'};
+const dueDefModel=k=>k==='corp'||k==='buy'?'fixed':'share';
+const dueCfg=()=>({cur:'ريال',live:40,online:40,rec_t:50,rec_c:30,hyb:20,cap:15,...((DATA.DUES||{}).cfg||{})});
+const dN=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isFinite(n)?n:0};
+const dMoney=v=>(Math.round(dN(v)*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+function dueCalc(e){const C=dueCfg(),g=dN(e.gross),ref=dN(e.ref),fee=dN(e.fee),cost=dN(e.cost);
+  const capAmt=g*C.cap/100,costUsed=C.cap>0?Math.min(cost,capAmt):cost;
+  const net=Math.max(0,g-ref-fee-costUsed);const model=e.model||dueDefModel(e.kind);
+  const pct=e.pct!==''&&e.pct!==undefined&&e.pct!==null?dN(e.pct):(model==='hybrid'?C.hyb:(C[e.kind]??C.live));
+  let due=0,how='';
+  if(model==='share'){due=net*pct/100;how=`${pct}% × صافي الإيراد ${dMoney(net)}`}
+  else if(model==='fixed'){due=dN(e.fixed);how='أجر ثابت'}
+  else if(model==='hours'){due=dN(e.hrs)*dN(e.rate);how=`${dN(e.hrs)} ساعة × ${dMoney(e.rate)}`}
+  else{const ok=dN(e.n)>=dN(e.thr);due=dN(e.base)+(ok?net*pct/100:0);how=`أساسي ${dMoney(e.base)}`+(ok?` + ${pct}% × ${dMoney(net)}`:` (لم يبلغ ${dN(e.thr)} متدرباً)`)}
+  const paid=(e.pay||[]).reduce((s,p)=>s+dN(p.a),0);
+  return {net,costUsed,capped:cost>costUsed,pct,model,due:Math.round(due*100)/100,paid,bal:Math.round((due-paid)*100)/100,how}}
+const dueTrName=e=>e.trn||((DATA.T||[]).find(x=>x.s===e.tr)?.n?.[0])||'—';
+const duePeriod=e=>[e.d1,e.d2].filter(Boolean).join(' → ');
+
+V.dues=async()=>{DATA.DUES=DATA.DUES&&typeof DATA.DUES==='object'?DATA.DUES:{};if(!Array.isArray(DATA.DUES.items))DATA.DUES.items=[];
+  const D=DATA.DUES;let fTr='',fFrom='',fTo='',fSt='';
+  const cur=()=>dueCfg().cur;
+  const rows=()=>D.items.map((e,i)=>({e,i,c:dueCalc(e)})).filter(({e,c})=>(!fTr||(e.tr||'#'+e.trn)===fTr)&&(!fFrom||(e.d2||e.d1||'')>=fFrom)&&(!fTo||(e.d1||'')<=fTo)&&(!fSt||(fSt==='open'?c.bal>0.004:c.bal<=0.004))).sort((a,b)=>String(b.e.d1||'').localeCompare(String(a.e.d1||'')));
+  const trKeys=()=>{const m=new Map();for(const e of D.items){const k=e.tr||'#'+e.trn;if(!m.has(k))m.set(k,dueTrName(e))}return [...m]};
+  const fields=[
+    {k:'s1',l:'المدرب والبرنامج',t:'sep'},
+    {k:'tr',l:'المدرب',t:'select',o:trOpts,empty:'— مدرب غير مدرج في الموقع —'},
+    {k:'trn',l:'اسم المدرب (إن لم يكن في القائمة)',t:'text'},
+    {k:'prog',l:'اسم الدورة أو الكورس',t:'text',w:1},
+    {k:'kind',l:'نوع البرنامج',t:'select',o:()=>Object.entries(DUEK)},
+    {k:'d1',l:'من تاريخ',t:'date',h:'للكورس المسجل: بداية فترة المبيعات'},{k:'d2',l:'إلى تاريخ',t:'date'},
+    {k:'s2',l:'المتدربون والإيراد',t:'sep',h:'المبالغ بعملة واحدة، والعملة تُضبط من «الإعدادات» في هذه الصفحة.'},
+    {k:'n',l:'عدد المتدربين / المشتركين',t:'num'},{k:'gross',l:'إجمالي الرسوم المحصّلة',t:'num'},
+    {k:'ref',l:'المبالغ المستردة',t:'num'},{k:'fee',l:'رسوم الدفع والتحويل والضرائب',t:'num'},
+    {k:'cost',l:'التكاليف المباشرة',t:'num',h:'القاعة والضيافة والطباعة والشهادات والإعلان الممول؛ تُخصم بحد أقصى نسبة من الإيراد تُحدد في الإعدادات'},
+    {k:'s3',l:'المقابل المالي',t:'sep'},
+    {k:'model',l:'نموذج المقابل',t:'select',o:()=>Object.entries(DUEM)},
+    {k:'pct',l:'نسبة المدرب %',t:'num',h:'اتركها فارغة لتُستخدم النسبة الافتراضية لنوع البرنامج'},
+    {k:'fixed',l:'الأجر الثابت (للنموذج الثابت)',t:'num'},
+    {k:'hrs',l:'عدد الساعات',t:'num'},{k:'rate',l:'أجر الساعة',t:'num'},
+    {k:'base',l:'الأجر الأساسي (للمختلط)',t:'num'},{k:'thr',l:'الحد الأدنى للمتدربين لاستحقاق النسبة (للمختلط)',t:'num'},
+    {k:'calc',l:'الحساب',t:'sep',h:'…'},
+    {k:'pay',l:'الدفعات المسددة للمدرب',t:'rows',add:'إضافة دفعة',cols:[{k:'a',type:'number',ph:'المبلغ',w:'130px'},{k:'d',type:'date',w:'160px'},{k:'m',ph:'طريقة الدفع أو ملاحظة'}]},
+    {k:'note',l:'ملاحظات',t:'area',r:2}];
+  const blank={tr:'',trn:'',prog:'',kind:'live',d1:new Date().toISOString().slice(0,10),d2:'',n:'',gross:'',ref:'',fee:'',cost:'',model:'share',pct:'',fixed:'',hrs:'',rate:'',base:'',thr:'',pay:[],note:''};
+  const persist=async m=>{await save(['DUES'],m||'تم الحفظ ✓ (خاص بالإدارة ولا يظهر في الموقع)')};
+  const open=i=>{const e=i===undefined?null:D.items[i];const v={...blank,...(e||{})};
+    editor(e?'تعديل قيد مستحقات':'قيد مستحقات جديد',fields,v,async o=>{if(!o.tr&&!o.trn)throw new Error('اختر المدرب أو اكتب اسمه');if(!o.prog)throw new Error('اسم الدورة مطلوب');
+        const rec={...o};delete rec.calc;delete rec.s1;delete rec.s2;delete rec.s3;if(rec.tr)rec.trn='';rec.id=e?.id||('d'+Date.now().toString(36));
+        if(e)D.items[i]=rec;else D.items.push(rec);await persist();draw()},
+      e?{label:'حذف القيد',confirm:'حذف هذا القيد نهائياً؟',fn:async()=>{D.items.splice(i,1);await persist('تم الحذف');draw()}}:null);
+    const box=$('dlg').querySelector('form');box.querySelector('[type=submit]').textContent='حفظ';const calc=[...box.querySelectorAll('.sep')].find(x=>x.querySelector('b')?.textContent==='الحساب');
+    const show=()=>{const o=readForm(box,fields);const c=dueCalc(o);const C=dueCfg();
+      calc.innerHTML=`<b>الحساب</b><div class="card" style="margin-top:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">
+        <div><small>صافي الإيراد</small><br><b>${dMoney(c.net)}</b></div><div><small>حصة المدرب</small><br><b style="color:var(--g)">${dMoney(c.due)}</b></div>
+        <div><small>المدفوع</small><br><b>${dMoney(c.paid)}</b></div><div><small>المتبقي</small><br><b style="color:${c.bal>0?'#b3261e':'var(--ok)'}">${dMoney(c.bal)}</b></div></div>
+        <small>${esc(c.how)} ${esc(cur())}${c.capped?` · خُصمت التكاليف بحد ${C.cap}% من الإيراد (${dMoney(c.costUsed)})`:''}</small>`};
+    const kindSel=box.querySelector('[data-k="kind"]'),modelSel=box.querySelector('[data-k="model"]');
+    let vis=()=>{};kindSel.addEventListener('change',()=>{modelSel.value=dueDefModel(kindSel.value);vis();show()});
+    vis=()=>{const m=modelSel.value;const sh={pct:m==='share'||m==='hybrid',fixed:m==='fixed',hrs:m==='hours',rate:m==='hours',base:m==='hybrid',thr:m==='hybrid'};
+      for(const[k,on]of Object.entries(sh)){const el=box.querySelector(`[data-k="${k}"]`);if(el)el.closest('.f').style.display=on?'':'none'}};
+    modelSel.addEventListener('change',vis);vis();
+    box.addEventListener('input',show);box.addEventListener('change',show);box.addEventListener('click',()=>setTimeout(show,0));show()};
+  const settings=()=>{const C=dueCfg();
+    editor('إعدادات المستحقات',[{k:'cur',l:'العملة',t:'text',h:'مثل: ريال، دولار'},{k:'live',l:'النسبة الافتراضية للدورة الحضورية %',t:'num'},{k:'online',l:'النسبة الافتراضية للدورة المباشرة %',t:'num'},{k:'rec_t',l:'الكورس المسجل من إنتاج المدرب %',t:'num'},{k:'rec_c',l:'الكورس المسجل من إنتاج المركز %',t:'num'},{k:'hyb',l:'النسبة في النموذج المختلط %',t:'num'},{k:'cap',l:'الحد الأقصى للتكاليف المباشرة المخصومة (% من الإيراد)',t:'num',h:'0 = تُخصم التكاليف كاملة'}],C,
+      async o=>{D.cfg={cur:o.cur||'ريال'};for(const k of ['live','online','rec_t','rec_c','hyb','cap'])D.cfg[k]=o[k]===''?C[k]:dN(o[k]);await persist();V.dues()})};
+  const csv=list=>{const h=['المدرب','الدورة','النوع','من','إلى','المتدربون','الإجمالي','المسترد','الرسوم والضرائب','التكاليف','صافي الإيراد','النموذج','النسبة %','حصة المدرب','المدفوع','المتبقي','ملاحظات'];
+    const b=list.map(({e,c})=>[dueTrName(e),e.prog,DUEK[e.kind]||'',e.d1||'',e.d2||'',dN(e.n),dN(e.gross),dN(e.ref),dN(e.fee),dN(e.cost),c.net,DUEM[c.model],c.model==='share'||c.model==='hybrid'?c.pct:'',c.due,c.paid,c.bal,e.note||'']);
+    const s='\ufeff'+[h,...b].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));a.download='trainer-dues-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+  let dueLogo='';const statement=async k=>{const list=D.items.map(e=>({e,c:dueCalc(e)})).filter(({e})=>(e.tr||'#'+e.trn)===k&&(!fFrom||(e.d2||e.d1||'')>=fFrom)&&(!fTo||(e.d1||'')<=fTo)).sort((a,b)=>String(a.e.d1||'').localeCompare(String(b.e.d1||'')));
+    if(!list.length){toast('لا توجد قيود لهذا المدرب في الفترة المختارة',1);return}
+    const name=dueTrName(list[0].e),T=list.reduce((s,{c})=>({due:s.due+c.due,paid:s.paid+c.paid,bal:s.bal+c.bal,net:s.net+c.net}),{due:0,paid:0,bal:0,net:0});
+    const pays=list.flatMap(({e})=>(e.pay||[]).map(p=>({...p,prog:e.prog}))).sort((a,b)=>String(a.d||'').localeCompare(String(b.d||'')));
+    const per=fFrom||fTo?`الفترة: ${fFrom||'البداية'} ← ${fTo||'اليوم'}`:`كل الفترات حتى ${new Date().toISOString().slice(0,10)}`;
+    const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لعرض الكشف',1);return}
+    if(!dueLogo)dueLogo=await fetch('/assets/logo-full.png').then(r=>r.ok?r.blob():Promise.reject()).then(b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})).catch(()=>'');
+    w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><base href="${location.origin}/"><title>كشف حساب ${esc(name)}</title><style>
+      body{font-family:system-ui,'Segoe UI',Tahoma,sans-serif;color:#1b2b27;margin:28px;font-size:13px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #0f4c3a;padding-bottom:12px;margin-bottom:16px}
+      header img{height:64px}h1{font-size:20px;margin:0;color:#0f4c3a}.m{color:#5b6b66}table{width:100%;border-collapse:collapse;margin:10px 0 18px}th,td{border:1px solid #d6dfdc;padding:6px 8px;text-align:right;vertical-align:top}
+      th{background:#eef4f2}td.n{direction:ltr;text-align:left;white-space:nowrap}tfoot td{font-weight:700;background:#f7faf9}.sum{display:flex;gap:12px;margin:8px 0 16px}.sum div{flex:1;border:1px solid #d6dfdc;border-radius:8px;padding:10px}.sum b{display:block;font-size:18px;color:#0f4c3a}
+      .sig{display:flex;justify-content:space-between;margin-top:46px}.sig div{width:40%;border-top:1px solid #999;padding-top:6px;text-align:center}.bar{margin-bottom:14px}@media print{.bar{display:none}body{margin:12mm}}</style></head><body>
+      <div class="bar"><button onclick="print()">طباعة / حفظ PDF</button></div>
+      <header><div><h1>كشف حساب مستحقات مدرب</h1><div class="m">مركز الربى للتدريب وبناء القدرات · ${esc(per)}</div></div>${dueLogo?`<img src="${dueLogo}" alt="">`:''}</header>
+      <p><b>المدرب:</b> ${esc(name)} &nbsp; · &nbsp; <b>العملة:</b> ${esc(cur())} &nbsp; · &nbsp; <b>تاريخ الإصدار:</b> ${new Date().toISOString().slice(0,10)}</p>
+      <div class="sum"><div>إجمالي المستحقات<b>${dMoney(T.due)}</b></div><div>المدفوع<b>${dMoney(T.paid)}</b></div><div>الرصيد المتبقي<b style="color:${T.bal>0?'#b3261e':'#1f7a4d'}">${dMoney(T.bal)}</b></div></div>
+      <table><thead><tr><th>#</th><th>البرنامج</th><th>النوع</th><th>الفترة</th><th>المتدربون</th><th>الإجمالي</th><th>الخصومات</th><th>صافي الإيراد</th><th>طريقة الحساب</th><th>الحصة</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>
+      ${list.map(({e,c},j)=>`<tr><td>${j+1}</td><td>${esc(e.prog)}</td><td>${esc(DUEK[e.kind]||'')}</td><td class="n">${esc(duePeriod(e))}</td><td class="n">${dN(e.n)}</td><td class="n">${dMoney(e.gross)}</td><td class="n">${dMoney(dN(e.ref)+dN(e.fee)+c.costUsed)}</td><td class="n">${dMoney(c.net)}</td><td>${esc(c.how)}</td><td class="n"><b>${dMoney(c.due)}</b></td><td class="n">${dMoney(c.paid)}</td><td class="n">${dMoney(c.bal)}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td colspan="7">الإجمالي</td><td class="n">${dMoney(T.net)}</td><td></td><td class="n">${dMoney(T.due)}</td><td class="n">${dMoney(T.paid)}</td><td class="n">${dMoney(T.bal)}</td></tr></tfoot></table>
+      ${pays.length?`<h3>الدفعات</h3><table><thead><tr><th>التاريخ</th><th>البرنامج</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody>${pays.map(p=>`<tr><td class="n">${esc(p.d||'')}</td><td>${esc(p.prog)}</td><td class="n">${dMoney(p.a)}</td><td>${esc(p.m||'')}</td></tr>`).join('')}</tbody></table>`:''}
+      <p class="m">يحق للمدرب الاعتراض على هذا الكشف خلال 30 يوماً من استلامه وفق سياسة الحقوق المالية للمدربين.</p>
+      <div class="sig"><div>توقيع المركز</div><div>توقيع المدرب بالاستلام</div></div></body></html>`);w.document.close()};
+  const draw=()=>{const fs=$('ftr');if(fs){fs.innerHTML=`<option value="">كل المدربين</option>${trKeys().map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('')}`;fs.value=fTr;if(fs.value!==fTr){fTr='';fs.value=''}}const L=rows(),T=L.reduce((s,{e,c})=>({g:s.g+dN(e.gross),due:s.due+c.due,paid:s.paid+c.paid,bal:s.bal+c.bal}),{g:0,due:0,paid:0,bal:0});
+    const byTr=new Map();for(const {e,c} of L){const k=e.tr||'#'+e.trn;const o=byTr.get(k)||{k,name:dueTrName(e),n:0,due:0,paid:0,bal:0};o.n++;o.due+=c.due;o.paid+=c.paid;o.bal+=c.bal;byTr.set(k,o)}
+    $('dv').innerHTML=`<div class="stats" style="margin-bottom:14px"><div class="card"><b>${dMoney(T.g)}</b>إجمالي الإيراد</div><div class="card"><b>${dMoney(T.due)}</b>مستحقات المدربين</div><div class="card"><b>${dMoney(T.paid)}</b>المدفوع</div><div class="card"><b style="color:${T.bal>0?'#b3261e':'var(--ok)'}">${dMoney(T.bal)}</b>المتبقي للمدربين</div></div>
+      ${byTr.size?`<h3>حسب المدرب</h3><div class="tw"><table><thead><tr><th>المدرب</th><th>القيود</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th><th></th></tr></thead><tbody>${[...byTr.values()].sort((a,b)=>b.bal-a.bal).map(o=>`<tr><td><b>${esc(o.name)}</b></td><td>${o.n}</td><td dir="ltr" style="text-align:right">${dMoney(o.due)}</td><td dir="ltr" style="text-align:right">${dMoney(o.paid)}</td><td dir="ltr" style="text-align:right"><b>${dMoney(o.bal)}</b></td><td><button class="btn sm" data-st="${esc(o.k)}">كشف حساب</button></td></tr>`).join('')}</tbody></table></div>`:''}
+      <h3>القيود</h3>${L.length?`<div class="tw"><table><thead><tr><th>الفترة</th><th>المدرب</th><th>البرنامج</th><th>المتدربون</th><th>صافي الإيراد</th><th>الحصة</th><th>المدفوع</th><th>المتبقي</th><th></th></tr></thead><tbody>${L.map(({e,i,c})=>`<tr><td dir="ltr" style="text-align:right;white-space:nowrap">${esc(duePeriod(e))}</td><td>${esc(dueTrName(e))}</td><td><b>${esc(e.prog)}</b><br><span class="note">${esc(DUEK[e.kind]||'')} · ${esc(c.how)}</span></td><td>${dN(e.n)}</td><td dir="ltr" style="text-align:right">${dMoney(c.net)}</td><td dir="ltr" style="text-align:right"><b>${dMoney(c.due)}</b></td><td dir="ltr" style="text-align:right">${dMoney(c.paid)}</td><td>${c.bal>0.004?`<span class="pill new">${dMoney(c.bal)}</span>`:'<span class="pill done">مسدد</span>'}</td><td><button class="btn sm" data-ed="${i}">تعديل</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد قيود مطابقة.</p>'}`};
+  $('main').innerHTML=head('مستحقات المدربين',`<button class="btn gh" id="dcfg">الإعدادات</button><button class="btn o" id="dadd">+ قيد جديد</button>`)+
+    `<p class="note">سجّل لكل دورة أو كورس عدد المتدربين والإيراد، وتُحسب حصة المدرب تلقائياً وفق سياسة الحقوق المالية. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع. المبالغ بعملة: <b id="dcur">${esc(cur())}</b>.</p>
+    <div class="tools"><select id="ftr"><option value="">كل المدربين</option>${trKeys().map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('')}</select>
+    <label class="note" style="display:flex;align-items:center;gap:6px">من <input type="date" id="ffrom" style="min-width:0"></label><label class="note" style="display:flex;align-items:center;gap:6px">إلى <input type="date" id="fto" style="min-width:0"></label>
+    <select id="fst" style="min-width:140px"><option value="">كل الحالات</option><option value="open">عليها رصيد متبقٍ</option><option value="paid">مسددة</option></select><button class="btn sm gh" id="dcsv">تنزيل Excel (CSV)</button></div><div id="dv"></div>`;
+  $('dadd').onclick=()=>open();$('dcfg').onclick=settings;$('dcsv').onclick=()=>{const L=rows();if(!L.length)return toast('لا توجد قيود للتنزيل',1);csv(L)};
+  $('ftr').onchange=e=>{fTr=e.target.value;draw()};$('ffrom').onchange=e=>{fFrom=e.target.value;draw()};$('fto').onchange=e=>{fTo=e.target.value;draw()};$('fst').onchange=e=>{fSt=e.target.value;draw()};
+  $('dv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.st!==undefined)statement(b.dataset.st)};
   draw()};
 
 /* أعضاء الموقع */
