@@ -379,7 +379,7 @@ const splitNote=n=>{const s=String(n||''),i=s.indexOf('@@{');if(i<0)return{note:
 const prepCerts=a=>(a||[]).map(c=>{const{note,meta}=splitNote(c.note);return{...c,note,_meta:meta}});
 const nextCode=(pfx,items)=>{const y=new Date().getFullYear(),re=new RegExp(`^ARC-${pfx}-${y}-(\\d+)$`);let mx=0;for(const c of items){const m=re.exec(c.code||'');if(m)mx=Math.max(mx,+m[1])}return `ARC-${pfx}-${y}-${String(mx+1).padStart(4,'0')}`};
 const today=()=>new Date().toISOString().slice(0,10);
-function loadCG(){return window.CertGen?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/certgen.js?v=11';s.onload=()=>window.CertGen?ok():no(new Error('cg'));s.onerror=no;document.head.appendChild(s)})}
+function loadCG(){return window.CertGen?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/certgen.js?v=12';s.onload=()=>window.CertGen?ok():no(new Error('cg'));s.onerror=no;document.head.appendChild(s)})}
 const cgErr=e=>{console.error('certgen',e);const m=String(e&&e.message||e);return /^frame/.test(m)?'تعذّر تحميل صورة إطار الشهادة. افتح «قوالب الشهادات» وتأكد من القالب، أو اضغط «القالب الافتراضي» ثم احفظ':/cg|CertGen|not defined/.test(m)?'تعذّر تحميل مولّد الشهادات. حدّث الصفحة بالضغط على Ctrl+Shift+R ثم حاول مرة أخرى':'تعذّر توليد الشهادة: '+m};
 async function certPdf(c){toast('جارٍ تجهيز الشهادة…');try{await loadCG();await CertGen.download({...c,meta:c.meta||c._meta||null},DATA.CERTTPL,'pdf')}catch(e){toast(cgErr(e),1)}}
 const dmy=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d||'');return m?`${m[3]}/${m[2]}/${m[1]}`:''};
@@ -617,7 +617,7 @@ V.dues=async()=>{DATA.DUES=DATA.DUES&&typeof DATA.DUES==='object'?DATA.DUES:{};i
       <h3>القيود</h3>${L.length?`<div class="tw"><table><thead><tr><th>الفترة</th><th>المدرب</th><th>البرنامج</th><th>المتدربون</th><th>صافي الإيراد</th><th>الحصة</th><th>المدفوع</th><th>المتبقي</th><th></th></tr></thead><tbody>${L.map(({e,i,c})=>`<tr><td dir="ltr" style="text-align:right;white-space:nowrap">${esc(duePeriod(e))}</td><td>${esc(dueTrName(e))}</td><td><b>${esc(e.prog)}</b><br><span class="note">${esc(DUEK[e.kind]||'')} · ${esc(c.how)}</span></td><td>${dN(e.n)}</td><td dir="ltr" style="text-align:right">${dMoney(c.net)}</td><td dir="ltr" style="text-align:right"><b>${dMoney(c.due)}</b></td><td dir="ltr" style="text-align:right">${dMoney(c.paid)}</td><td>${c.bal>0.004?`<span class="pill new">${dMoney(c.bal)}</span>`:'<span class="pill done">مسدد</span>'}</td><td><button class="btn sm" data-ed="${i}">تعديل</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد قيود مطابقة.</p>'}`};
   $('main').innerHTML=head('مستحقات المدربين',`<button class="btn gh" id="dcfg">الإعدادات</button><button class="btn o" id="dadd">+ قيد جديد</button>`)+
     `<p class="note">سجّل لكل دورة أو كورس عدد المتدربين والإيراد، وتُحسب حصة المدرب تلقائياً وفق سياسة الحقوق المالية. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع. المبالغ بعملة: <b id="dcur">${esc(cur())}</b>.</p>
-    <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="margin-inline-end:auto">الوثائق المعتمدة</b><a class="btn sm gh" href="/assets/docs/trainer-financial-policy.pdf" download="سياسة الحقوق المالية للمدربين.pdf">تنزيل سياسة الحقوق المالية (PDF)</a><a class="btn sm gh" href="/assets/docs/trainer-agreement.pdf" download="اتفاقية تعاون تدريبي.pdf">تنزيل اتفاقية التعاون التدريبي (PDF)</a><a class="btn sm gh" href="/assets/docs/trainer-evaluation-form.pdf" download="استمارة تقييم المدرب.pdf">تنزيل استمارة تقييم المدرب (PDF)</a><a class="btn sm gh" href="/assets/docs/center-evaluation-form.pdf" download="استمارة تقييم المركز والبرنامج.pdf">تنزيل استمارة تقييم المركز (PDF)</a></div>
+    <div class="card" style="margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><b style="margin-inline-end:auto">الوثائق المعتمدة</b><a class="btn sm gh" href="/assets/docs/trainer-financial-policy.pdf" download="سياسة الحقوق المالية للمدربين.pdf">تنزيل سياسة الحقوق المالية (PDF)</a><a class="btn sm gh" href="/assets/docs/trainer-agreement.pdf" download="اتفاقية تعاون تدريبي.pdf">تنزيل اتفاقية التعاون التدريبي (PDF)</a><a class="btn sm gh" href="/assets/docs/trainer-evaluation-form.pdf" download="استمارة تقييم المدرب.pdf">تنزيل استمارة تقييم المدرب (PDF)</a><a class="btn sm gh" href="/assets/docs/center-evaluation-form.pdf" download="استمارة تقييم المركز والبرنامج.pdf">تنزيل استمارة تقييم المركز (PDF)</a><a class="btn sm gh" href="/assets/cert/stamp.png" download="ختم مركز الربى.png">تنزيل ختم المركز (PNG)</a></div>
     <div class="tools"><select id="ftr"><option value="">كل المدربين</option>${trKeys().map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('')}</select>
     <label class="note" style="display:flex;align-items:center;gap:6px">من <input type="date" id="ffrom" style="min-width:0"></label><label class="note" style="display:flex;align-items:center;gap:6px">إلى <input type="date" id="fto" style="min-width:0"></label>
     <select id="fst" style="min-width:140px"><option value="">كل الحالات</option><option value="open">عليها رصيد متبقٍ</option><option value="paid">مسددة</option></select><button class="btn sm gh" id="dcsv">تنزيل Excel (CSV)</button></div><div id="dv"></div>`;
@@ -712,7 +712,7 @@ table.fi{width:100%;border-collapse:collapse;margin:1mm 0 2mm;font-size:10pt;bre
 <div class="subj">${W.subj}: ${E(o.subj||(WX?(o.fin?WX.subjF:WX.subjD)+' '+title:(o.fin?W.subjF:W.subjD)+(L==='ar'?' «'+title+'»':' “'+title+'”')))}</div>
 <p>${W.greet}</p><p>${E(((WX||W)[o.fin?'introF':'intro'])(title))}</p>
 ${S.map((s,k)=>`<h2><span>${k+1}.</span> ${E(s[0])}</h2>${s[1]}`).join('')}
-<div class="end"><p>${W.close}</p><div class="sig"><div class="sigb"><div class="im">${o.showStamp!==false&&o.stamp?`<img class="st" src="${E(o.stamp)}" alt="">`:''}${o.showSig!==false&&o.sig?`<img class="s" src="${E(o.sig)}" alt="">`:''}</div><b>${E(o.signN)}</b><small>${E(o.signT)}</small><br><small>${W.center}</small></div></div></div>
+<div class="end"><p>${W.close}</p><div class="sig"><div class="sigb"><div class="im">${o.showStamp!==false&&o.stamp?`<img class="st" src="${E(tpAbs(o.stamp))}" alt="">`:''}${o.showSig!==false&&o.sig?`<img class="s" src="${E(tpAbs(o.sig))}" alt="">`:''}</div><b>${E(o.signN)}</b><small>${E(o.signT)}</small><br><small>${W.center}</small></div></div></div>
 </td></tr></tbody></table></div></body></html>`}
 
 /* عروض تصميم المواقع الإلكترونية (تستخدم نفس الترويسة والتوقيع والعرض المالي) */
@@ -793,7 +793,7 @@ V.webprops=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PR
   const blank=()=>{const A=WPDEF.ar;return {kind:'web',lang:'ar',ref:nextRef().ref,date:new Date().toISOString().slice(0,10),org:'',att:'',title:'',subj:'',
     ...Object.fromEntries(TXT.map(k=>[k,A[k]])),phases:A.phases.map(([p,d])=>({p,d})),
     fin:true,cur:D.cfg.cur||TPDEF.ar.cur,fitems:[{d:A.fitem,q:'1',u:''},{d:A.fitem2,q:'1',u:''}],disc:'',vat:D.cfg.vat??'',words:'',paym:D.cfg.paym||TPDEF.ar.paym,notes:'',
-    signN:sg('ar').n,signT:sg('ar').t,sig:D.cfg.sig||'',stamp:D.cfg.stamp||'',showSig:true,showStamp:true}};
+    signN:sg('ar').n,signT:sg('ar').t,sig:D.cfg.sig||'',stamp:D.cfg.stamp||TP_STAMP,showSig:true,showStamp:true}};
   const open=(i,pre)=>{const e=i===undefined?null:D.web[i];const v={...blank(),...(e||pre||{})};let fresh=null;
     editor(e?'تعديل عرض تصميم موقع':'عرض جديد لتصميم موقع إلكتروني',fields,v,async o=>{if(!o.org)throw new Error('اكتب اسم الشركة');if(!o.title)throw new Error('اكتب اسم المشروع');
         const rec={...o,kind:'web'};for(const k of ['s0','s1','s2','s4','s5','s6','fcalc'])delete rec[k];rec.id=e?.id||('w'+Date.now().toString(36));
@@ -834,12 +834,40 @@ V.webprops=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PR
       try{await loadCG();const png=await CertGen.cleanSignature(fl);const fd=new FormData();fd.append('file',png,inp.dataset.up+'.png');const {url}=await api('upload?folder=signatures',{method:'POST',body:fd});
         g(inp.dataset.up).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv)pv.src=url;toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+(err.message==='empty'?'الصورة فارغة بعد التفريغ':err.message),1)}inp.value=''},true)};
   const draw=()=>{$('wv').innerHTML=D.web.length?`<div class="tw"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الشركة</th><th>المشروع</th><th>الإجمالي</th><th>اللغة</th><th></th></tr></thead><tbody>${D.web.map((x,i)=>{const c=tpCalc(x);return `<tr><td dir="ltr" style="text-align:right;white-space:nowrap">${esc(x.ref)}</td><td dir="ltr" style="text-align:right">${esc(x.date||'')}</td><td><b>${esc(x.org)}</b>${x.att?`<br><span class="note">${esc(x.att)}</span>`:''}</td><td>${esc(x.title)}</td><td>${x.fin&&c.tot?`${tpMoney(c.tot)} <span class="note">${esc(x.cur||'')}</span>`:'—'}</td><td>${x.lang==='en'?'English':'العربية'}</td><td><div class="acts"><button class="btn sm o" data-pr="${i}">طباعة</button><button class="btn sm" data-ed="${i}">تعديل</button><button class="btn sm gh" data-cp="${i}">نسخ</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">لا توجد عروض بعد. اضغط «+ عرض تصميم موقع».</p>'};
-  $('main').innerHTML=head('عروض تصميم المواقع الإلكترونية',`<button class="btn o" id="wadd">+ عرض تصميم موقع</button>`)+`<p class="note">جهّز عرضاً فنياً ومالياً لتصميم موقع إلكتروني لشركة، بالعربية أو الإنجليزية، ثم اطبعه على الورقة المروسة للمركز أو احفظه PDF. تأتي النصوص جاهزة، فعدّلها بما يناسب المشروع. هذه العروض منفصلة عن عروض البرامج التدريبية، وخاصة بالإدارة ولا تظهر في الموقع.</p><div id="wv"></div>`;
-  $('wadd').onclick=()=>open();
+  $('main').innerHTML=head('عروض تصميم المواقع الإلكترونية',`<button class="btn gh" id="wseal">الختم والتوقيع</button><button class="btn o" id="wadd">+ عرض تصميم موقع</button>`)+`<p class="note">جهّز عرضاً فنياً ومالياً لتصميم موقع إلكتروني لشركة، بالعربية أو الإنجليزية، ثم اطبعه على الورقة المروسة للمركز أو احفظه PDF. تأتي النصوص جاهزة، فعدّلها بما يناسب المشروع. هذه العروض منفصلة عن عروض البرامج التدريبية، وخاصة بالإدارة ولا تظهر في الموقع.</p><div id="wv"></div>`;
+  $('wadd').onclick=()=>open();$('wseal').onclick=()=>tpSeal(draw);
   $('wv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.pr!==undefined)tpPrint(D.web[+b.dataset.pr]);
     if(b.dataset.cp!==undefined){const pre=JSON.parse(JSON.stringify(D.web[+b.dataset.cp]));delete pre.id;pre.ref=nextRef().ref;pre.date=new Date().toISOString().slice(0,10);open(undefined,pre);toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
   draw()};
 
+/* الختم والتوقيع المعتمدان: يُرفعان مرة واحدة ويُدرجان تلقائياً في الخطابات الجديدة والشهادات */
+const TP_STAMP='/assets/cert/stamp.png';
+const tpAbs=u=>!u?'':/^\//.test(u)?location.origin+u:u;
+function tpSigUpload(box){box.addEventListener('change',async ev=>{const inp=ev.target;if(!(inp.dataset.up==='sig'||inp.dataset.up==='stamp'))return;ev.stopImmediatePropagation();ev.stopPropagation();
+  const fl=inp.files[0];if(!fl)return;const clean=box.querySelector('[data-k="clean"]');toast(clean&&!clean.checked?'جارٍ الرفع…':'جارٍ تفريغ الخلفية والرفع…');
+  try{let blob=fl;if(!clean||clean.checked){await loadCG();blob=await CertGen.cleanSignature(fl)}const fd=new FormData();fd.append('file',blob,inp.dataset.up+'.png');const {url}=await api('upload?folder=signatures',{method:'POST',body:fd});
+    box.querySelector(`[data-k="${inp.dataset.up}"]`).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv)pv.src=url;toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+(err.message==='empty'?'الصورة فارغة بعد التفريغ':err.message),1)}inp.value=''},true)}
+function tpSeal(after){DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS:{};const D=DATA.PROPS;D.cfg=D.cfg||{};DATA.CERTTPL=DATA.CERTTPL&&typeof DATA.CERTTPL==='object'?DATA.CERTTPL:{};const CT=DATA.CERTTPL;
+  const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
+  const fields=[{k:'s0',l:'ختم المركز',t:'sep',h:'الختم المعتمد محفوظ هنا ويُدرج تلقائياً في كل عرض جديد (البرامج وتصميم المواقع) وفي الشهادات. يمكنك إخفاؤه في أي خطاب بعينه.'},
+    {k:'stamp',l:'ختم المركز',t:'image',folder:'signatures',h:'لتغييره ارفع صورة واضحة للختم على خلفية بيضاء، أو ملف PNG بخلفية شفافة.'},
+    {k:'certStamp',l:'إظهار الختم في الشهادات (أسفل منتصف الشهادة)',t:'check'},
+    {k:'s2',l:'توقيع إدارة المركز',t:'sep'},
+    {k:'sig',l:'توقيع إدارة المركز في الخطابات',t:'image',folder:'signatures'},
+    {k:'clean',l:'تفريغ الخلفية البيضاء تلقائياً عند الرفع',t:'check',h:'ألغِ التحديد إن كان الملف PNG شفافاً جاهزاً.'},
+    {k:'s1',l:'اسم الموقّع وصفته في الخطابات',t:'sep'},
+    {k:'nAr',l:'اسم الموقّع (عربي)',t:'text'},{k:'tAr',l:'الصفة (عربي)',t:'text'},
+    {k:'nEn',l:'Signatory name (English)',t:'text',dir:'ltr'},{k:'tEn',l:'Title (English)',t:'text',dir:'ltr'},
+    {k:'apply',l:'تحديث الختم والتوقيع في العروض المحفوظة سابقاً أيضاً',t:'check',h:'إن لم تحدده يبقى كل عرض محفوظ بختمه وتوقيعه كما هما.'}];
+  const v={stamp:D.cfg.stamp||CT.stamp||TP_STAMP,certStamp:!CT.stampOff,sig:D.cfg.sig||'',clean:true,nAr:sg('ar').n,tAr:sg('ar').t,nEn:sg('en').n,tEn:sg('en').t,apply:false};
+  editor('الختم والتوقيع المعتمدان',fields,v,async o=>{D.cfg.stamp=o.stamp;D.cfg.sig=o.sig;D.cfg.sign={ar:{n:o.nAr,t:o.tAr},en:{n:o.nEn,t:o.tEn}};
+    if(o.apply)for(const x of [...(D.items||[]),...(D.web||[])]){x.stamp=o.stamp;x.sig=o.sig}
+    if(o.stamp&&o.stamp!==TP_STAMP)CT.stamp=o.stamp;else delete CT.stamp;if(o.certStamp)delete CT.stampOff;else CT.stampOff=true;
+    await save(['PROPS','CERTTPL'],'تم حفظ الختم والتوقيع ✓');if(after)after()});
+  const box=$('dlg').querySelector('form');box.querySelector('[type=submit]').textContent='حفظ';tpSigUpload(box);
+  box.querySelectorAll('[data-prev]').forEach(im=>{im.style.background='repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px'});
+  const sp=box.querySelector('[data-k="stamp"]').closest('.f');const a=document.createElement('a');a.className='btn sm gh';a.textContent='تنزيل الختم (PNG)';a.style.marginTop='6px';a.download='ختم مركز الربى.png';
+  a.onclick=()=>{a.href=tpAbs(box.querySelector('[data-k="stamp"]').value||TP_STAMP)};sp.appendChild(a)}
 function tpPrint(o){const html=tpHTML(o);const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const w=window.open(u,'_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لعرض الخطاب',1);return}setTimeout(()=>URL.revokeObjectURL(u),60000)}
 
 V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS:{};const D=DATA.PROPS;if(!Array.isArray(D.items))D.items=[];D.cfg=D.cfg||{};
@@ -877,7 +905,7 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
   const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');
   const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
   const blank=()=>{const r=nextRef();const L='ar';return {lang:L,ref:r.ref,date:new Date().toISOString().slice(0,10),org:'',att:'',prog:'',title:'',subj:'',intro:'',aud:'',obj:'',ax:'',out:'',d1:'',d2:'',days:'',hours:'',daily:'',mode:'s',venue:'',n:'',tlang:'العربية',tr:'',trn:'',trt:'',trbio:'',
-    meth:TPDEF.ar.meth,incl:TPDEF.ar.incl,valid:TPDEF.ar.valid,notes:'',signN:sg('ar').n,signT:sg('ar').t,fin:false,cur:D.cfg.cur||TPDEF.ar.cur,fitems:[{d:TPDEF.ar.fitem,q:'',u:''}],disc:'',vat:D.cfg.vat??'',words:'',pay:TPDEF.ar.pay,paym:D.cfg.paym||TPDEF.ar.paym,sig:D.cfg.sig||'',stamp:D.cfg.stamp||'',showSig:true,showStamp:true}};
+    meth:TPDEF.ar.meth,incl:TPDEF.ar.incl,valid:TPDEF.ar.valid,notes:'',signN:sg('ar').n,signT:sg('ar').t,fin:false,cur:D.cfg.cur||TPDEF.ar.cur,fitems:[{d:TPDEF.ar.fitem,q:'',u:''}],disc:'',vat:D.cfg.vat??'',words:'',pay:TPDEF.ar.pay,paym:D.cfg.paym||TPDEF.ar.paym,sig:D.cfg.sig||'',stamp:D.cfg.stamp||TP_STAMP,showSig:true,showStamp:true}};
   const fillProg=(box,L)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);const i=g('prog').value;if(i==='')return;const p=DATA.P[+i],d=(DATA.PD||{})[i]||{},li=L==='en'?1:0;if(!p)return;
     g('title').value=L==='en'?p[4]:p[3];g('ax').value=(d.ax||[]).map(x=>x[li]).join('\n');g('out').value=(d.out||[]).map(x=>x[li]).join('\n');
     if(d.h){g('days').value=d.h[0]||'';g('hours').value=d.h[1]||''}
@@ -913,8 +941,8 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
       try{await loadCG();const png=await CertGen.cleanSignature(fl);const fd=new FormData();fd.append('file',png,inp.dataset.up+'.png');const {url}=await api('upload?folder=signatures',{method:'POST',body:fd});
         g(inp.dataset.up).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv)pv.src=url;toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+(err.message==='empty'?'الصورة فارغة بعد التفريغ':err.message),1)}inp.value=''},true)};
   const draw=()=>{$('pv').innerHTML=D.items.length?`<div class="tw"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الجهة</th><th>البرنامج</th><th>اللغة</th><th></th></tr></thead><tbody>${D.items.map((x,i)=>`<tr><td dir="ltr" style="text-align:right;white-space:nowrap">${esc(x.ref)}</td><td dir="ltr" style="text-align:right">${esc(x.date||'')}</td><td><b>${esc(x.org)}</b>${x.att?`<br><span class="note">${esc(x.att)}</span>`:''}</td><td>${esc(x.title)}</td><td>${x.lang==='en'?'English':'العربية'}</td><td><div class="acts"><button class="btn sm o" data-pr="${i}">طباعة</button><button class="btn sm" data-ed="${i}">تعديل</button><button class="btn sm gh" data-cp="${i}">نسخ</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عروض بعد. اضغط «+ عرض فني جديد».</p>'};
-  $('main').innerHTML=head('عروض البرامج التدريبية للشركات',`<button class="btn o" id="padd">+ عرض فني جديد</button>`)+`<p class="note">جهّز عرضاً فنياً لبرنامج تدريبي، بالعربية أو الإنجليزية، ثم اطبعه مباشرة على الورقة المروسة للمركز أو احفظه PDF. عند الطباعة اختر حجم الورق A4 وفعّل «رسومات الخلفية» إن لم تظهر الترويسة. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع.</p><div id="pv"></div>`;
-  $('padd').onclick=()=>open();
+  $('main').innerHTML=head('عروض البرامج التدريبية للشركات',`<button class="btn gh" id="pseal">الختم والتوقيع</button><button class="btn o" id="padd">+ عرض فني جديد</button>`)+`<p class="note">جهّز عرضاً فنياً لبرنامج تدريبي، بالعربية أو الإنجليزية، ثم اطبعه مباشرة على الورقة المروسة للمركز أو احفظه PDF. عند الطباعة اختر حجم الورق A4 وفعّل «رسومات الخلفية» إن لم تظهر الترويسة. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع.</p><div id="pv"></div>`;
+  $('padd').onclick=()=>open();$('pseal').onclick=()=>tpSeal(draw);
   $('pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.pr!==undefined)tpPrint(D.items[+b.dataset.pr]);
     if(b.dataset.cp!==undefined){const src=D.items[+b.dataset.cp];const pre=JSON.parse(JSON.stringify(src));delete pre.id;pre.ref=nextRef().ref;pre.date=new Date().toISOString().slice(0,10);open(undefined,pre);toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
   draw()};

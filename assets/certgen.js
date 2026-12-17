@@ -2,7 +2,7 @@
    يُستخدم في الموقع (صفحة التحقق) وفي لوحة التحكم (المعاينة وضبط القوالب).
    لكل قالب ثلاثة تخطيطات بحسب لغة الشهادة: ar عربي، en إنجليزي، bi عربي + إنجليزي. */
 (function () {
-  const V = 'v=11';
+  const V = 'v=12';
   const FL = {
     title: 'عنوان الشهادة', titleEn: 'العنوان (إنجليزي)', intro: 'عبارة «يشهد مركز الربى…»', introEn: 'العبارة (إنجليزي)',
     lead: 'عبارة «قد أكمل البرنامج»', leadEn: 'عبارة الإكمال (إنجليزي)', period: 'الفترة', periodEn: 'الفترة (إنجليزي)',
@@ -108,6 +108,9 @@
   // شهادات المدربين: نفس إطار المركز وتخطيطاته، بلا خانة المدرب في الأسفل (المدرب هو صاحب الشهادة)
   const NOTR = { trainer: { on: 0 }, trainerEn: { on: 0 }, tl: { on: 0 }, tlEn: { on: 0 }, sgT: { on: 0 } };
   const TRL = { ar: { ...CR.ar, ...NOTR }, en: { ...CR.en, ...NOTR }, bi: { ...CR.bi, ...NOTR } };
+  // ختم المركز: يُرسم أسفل منتصف الشهادة (الإطار الجديد بلا ختم مطبوع). يمكن تغييره من لوحة التحكم (CERTTPL.stamp) أو إخفاؤه (CERTTPL.stampOff)
+  const STAMP = `/assets/cert/stamp.png?${V}`;
+  const ST = { x: 50, y: 83.2, s: 12.6 };
   const DEF = { cr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: CR }, tr: { img: `/assets/cert/frame-cr.jpg?${V}`, L: TRL } };
   const isTr = (c) => /^ARC-TR-/i.test((c && c.code) || '') || (c && c.meta && c.meta.k === 'tr');
   const modeOf = (c) => { const l = c && c.meta && c.meta.lang; return l === 'en' || l === 'bi' ? l : 'ar'; };
@@ -222,6 +225,14 @@
         g.drawImage(si, (+f.x) * W / 100 - w / 2, (+f.y) * H / 100 - h / 2, w, h);
       } catch (e) { /* توقيع لم يُحمَّل: تكمل الشهادة بدونه */ }
     }
+    if (!(T && T.stampOff)) {
+      try {
+        const si = await loadImg((T && T.stamp) || STAMP);
+        const p = Object.assign({}, ST, (T && T.st) || {});
+        const w = (+p.s) * W / 100, h = w * si.naturalHeight / si.naturalWidth;
+        g.save(); g.globalAlpha = 0.92; g.drawImage(si, (+p.x) * W / 100 - w / 2, (+p.y) * H / 100 - h / 2, w, h); g.restore();
+      } catch (e) { /* الختم لم يُحمَّل: تكمل الشهادة بدونه */ }
+    }
     for (const k of t.keys) {
       if (IMGK.includes(k)) continue;
       const f = t.f[k]; if (!f || !f.on) continue;
@@ -326,5 +337,5 @@
     return new Promise((r) => out.toBlob(r, 'image/png'));
   }
 
-  window.CertGen = { FL, KEYS, IMGK, DEF, TYPES, INTRO, FONTS, typeOf, fonts, tpl, render, pdf, download, isTr, modeOf, fmtDate, cleanSignature, V };
+  window.CertGen = { FL, KEYS, IMGK, DEF, STAMP, TYPES, INTRO, FONTS, typeOf, fonts, tpl, render, pdf, download, isTr, modeOf, fmtDate, cleanSignature, V };
 })();
