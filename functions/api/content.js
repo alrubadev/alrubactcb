@@ -2,7 +2,7 @@
 // المفاتيح الخاصة (مستحقات المدربين وسجل التذكيرات) لا تُرسل للعامة أبداً
 import { json, db } from '../_lib.js';
 
-const PRIVATE = ['DUES', 'PROPS', 'REMLOG'];
+const PRIVATE = ['DUES', 'PROPS', 'FTAPPS', 'REMLOG'];
 
 export async function onRequestGet({ env }) {
   try {

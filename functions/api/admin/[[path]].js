@@ -2,7 +2,7 @@
 import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac, certMeta, cleanMeta } from '../../_lib.js';
 import { plan as remPlan, run as remRun } from '../../_remind.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS'];
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 
 export async function onRequest({ request, env, params }) {

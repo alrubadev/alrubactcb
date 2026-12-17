@@ -115,7 +115,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=e
 async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
-  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ','CERTTPL','DUES','PROPS'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
+  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ','CERTTPL','DUES','PROPS','FTAPPS'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
   if(!DATA.FEAT)DATA.FEAT={mode:'auto'};for(const k of ['PARTNERS','STORIES','FAQ'])if(!Array.isArray(DATA[k]))DATA[k]=[];if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(schAdd(DATA.SCH,(DEF.SCH||{}).sc))setTimeout(()=>save(['SCH']).catch(()=>{}),1500);if(Array.isArray(DATA.T)&&DEF.T){const g=DATA.T.find(y=>y&&y.s==='sayaf-elawad'),d=DEF.T.find(y=>y.s==='sayaf-elawad');if(g&&d&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=JSON.parse(JSON.stringify(d.job));if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=[...d.sum]}}if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});DATA.POSTS.forEach(p=>{const d=p&&p.au===undefined&&DEF.POSTS.find(q=>q.s===p.s&&q.au);if(d)p.au=d.au});[['design-of-experiments-mineral-processing','gold-extraction-method-factors'],['lockout-tagout-basics','crushing-size-reduction']].forEach(([o,n])=>{const F=DEF.POSTS.find(y=>y.s===n),oi=DATA.POSTS.findIndex(y=>y&&y.s===o);if(F&&oi>-1&&!DATA.POSTS.some(y=>y&&y.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))})}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
@@ -193,7 +193,7 @@ async function uploadFile(file,folder){
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية والعروض'],['dues','مستحقات المدربين'],['props','عروض البرامج التدريبية'],['webprops','عروض تصميم المواقع'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['ftapps','متقدمو التدريب الميداني'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية والعروض'],['dues','مستحقات المدربين'],['props','عروض البرامج التدريبية'],['webprops','عروض تصميم المواقع'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
 function nav(){$('nav').innerHTML=NAV.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
@@ -1013,6 +1013,81 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
   $('padd').onclick=()=>open();$('pseal').onclick=()=>tpSeal(draw);
   $('pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.pr!==undefined)tpPrint(D.items[+b.dataset.pr]);
     if(b.dataset.cp!==undefined){const src=D.items[+b.dataset.cp];const pre=JSON.parse(JSON.stringify(src));delete pre.id;pre.ref=nextRef().ref;pre.date=new Date().toISOString().slice(0,10);open(undefined,pre);toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
+  draw()};
+
+/* متقدمو التدريب الميداني: قائمة خاصة بالإدارة مقسمة حسب الحالة (لا تظهر في الموقع) */
+const FTS={new:['جديد من الموقع','#1d6fa5'],none:['لم يُحدَّد بعد','#7b8a85'],wait:['في الانتظار','#b8860b'],on:['في التدريب','#2f7d5b'],done:['تدرّبوا','#16362d'],x:['مستبعد / يعمل حالياً','#a33']};
+const ftDate=v=>{if(!v)return null;if(v instanceof Date&&!isNaN(v))return v;const s=String(v).trim();let m=/^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);if(m)return new Date(+m[1],m[2]-1,+m[3]);
+  m=/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})$/.exec(s);if(m){const d=new Date(+m[3],m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==m[2]-1?d:null}return null};
+const ftISO=d=>d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`:'';
+function ftStatus(a){if(a.st)return {s:a.st,chk:''};const T=new Date();T.setHours(0,0,0,0);
+  const s1=ftDate(a.s1),e1=ftDate(a.e1),s2=ftDate(a.s2);const s=s2||s1,e=s2?null:e1;
+  if(s2&&s2>T)return {s:'wait',chk:''};
+  if(s){if(s>T)return {s:'wait',chk:''};if(e)return {s:e>=T?'on':'done',chk:''};const days=(T-s)/864e5;return {s:days<=90?'on':'done',chk:'بلا تاريخ نهاية'}}
+  if(a.co||a.co2)return {s:'wait',chk:''};return {s:'none',chk:''}}
+const ftWa=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='249'+d.slice(1);else if(d.length===9)d='249'+d;return d};
+const ftKey=a=>String(a.ar||a.en||'').replace(/\s+/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')+'|'+String(a.wa||a.ph||'').replace(/\D/g,'').slice(-9);
+function ftFromRequest(r){const a={src:'site',rid:r.id,ts:String(r.created_at||'').slice(0,10),st:'new',email:r.email||'',ph:r.phone||''};
+  const map={'الاسم':'ar','الجامعة':'uni','التخصص':'major','سنة التخرج':'year','المنطقة':'state','واتساب':'wa','المجال المفضل':'pref'};
+  const lines=String(r.message||'').split('\n');for(let i=0;i<lines.length;i++){const m=/^([^:\/]+?)\s*\/[^:]*:\s*(.*)$/.exec(lines[i]);if(!m)continue;const k=map[m[1].trim()];if(k)a[k]=m[2].trim();if(m[1].trim()==='نبذة')a.bio=lines.slice(i+1).join('\n').trim()}
+  if(!a.ar)a.ar=r.name||'';if(!a.wa)a.wa=r.phone||'';return a}
+function ftFromSheet(rows){const H=(rows[0]||[]).map(h=>String(h||'').trim());const col=(test,skip=[])=>H.findIndex((h,i)=>!skip.includes(i)&&test(h));
+  const c={ts:col(h=>/طابع/.test(h)),ar:col(h=>/الاسم/.test(h)&&/العربية/.test(h)),en:col(h=>/الإنجليزية|الانجليزية/.test(h)),uni:col(h=>/الجامعة/.test(h)),year:col(h=>/سنة التخرج/.test(h)),
+    worked:col(h=>/هل عملت/.test(h)),trained:col(h=>/هل تلقيت/.test(h)),wa:col(h=>/الواتساب|واتساب/.test(h)),tg:col(h=>/التيليغرام|تيليجرام|تلجرام/.test(h)),email:col(h=>/الإيميل|الايميل|البريد/.test(h)),
+    state:col(h=>/الولاية|الإقامة/.test(h)),contacted:col(h=>/التواصل/.test(h)),pref:col(h=>/ترغب/.test(h)),s2:col(h=>/بداية التدريب\s*2/.test(h)),co2:col(h=>/^التدريب الثاني/.test(h)),
+    co:col(h=>/الشركة الموزع/.test(h)),mgr:col(h=>/مسؤول/.test(h)),mph:col(h=>/^الهاتف$/.test(h))};
+  c.s1=col(h=>/^بداية التدريب$/.test(h));c.e1=col(h=>/^نهاية التدريب$/.test(h));
+  if(c.ar<0&&c.en<0)throw new Error('لم أجد عمود الاسم في الصف الأول من الملف');
+  const out=[];for(const r of rows.slice(1)){const g=k=>c[k]>=0?r[c[k]]:'';const S=k=>{const v=g(k);return v instanceof Date?ftISO(v):String(v??'').trim()};
+    const a={src:'xlsx',ts:S('ts').slice(0,10),ar:S('ar'),en:S('en'),uni:S('uni'),year:S('year'),worked:S('worked'),trained:S('trained'),wa:S('wa'),tg:S('tg'),email:S('email'),state:S('state'),contacted:S('contacted'),pref:S('pref'),co:S('co'),mgr:S('mgr'),mph:S('mph'),co2:S('co2'),st:'',note:''};
+    if(!a.ar&&!a.en)continue;const notes=[];
+    for(const k of ['s1','e1','s2']){const v=g(k);if(v===''||v==null){a[k]='';continue}const d=ftDate(v);if(d)a[k]=ftISO(d);else{a[k]='';const txt=String(v).trim();if(/يعمل/.test(txt))a.st='x';notes.push(`${k==='e1'?'نهاية التدريب':k==='s2'?'بداية التدريب الثاني':'بداية التدريب'} في الملف: «${txt}» (غير صالح كتاريخ)`)}}
+    a.note=notes.join(' · ');out.push(a)}return out}
+
+V.ftapps=async()=>{DATA.FTAPPS=DATA.FTAPPS&&typeof DATA.FTAPPS==='object'?DATA.FTAPPS:{};const D=DATA.FTAPPS;if(!Array.isArray(D.items))D.items=[];
+  const persist=async m=>{await save(['FTAPPS'],m||'تم الحفظ ✓ (خاص بالإدارة ولا يظهر في الموقع)')};
+  let tab='all',q='';
+  // دمج الطلبات الجديدة من نموذج الموقع
+  try{const reqs=(await api('requests')).items||[];const have=new Set(D.items.map(a=>a.rid).filter(Boolean));const keys=new Set(D.items.map(ftKey));let n=0;
+    for(const r of reqs){if(!/تدريب ميداني/.test(r.kind||'')||have.has(r.id))continue;const a=ftFromRequest(r);a.id='f'+Date.now().toString(36)+n;if(keys.has(ftKey(a))){const ex=D.items.find(x=>ftKey(x)===ftKey(a));if(ex&&!ex.rid){ex.rid=r.id}continue}D.items.unshift(a);n++}
+    if(n)await persist(`أُضيف ${n} طلب جديد من نموذج الموقع ✓`)}catch(e){}
+  const rows=()=>D.items.map((a,i)=>({a,i,...ftStatus(a)}));
+  const fields=[{k:'s0',l:'البيانات الشخصية',t:'sep'},{k:'ar',l:'الاسم بالعربية',t:'text'},{k:'en',l:'الاسم بالإنجليزية',t:'text',dir:'ltr'},{k:'uni',l:'الجامعة',t:'text'},{k:'major',l:'التخصص',t:'text'},{k:'year',l:'سنة التخرج',t:'text'},{k:'state',l:'الولاية / الإقامة',t:'text'},
+    {k:'wa',l:'واتساب',t:'text',dir:'ltr'},{k:'tg',l:'تيليغرام',t:'text',dir:'ltr'},{k:'email',l:'البريد',t:'text',dir:'ltr'},{k:'worked',l:'عمل بشركة تعدين؟',t:'text'},{k:'trained',l:'تدرّب سابقاً بشركة تعدين؟',t:'text'},{k:'pref',l:'الشركة المرغوبة',t:'text'},
+    {k:'s1h',l:'التدريب',t:'sep'},{k:'st',l:'الحالة',t:'select',o:()=>[['','تلقائي حسب التواريخ والشركة'],...Object.entries(FTS).map(([k,v])=>[k,v[0]])]},{k:'contacted',l:'تم التواصل معه؟',t:'text'},
+    {k:'co',l:'الشركة الموزع فيها',t:'text'},{k:'mgr',l:'مسؤول الشركة',t:'text'},{k:'mph',l:'هاتف المسؤول',t:'text',dir:'ltr'},{k:'s1',l:'بداية التدريب',t:'date'},{k:'e1',l:'نهاية التدريب',t:'date'},
+    {k:'co2',l:'التدريب الثاني (الشركة)',t:'text'},{k:'s2',l:'بداية التدريب الثاني',t:'date'},{k:'note',l:'ملاحظات',t:'area',r:2},{k:'bio',l:'نبذة المتقدم',t:'area',r:3}];
+  const open=i=>{const a=i===undefined?{st:'none',src:'manual',ts:ftISO(new Date())}:D.items[i];
+    editor(i===undefined?'متقدم جديد للتدريب الميداني':'بيانات المتقدم',fields,{...a},async o=>{if(!o.ar&&!o.en)throw new Error('اكتب الاسم');const rec={...a,...o};delete rec.s0;delete rec.s1h;
+      if(i===undefined){rec.id='f'+Date.now().toString(36);D.items.unshift(rec)}else D.items[i]=rec;await persist();draw()},
+      i===undefined?null:{label:'حذف المتقدم',confirm:'حذف هذا المتقدم من القائمة؟',fn:async()=>{D.items.splice(i,1);await persist('تم الحذف');draw()}})};
+  const imp=async f=>{try{toast('جارٍ قراءة الملف…');const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
+      const L=ftFromSheet(X.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}));if(!L.length){toast('لم أجد متقدمين في الملف',1);return}
+      const idx=new Map(D.items.map((a,i)=>[ftKey(a),i]));let add=0,up=0;
+      for(const a of L){const k=ftKey(a);if(idx.has(k)){const ex=D.items[idx.get(k)];for(const[kk,v]of Object.entries(a)){if(kk==='st'||kk==='note'){if(v&&!ex[kk])ex[kk]=v;continue}if(v!==''&&v!=null)ex[kk]=v}up++}else{a.id='f'+Date.now().toString(36)+add;D.items.push(a);idx.set(k,D.items.length-1);add++}}
+      if(!confirm(`قُرئ ${L.length} متقدم من الملف:\n• جديد: ${add}\n• موجود سابقاً وسيُحدَّث: ${up}\n\nحفظ في القائمة؟`)){DATA.FTAPPS=JSON.parse(JSON.stringify(D));return V.ftapps()}
+      await persist(`تم الاستيراد ✓ جديد ${add} · محدَّث ${up}`);draw()}catch(e){toast('تعذّر قراءة الملف: '+e.message,1)}};
+  const csv=list=>{const h=['الحالة','تاريخ التقديم','الاسم بالعربية','الاسم بالإنجليزية','الجامعة','سنة التخرج','التخصص','الولاية','واتساب','تيليغرام','البريد','الشركة المرغوبة','الشركة الموزع فيها','مسؤول الشركة','هاتف المسؤول','بداية التدريب','نهاية التدريب','التدريب الثاني','بداية التدريب الثاني','تم التواصل','ملاحظات','المصدر'];
+    const b=list.map(({a,s})=>[FTS[s][0],a.ts,a.ar,a.en,a.uni,a.year,a.major,a.state,a.wa,a.tg,a.email,a.pref,a.co,a.mgr,a.mph,a.s1,a.e1,a.co2,a.s2,a.contacted,a.note,a.src==='site'?'نموذج الموقع':a.src==='xlsx'?'ملف Excel':'يدوي']);
+    const s='\ufeff'+[h,...b].map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n');const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([s],{type:'text/csv'}));el.download='field-training-applicants-'+ftISO(new Date())+'.csv';document.body.appendChild(el);el.click();setTimeout(()=>el.remove(),500)};
+  const shown=()=>rows().filter(r=>(tab==='all'||r.s===tab)&&(!q||JSON.stringify(r.a).toLowerCase().includes(q)));
+  const draw=()=>{const R=rows(),cnt={all:R.length};R.forEach(r=>cnt[r.s]=(cnt[r.s]||0)+1);const chk=R.filter(r=>r.chk).length;
+    $('fttabs').innerHTML=[['all','الكل'],...Object.entries(FTS).map(([k,v])=>[k,v[0]])].map(([k,l])=>`<button class="btn sm ${tab===k?'':'gh'}" data-tab="${k}"${k!=='all'&&FTS[k]?` style="${tab===k?`background:${FTS[k][1]};border-color:${FTS[k][1]}`:''}"`:''}>${l} <b style="opacity:.8">${cnt[k]||0}</b></button>`).join('')+(chk?`<span class="note" style="margin-inline-start:8px">⚠ ${chk} سجل بلا تاريخ نهاية، صُنّف حسب تاريخ البداية: راجعه</span>`:'');
+    const L=shown();$('ftl').innerHTML=L.length?`<div class="tw"><table><thead><tr><th>الاسم</th><th>الجامعة</th><th>الولاية</th><th>التواصل</th><th>التدريب</th><th>الحالة</th><th></th></tr></thead><tbody>${L.slice(0,400).map(({a,i,s,chk})=>`<tr>
+      <td><b>${esc(a.ar||a.en)}</b>${a.en&&a.ar?`<div class="note" dir="ltr" style="text-align:right">${esc(a.en)}</div>`:''}${a.src==='site'?'<span class="pill new" style="margin-top:3px">من الموقع</span>':''}</td>
+      <td>${esc(a.uni||'')}${a.year?`<div class="note">${esc(a.year)}</div>`:''}</td><td>${esc(a.state||'')}</td>
+      <td>${a.wa?`<a dir="ltr" href="https://wa.me/${ftWa(a.wa)}" target="_blank" rel="noopener">${esc(a.wa)}</a>`:''}${a.email?`<div class="note" dir="ltr" style="text-align:right">${esc(a.email)}</div>`:''}</td>
+      <td>${a.co?`<b>${esc(a.co)}</b>`:a.pref?`<span class="note">يرغب: ${esc(a.pref)}</span>`:''}${a.s1||a.e1?`<div class="note" dir="ltr" style="text-align:right">${esc(a.s1||'?')} → ${esc(a.e1||'?')}</div>`:''}${a.co2?`<div class="note">ثم: ${esc(a.co2)}${a.s2?` (${esc(a.s2)})`:''}</div>`:''}${a.note?`<div class="note" style="color:#a33">${esc(a.note)}</div>`:''}</td>
+      <td><span class="pill" style="background:${FTS[s][1]}1f;color:${FTS[s][1]};border:1px solid ${FTS[s][1]}55">${FTS[s][0]}</span>${chk?`<div class="note" style="color:#b8860b">راجع: ${chk}</div>`:''}${a.st?'<div class="note">محددة يدوياً</div>':''}</td>
+      <td><button class="btn sm" data-ed="${i}">تعديل</button></td></tr>`).join('')}</tbody></table></div>${L.length>400?`<p class="note">يُعرض أول 400 من ${L.length}؛ استخدم البحث أو التبويبات.</p>`:''}`:'<p class="note">لا توجد سجلات في هذا التبويب.</p>'};
+  $('main').innerHTML=head('متقدمو التدريب الميداني',`<label class="btn gh" style="cursor:pointer">استيراد ملف Excel<input type="file" accept=".xlsx,.xls,.csv,.ods" hidden id="ftimp"></label><button class="btn gh" id="ftcsv">تنزيل Excel (CSV)</button><button class="btn o" id="ftadd">+ متقدم</button>`)+
+    `<p class="note">قائمة المتقدمين لمبادرة التدريب الميداني العملي، مقسمة حسب الحالة. تُحسب الحالة تلقائياً من تواريخ التدريب والشركة (فينتقل «في التدريب» إلى «تدرّبوا» عند انتهاء التدريب)، ويمكنك تحديدها يدوياً من «تعديل». الطلبات الجديدة من نموذج «طلب تدريب ميداني عملي» في الموقع تُضاف هنا تلقائياً تحت «جديد من الموقع»، وتبقى أيضاً في «الطلبات والحجوزات». هذه البيانات خاصة بالإدارة ولا تظهر في الموقع.</p>
+    <div class="tools" id="fttabs" style="flex-wrap:wrap;gap:6px"></div><div class="tools"><input id="ftq" placeholder="ابحث بالاسم أو الجامعة أو الشركة أو الرقم…" style="flex:1"></div><div id="ftl"></div>`;
+  $('ftadd').onclick=()=>open();$('ftcsv').onclick=()=>{const L=shown();if(!L.length)return toast('لا توجد سجلات للتنزيل',1);csv(L)};
+  $('ftimp').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)imp(f)};
+  $('ftq').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+  $('fttabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;draw()}};
+  $('ftl').onclick=e=>{const b=e.target.closest('[data-ed]');if(b)open(+b.dataset.ed)};
   draw()};
 
 /* أعضاء الموقع */
