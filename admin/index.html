@@ -191,7 +191,7 @@ async function uploadFile(file,folder){
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية والعروض'],['dues','مستحقات المدربين'],['props','العروض الفنية للشركات'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية والعروض'],['dues','مستحقات المدربين'],['props','عروض البرامج التدريبية'],['webprops','عروض تصميم المواقع'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
 function nav(){$('nav').innerHTML=NAV.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
@@ -670,11 +670,11 @@ function tpHTML(o){const L=o.lang==='en'?'en':'ar',W=TPL[L],E=v=>esc(v||''),org=
   const venue=[modeTxt,o.venue].filter(Boolean).join(L==='ar'?' – ':' – ');
   const rows=[[W.per,o.d1?(o.d2&&o.d2!==o.d1?`${W.from} ${tpD(o.d1,L)} ${W.to2} ${tpD(o.d2,L)}`:tpD(o.d1,L)):''],
     [W.dur,[+o.days?W.days(+o.days):'',+o.hours?W.hrs(+o.hours):''].filter(Boolean).join(' · ')],[W.daily,o.daily],[W.venue,venue],[W.n,+o.n?W.nv(+o.n):o.n],[W.tr,o.trn],[W.lang,o.tlang]].filter(r=>String(r[1]||'').trim());
-  const S=[[W.s[0],para(o.intro)],[W.s[1],para(o.aud)],[W.s[2],list(o.obj)],[W.s[3],list(o.ax)],[W.s[4],list(o.out)],
+  const S=(o.kind==='web'?wpSections(o,L,W,list,para,E):[[W.s[0],para(o.intro)],[W.s[1],para(o.aud)],[W.s[2],list(o.obj)],[W.s[3],list(o.ax)],[W.s[4],list(o.out)],
     [W.s[5],rows.length?`<table class="kv">${rows.map(r=>`<tr><th>${E(r[0])}</th><td>${E(r[1])}</td></tr>`).join('')}</table>`:''],
     [W.s[6],o.trn||o.trbio?`${o.trn?`<p><b>${E(o.trn)}</b>${o.trt?` – ${E(o.trt)}`:''}</p>`:''}${para(o.trbio)}`:''],
-    [W.s[7],para(o.meth)],[W.s[8],list(o.incl)],...(o.fin?[[W.s[9],tpFin(o,W)],[W.s[10],list(o.pay)],[W.s[11],para(o.paym)]]:[]),[W.s[12],para([o.valid,o.notes].filter(x=>String(x||'').trim()).join('\n\n'))]].filter(s=>s[1]);
-  const title=o.title||'';
+    [W.s[7],para(o.meth)],[W.s[8],list(o.incl)],...(o.fin?[[W.s[9],tpFin(o,W)],[W.s[10],list(o.pay)],[W.s[11],para(o.paym)]]:[]),[W.s[12],para([o.valid,o.notes].filter(x=>String(x||'').trim()).join('\n\n'))]]).filter(s=>s[1]);
+  const title=o.title||'';const WX=o.kind==='web'?WPL[L]:null;
   return `<!doctype html><html lang="${L}" dir="${L==='ar'?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${E(o.ref)} – ${E(o.org)}</title><style>
 @font-face{font-family:U;src:url(${org}/assets/fonts/ubuntu-arabic-regular.woff2);font-weight:100 599}
 @font-face{font-family:U;src:url(${org}/assets/fonts/ubuntu-arabic-bold.woff2);font-weight:600 900}
@@ -709,11 +709,136 @@ table.fi{width:100%;border-collapse:collapse;margin:1mm 0 2mm;font-size:10pt;bre
 <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>
 <div class="meta"><span>${W.ref}: <span dir="ltr">${E(o.ref)}</span></span></div>
 <div class="to"><p><b>${W.to}${L==='ar'?' / ':': '}${E(o.org)}</b>${W.resp?` <span style="margin-inline-start:20mm">${W.resp}</span>`:''}</p>${o.att?`<p>${W.att}: ${E(o.att)}</p>`:''}</div>
-<div class="subj">${W.subj}: ${E(o.subj||((o.fin?W.subjF:W.subjD)+(L==='ar'?' «'+title+'»':' “'+title+'”')))}</div>
-<p>${W.greet}</p><p>${E((o.fin?W.introF:W.intro)(title))}</p>
+<div class="subj">${W.subj}: ${E(o.subj||(WX?(o.fin?WX.subjF:WX.subjD)+' '+title:(o.fin?W.subjF:W.subjD)+(L==='ar'?' «'+title+'»':' “'+title+'”')))}</div>
+<p>${W.greet}</p><p>${E(((WX||W)[o.fin?'introF':'intro'])(title))}</p>
 ${S.map((s,k)=>`<h2><span>${k+1}.</span> ${E(s[0])}</h2>${s[1]}`).join('')}
 <div class="end"><p>${W.close}</p><div class="sig"><div class="sigb"><div class="im">${o.showStamp!==false&&o.stamp?`<img class="st" src="${E(o.stamp)}" alt="">`:''}${o.showSig!==false&&o.sig?`<img class="s" src="${E(o.sig)}" alt="">`:''}</div><b>${E(o.signN)}</b><small>${E(o.signT)}</small><br><small>${W.center}</small></div></div></div>
 </td></tr></tbody></table></div></body></html>`}
+
+/* عروض تصميم المواقع الإلكترونية (تستخدم نفس الترويسة والتوقيع والعرض المالي) */
+const WPDEF={
+  ar:{intro:'تعتزم {org} إطلاق موقع إلكتروني حديث يعكس هويتها ويعرّف بخدماتها، ويسهّل على العملاء التواصل معها وطلب خدماتها. ويقدّم المركز هذا العرض لتصميم الموقع وتطويره وإطلاقه وفق أفضل الممارسات.',
+    goals:'تقديم صورة احترافية للشركة تعزز ثقة العملاء\nعرض الخدمات والمنتجات بوضوح وسهولة\nتسهيل التواصل واستقبال الطلبات إلكترونياً\nتمكين الشركة من تحديث المحتوى بنفسها\nتحسين ظهور الشركة في نتائج محركات البحث',
+    pages:'الرئيسية\nمن نحن\nالخدمات / المنتجات\nمعرض الأعمال\nالأخبار والمدونة\nاتصل بنا',
+    feat:'تصميم متجاوب يعمل على الهاتف والجهاز اللوحي والكمبيوتر\nدعم اللغتين العربية والإنجليزية\nلوحة تحكم لإدارة المحتوى دون الحاجة إلى مبرمج\nنماذج تواصل وطلبات تصل إلى البريد الإلكتروني\nتهيئة الموقع لمحركات البحث (SEO)\nربط حسابات التواصل الاجتماعي وواتساب\nشهادة أمان SSL وحماية من الهجمات الشائعة\nربط أدوات تحليل الزيارات',
+    design:'تصميم واجهات خاصة بهوية الشركة وألوانها، مع نموذج أولي للصفحة الرئيسية يُعتمد قبل بدء التطوير، وتجربة استخدام واضحة وسريعة تراعي سهولة الوصول.',
+    tech:'تطوير الموقع بتقنيات حديثة سريعة التحميل، واستضافته على شبكة توزيع محتوى عالمية (CDN) بأداء عالٍ وتوافر مستمر، مع قاعدة بيانات آمنة ونسخ احتياطي دوري.',
+    phases:[['تحليل المتطلبات وجمع المحتوى','أسبوع واحد'],['تصميم الواجهات واعتمادها','أسبوعان'],['التطوير والبرمجة','3 أسابيع'],['إدخال المحتوى والاختبار','أسبوع واحد'],['الإطلاق والتدريب على لوحة التحكم','3 أيام']],
+    dur:'من 7 إلى 8 أسابيع من تاريخ استلام المحتوى والدفعة المقدمة',
+    deliv:'موقع إلكتروني يعمل على النطاق الخاص بالشركة\nلوحة تحكم بصلاحيات للمسؤولين\nدليل استخدام مختصر وجلسة تدريب لفريق الشركة\nملفات التصميم والشيفرة المصدرية',
+    support:'دعم فني مجاني لمدة 3 أشهر بعد الإطلاق، يشمل إصلاح الأخطاء والتعديلات البسيطة، ويمكن بعدها التعاقد على صيانة سنوية.',
+    client:'توفير الشعار وملفات الهوية والنصوص والصور\nتسمية شخص مسؤول للتواصل واعتماد المراحل\nالرد على طلبات الاعتماد خلال 3 أيام عمل\nتوفير بيانات النطاق والبريد الإلكتروني إن وُجدت',
+    fitem:'تصميم وتطوير الموقع الإلكتروني ولوحة التحكم',fitem2:'الاستضافة والنطاق للسنة الأولى',
+    pay:'40% دفعة مقدمة عند توقيع العقد\n40% عند اعتماد التصميم وتسليم النسخة التجريبية\n20% عند الإطلاق الرسمي للموقع',
+    valid:'هذا العرض ساري لمدة 30 يوماً من تاريخه. ولا يشمل أي أعمال أو صفحات إضافية خارج نطاقه، وتُسعَّر عند الطلب.'},
+  en:{intro:'{org} intends to launch a modern website that reflects its identity, presents its services and makes it easy for customers to contact it and request services. The Center submits this proposal to design, develop and launch the website following best practice.',
+    goals:'Present a professional image that builds customer trust\nShow services and products clearly and simply\nMake it easy to get in touch and submit requests online\nLet the company update its own content\nImprove the company\'s visibility in search results',
+    pages:'Home\nAbout us\nServices / Products\nPortfolio\nNews and blog\nContact us',
+    feat:'Responsive design for phone, tablet and desktop\nArabic and English support\nContent management panel, no programmer needed\nContact and request forms delivered by email\nSearch engine optimisation (SEO)\nSocial media and WhatsApp integration\nSSL certificate and protection against common attacks\nVisitor analytics',
+    design:'Custom interfaces in the company\'s identity and colours, with a home page prototype approved before development, and a clear, fast and accessible user experience.',
+    tech:'Built with modern, fast-loading technology and hosted on a global content delivery network (CDN) for high performance and availability, with a secure database and regular backups.',
+    phases:[['Requirements analysis and content gathering','1 week'],['Interface design and approval','2 weeks'],['Development','3 weeks'],['Content entry and testing','1 week'],['Launch and admin panel training','3 days']],
+    dur:'7 to 8 weeks from receipt of content and the advance payment',
+    deliv:'A live website on the company\'s own domain\nAn admin panel with administrator accounts\nA short user guide and a training session for the company\'s team\nDesign files and source code',
+    support:'Free technical support for 3 months after launch, covering bug fixes and minor changes; an annual maintenance contract is available afterwards.',
+    client:'Provide the logo, brand files, texts and images\nName a contact person to communicate and approve each phase\nRespond to approval requests within 3 working days\nProvide domain and email details, if any',
+    fitem:'Website and admin panel design and development',fitem2:'Hosting and domain for the first year',
+    pay:'40% advance payment on signing the contract\n40% on design approval and delivery of the trial version\n20% on the official launch of the website',
+    valid:'This proposal is valid for 30 days from its date. It does not cover work or pages outside its scope, which are priced on request.'}};
+const WPL={ar:{s:['نبذة عن المشروع','أهداف الموقع','الصفحات والأقسام','المزايا والوظائف','التصميم وتجربة المستخدم','التقنيات والاستضافة','مراحل التنفيذ والجدول الزمني','المخرجات والتسليمات','الدعم الفني والضمان','التزامات العميل'],
+    subjD:'عرض فني لتصميم وتطوير',subjF:'عرض فني ومالي لتصميم وتطوير',ph:['المرحلة','المدة'],dur:'مدة التنفيذ الإجمالية',
+    intro:x=>`يسر مركز الربى للتدريب وبناء القدرات أن يتقدم إليكم بالعرض الفني لتصميم وتطوير ${x}، وفق التفاصيل التالية:`,introF:x=>`يسر مركز الربى للتدريب وبناء القدرات أن يتقدم إليكم بالعرض الفني والمالي لتصميم وتطوير ${x}، وفق التفاصيل التالية:`},
+  en:{s:['Project overview','Website objectives','Pages and sections','Features and functions','Design and user experience','Technology and hosting','Phases and timeline','Deliverables','Support and warranty','Client responsibilities'],
+    subjD:'Technical proposal for the design and development of',subjF:'Technical and financial proposal for the design and development of',ph:['Phase','Duration'],dur:'Total delivery time',
+    intro:x=>`Al-Ruba Center for Training & Capacity Building is pleased to submit its technical proposal for the design and development of ${x}, as detailed below:`,introF:x=>`Al-Ruba Center for Training & Capacity Building is pleased to submit its technical and financial proposal for the design and development of ${x}, as detailed below:`}};
+function wpSections(o,L,W,list,para,E){const X=WPL[L];
+  const ph=(o.phases||[]).filter(x=>x&&String(x.p||'').trim());
+  const tl=ph.length||o.dur?`${ph.length?`<table class="fi"><thead><tr><th style="width:9mm;text-align:center">#</th><th>${X.ph[0]}</th><th style="width:42mm">${X.ph[1]}</th></tr></thead><tbody>${ph.map((x,k)=>`<tr><td class="n">${k+1}</td><td>${E(x.p)}</td><td>${E(x.d)}</td></tr>`).join('')}</tbody></table>`:''}${o.dur?`<p><b>${X.dur}:</b> ${E(o.dur)}</p>`:''}`:'';
+  return [[X.s[0],para(o.intro)],[X.s[1],list(o.goals)],[X.s[2],list(o.pages)],[X.s[3],list(o.feat)],[X.s[4],para(o.design)],[X.s[5],para(o.tech)],[X.s[6],tl],[X.s[7],list(o.deliv)],[X.s[8],para(o.support)],[X.s[9],list(o.client)],
+    ...(o.fin?[[W.s[9],tpFin(o,W)],[W.s[10],list(o.pay)],[W.s[11],para(o.paym)]]:[]),[W.s[12],para([o.valid,o.notes].filter(x=>String(x||'').trim()).join('\n\n'))]]}
+
+V.webprops=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS:{};const D=DATA.PROPS;if(!Array.isArray(D.web))D.web=[];D.cfg=D.cfg||{};
+  const persist=async m=>{await save(['PROPS'],m||'تم الحفظ ✓ (خاص بالإدارة)')};
+  const nextRef=()=>{const y=new Date().getFullYear();const n=(D.cfg.wseqY===y?D.cfg.wseq||0:0)+1;return {ref:`ARC-WP-${y}-${String(n).padStart(3,'0')}`,y,n}};
+  const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');
+  const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
+  const fields=[
+    {k:'s0',l:'لغة الخطاب والبيانات الأساسية',t:'sep',h:'اختر اللغة أولاً؛ تأتي النصوص جاهزة بلغة الخطاب، وعدّل ما يناسب مشروع العميل.'},
+    {k:'lang',l:'لغة الخطاب',t:'select',o:()=>[['ar','العربية'],['en','English']]},
+    {k:'ref',l:'الرقم المرجعي',t:'text',dir:'ltr'},{k:'date',l:'تاريخ الخطاب',t:'date'},
+    {k:'org',l:'اسم الشركة (العميل)',t:'text'},{k:'att',l:'عناية (اختياري)',t:'text',h:'الاسم والمنصب'},
+    {k:'title',l:'اسم المشروع كما يظهر في الخطاب',t:'text',w:1,h:'مثل: الموقع الإلكتروني لشركة …'},{k:'subj',l:'موضوع الخطاب (اختياري)',t:'text',w:1,h:'اتركه فارغاً ليُكتب تلقائياً'},
+    {k:'s1',l:'المشروع ونطاق العمل',t:'sep'},
+    {k:'intro',l:'نبذة عن المشروع',t:'area',r:3},{k:'goals',l:'أهداف الموقع (هدف في كل سطر)',t:'area',r:4},
+    {k:'pages',l:'الصفحات والأقسام (سطر لكل صفحة)',t:'area',r:5},{k:'feat',l:'المزايا والوظائف (سطر لكل ميزة)',t:'area',r:6},
+    {k:'design',l:'التصميم وتجربة المستخدم',t:'area',r:3},{k:'tech',l:'التقنيات والاستضافة',t:'area',r:3},
+    {k:'s2',l:'التنفيذ والتسليم',t:'sep'},
+    {k:'phases',l:'مراحل التنفيذ',t:'rows',add:'إضافة مرحلة',cols:[{k:'p',ph:'المرحلة'},{k:'d',ph:'المدة',w:'150px'}]},
+    {k:'dur',l:'مدة التنفيذ الإجمالية',t:'text',w:1},
+    {k:'deliv',l:'المخرجات والتسليمات (سطر لكل بند)',t:'area',r:4},{k:'support',l:'الدعم الفني والضمان',t:'area',r:2},{k:'client',l:'التزامات العميل (سطر لكل بند)',t:'area',r:4},
+    {k:'s6',l:'العرض المالي',t:'sep',h:'فعّل الخيار ليظهر قسم «العرض المالي» مع شروط الدفع وطريقته، ويتغيّر الموضوع إلى «عرض فني ومالي».'},
+    {k:'fin',l:'تضمين العرض المالي في الخطاب',t:'check'},{k:'cur',l:'العملة',t:'text'},
+    {k:'fitems',l:'بنود التسعير',t:'rows',add:'إضافة بند',cols:[{k:'d',ph:'البند'},{k:'q',type:'number',ph:'العدد',w:'90px'},{k:'u',type:'number',ph:'سعر الوحدة',w:'130px'}]},
+    {k:'disc',l:'الخصم (مبلغ)',t:'num',h:'اختياري'},{k:'vat',l:'ضريبة القيمة المضافة %',t:'num',h:'اتركه فارغاً إن لم تنطبق'},
+    {k:'fcalc',l:'الإجمالي',t:'sep',h:'…'},
+    {k:'words',l:'المبلغ الإجمالي كتابةً (اختياري)',t:'text',w:1},
+    {k:'pay',l:'شروط الدفع (شرط في كل سطر)',t:'area',r:3},{k:'paym',l:'طريقة الدفع وبيانات الحساب البنكي',t:'area',r:3},
+    {k:'s4',l:'الصلاحية والملاحظات',t:'sep'},
+    {k:'valid',l:'صلاحية العرض ونطاقه',t:'area',r:2},{k:'notes',l:'ملاحظات إضافية (اختياري)',t:'area',r:2},
+    {k:'s5',l:'التوقيع والختم',t:'sep',h:'يُفرَّغ لون خلفية الصورة تلقائياً عند الرفع. التوقيع والختم مشتركان مع عروض البرامج.'},
+    {k:'signN',l:'اسم الموقّع',t:'text'},{k:'signT',l:'صفة الموقّع',t:'text'},
+    {k:'sig',l:'توقيع إدارة المركز',t:'image',folder:'signatures'},{k:'showSig',l:'إظهار التوقيع في الخطاب',t:'check'},
+    {k:'stamp',l:'ختم المركز',t:'image',folder:'signatures'},{k:'showStamp',l:'إظهار الختم في الخطاب',t:'check'}];
+  const TXT=['intro','goals','pages','feat','design','tech','dur','deliv','support','client','pay','valid'];
+  const blank=()=>{const A=WPDEF.ar;return {kind:'web',lang:'ar',ref:nextRef().ref,date:new Date().toISOString().slice(0,10),org:'',att:'',title:'',subj:'',
+    ...Object.fromEntries(TXT.map(k=>[k,A[k]])),phases:A.phases.map(([p,d])=>({p,d})),
+    fin:true,cur:D.cfg.cur||TPDEF.ar.cur,fitems:[{d:A.fitem,q:'1',u:''},{d:A.fitem2,q:'1',u:''}],disc:'',vat:D.cfg.vat??'',words:'',paym:D.cfg.paym||TPDEF.ar.paym,notes:'',
+    signN:sg('ar').n,signT:sg('ar').t,sig:D.cfg.sig||'',stamp:D.cfg.stamp||'',showSig:true,showStamp:true}};
+  const open=(i,pre)=>{const e=i===undefined?null:D.web[i];const v={...blank(),...(e||pre||{})};let fresh=null;
+    editor(e?'تعديل عرض تصميم موقع':'عرض جديد لتصميم موقع إلكتروني',fields,v,async o=>{if(!o.org)throw new Error('اكتب اسم الشركة');if(!o.title)throw new Error('اكتب اسم المشروع');
+        const rec={...o,kind:'web'};for(const k of ['s0','s1','s2','s4','s5','s6','fcalc'])delete rec[k];rec.id=e?.id||('w'+Date.now().toString(36));
+        if(e)D.web[i]=rec;else{D.web.unshift(rec);const r=nextRef();if(rec.ref===r.ref){D.cfg.wseq=r.n;D.cfg.wseqY=r.y}}
+        D.cfg.sign=D.cfg.sign||{};D.cfg.sign[o.lang==='en'?'en':'ar']={n:o.signN,t:o.signT};Object.assign(D.cfg,{sig:o.sig,stamp:o.stamp,vat:o.vat});
+        if(o.fin){if(o.paym&&o.paym!==TPDEF[o.lang==='en'?'en':'ar'].paym)D.cfg.paym=o.paym;if(o.lang!=='en')D.cfg.cur=o.cur}
+        await persist();draw();if(fresh)tpPrint(rec)},
+      e?{label:'حذف العرض',confirm:'حذف هذا العرض نهائياً؟',fn:async()=>{D.web.splice(i,1);await persist('تم الحذف');draw()}}:null);
+    const box=$('dlg').querySelector('form'),g=k=>box.querySelector(`[data-k="${k}"]`);
+    const sb=box.querySelector('[type=submit]');sb.textContent='حفظ';const pb=document.createElement('button');pb.type='button';pb.className='btn o';pb.textContent='حفظ ومعاينة للطباعة';sb.after(pb);pb.onclick=()=>{fresh=1;sb.click()};
+    const autoT=(org,L)=>!org?'':L==='en'?`the website of ${org}`:'الموقع الإلكتروني '+(/^ال/.test(org)?'ل'+org:'ل'+org);
+    const tplRe=t=>new RegExp('^'+String(t).trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\\\{org\\\}/g,'[\\s\\S]*?')+'$');
+    const isTpl=(v,t)=>!String(v).trim()||tplRe(t).test(String(v).trim());
+    let prevOrg=g('org').value.trim();
+    const orgFill=()=>{const L=g('lang').value,org=g('org').value.trim();const ti=g('title');if(!ti.value.trim()||ti.value.trim()===autoT(prevOrg,L))ti.value=autoT(org,L);
+      const it=g('intro');if(org&&isTpl(it.value,WPDEF[L].intro))it.value=WPDEF[L].intro.replace(/\{org\}/g,org);prevOrg=org};
+    g('org').addEventListener('change',orgFill);
+    const fc=[...box.querySelectorAll('.sep')].find(x=>x.querySelector('b')?.textContent==='الإجمالي');
+    const finShow=()=>{const on=g('fin').checked;let el=g('fin').closest('.f').nextElementSibling;while(el&&!(el.classList.contains('sep')&&el.querySelector('b')?.textContent==='الصلاحية والملاحظات')){el.style.display=on?'':'none';el=el.nextElementSibling}};
+    const calc=()=>{const o=readForm(box,fields),c=tpCalc(o);fc.innerHTML=`<b>الإجمالي</b><div class="card" style="margin-top:6px;display:flex;gap:18px;flex-wrap:wrap"><span>المجموع: <b>${tpMoney(c.sub)}</b></span>${c.disc?`<span>الخصم: <b>${tpMoney(c.disc)}</b></span>`:''}${c.vatA?`<span>الضريبة: <b>${tpMoney(c.vatA)}</b></span>`:''}<span>الإجمالي النهائي: <b style="color:var(--g)">${tpMoney(c.tot)} ${esc(o.cur||'')}</b></span></div>`};
+    g('fin').addEventListener('change',finShow);finShow();box.addEventListener('input',calc);box.addEventListener('click',()=>setTimeout(calc,0));calc();
+    const dirs=()=>{const L=g('lang').value;box.querySelectorAll('textarea,input[type=text]:not([dir=ltr]),[data-list] [data-c=d],[data-list] [data-c=p]').forEach(el=>{if(el.type!=='number')el.dir=L==='en'?'ltr':'rtl'})};
+    const setRows=(k,arr)=>{const host=box.querySelector(`[data-list="${k}"]`);if(!host)return;const f=fields.find(x=>x.k===k);host.innerHTML=arr.map(x=>rowGen(f,x)).join('')};
+    let prevL=g('lang').value;
+    g('lang').addEventListener('change',()=>{const L=g('lang').value,P=WPDEF[prevL],N=WPDEF[L],org=g('org').value.trim();
+      for(const k of TXT){const el=g(k);if(isTpl(el.value,P[k]||''))el.value=(N[k]||'').replace(/\{org\}/g,org||'{org}')}
+      const cur=readForm(box,fields);
+      if(JSON.stringify((cur.phases||[]).map(x=>[x.p,x.d]))===JSON.stringify(P.phases))setRows('phases',N.phases.map(([p,d])=>({p,d})));
+      const fi=cur.fitems||[];setRows('fitems',fi.map(x=>({...x,d:x.d===P.fitem?N.fitem:x.d===P.fitem2?N.fitem2:x.d})));
+      for(const k of ['cur','paym']){const el=g(k);if(!el.value.trim()||el.value.trim()===TPDEF[prevL][k])el.value=TPDEF[L][k]}
+      if(!g('signT').value.trim()||g('signT').value.trim()===sg(prevL).t)g('signT').value=sg(L).t;
+      if(!g('signN').value.trim()||g('signN').value.trim()===sg(prevL).n)g('signN').value=sg(L).n;
+      const ti=g('title');if(org&&(!ti.value.trim()||ti.value.trim()===autoT(org,prevL)))ti.value=autoT(org,L);
+      prevL=L;dirs();calc()});
+    dirs();box.addEventListener('click',e=>{if(e.target.dataset.add)setTimeout(dirs,0)});
+    box.addEventListener('change',async ev=>{const inp=ev.target;if(!(inp.dataset.up==='sig'||inp.dataset.up==='stamp'))return;ev.stopImmediatePropagation();ev.stopPropagation();
+      const fl=inp.files[0];if(!fl)return;toast('جارٍ تفريغ الخلفية والرفع…');
+      try{await loadCG();const png=await CertGen.cleanSignature(fl);const fd=new FormData();fd.append('file',png,inp.dataset.up+'.png');const {url}=await api('upload?folder=signatures',{method:'POST',body:fd});
+        g(inp.dataset.up).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv)pv.src=url;toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+(err.message==='empty'?'الصورة فارغة بعد التفريغ':err.message),1)}inp.value=''},true)};
+  const draw=()=>{$('wv').innerHTML=D.web.length?`<div class="tw"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الشركة</th><th>المشروع</th><th>الإجمالي</th><th>اللغة</th><th></th></tr></thead><tbody>${D.web.map((x,i)=>{const c=tpCalc(x);return `<tr><td dir="ltr" style="text-align:right;white-space:nowrap">${esc(x.ref)}</td><td dir="ltr" style="text-align:right">${esc(x.date||'')}</td><td><b>${esc(x.org)}</b>${x.att?`<br><span class="note">${esc(x.att)}</span>`:''}</td><td>${esc(x.title)}</td><td>${x.fin&&c.tot?`${tpMoney(c.tot)} <span class="note">${esc(x.cur||'')}</span>`:'—'}</td><td>${x.lang==='en'?'English':'العربية'}</td><td><div class="acts"><button class="btn sm o" data-pr="${i}">طباعة</button><button class="btn sm" data-ed="${i}">تعديل</button><button class="btn sm gh" data-cp="${i}">نسخ</button></div></td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">لا توجد عروض بعد. اضغط «+ عرض تصميم موقع».</p>'};
+  $('main').innerHTML=head('عروض تصميم المواقع الإلكترونية',`<button class="btn o" id="wadd">+ عرض تصميم موقع</button>`)+`<p class="note">جهّز عرضاً فنياً ومالياً لتصميم موقع إلكتروني لشركة، بالعربية أو الإنجليزية، ثم اطبعه على الورقة المروسة للمركز أو احفظه PDF. تأتي النصوص جاهزة، فعدّلها بما يناسب المشروع. هذه العروض منفصلة عن عروض البرامج التدريبية، وخاصة بالإدارة ولا تظهر في الموقع.</p><div id="wv"></div>`;
+  $('wadd').onclick=()=>open();
+  $('wv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.pr!==undefined)tpPrint(D.web[+b.dataset.pr]);
+    if(b.dataset.cp!==undefined){const pre=JSON.parse(JSON.stringify(D.web[+b.dataset.cp]));delete pre.id;pre.ref=nextRef().ref;pre.date=new Date().toISOString().slice(0,10);open(undefined,pre);toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
+  draw()};
 
 function tpPrint(o){const html=tpHTML(o);const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const w=window.open(u,'_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لعرض الخطاب',1);return}setTimeout(()=>URL.revokeObjectURL(u),60000)}
 
@@ -788,7 +913,7 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
       try{await loadCG();const png=await CertGen.cleanSignature(fl);const fd=new FormData();fd.append('file',png,inp.dataset.up+'.png');const {url}=await api('upload?folder=signatures',{method:'POST',body:fd});
         g(inp.dataset.up).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv)pv.src=url;toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+(err.message==='empty'?'الصورة فارغة بعد التفريغ':err.message),1)}inp.value=''},true)};
   const draw=()=>{$('pv').innerHTML=D.items.length?`<div class="tw"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الجهة</th><th>البرنامج</th><th>اللغة</th><th></th></tr></thead><tbody>${D.items.map((x,i)=>`<tr><td dir="ltr" style="text-align:right;white-space:nowrap">${esc(x.ref)}</td><td dir="ltr" style="text-align:right">${esc(x.date||'')}</td><td><b>${esc(x.org)}</b>${x.att?`<br><span class="note">${esc(x.att)}</span>`:''}</td><td>${esc(x.title)}</td><td>${x.lang==='en'?'English':'العربية'}</td><td><div class="acts"><button class="btn sm o" data-pr="${i}">طباعة</button><button class="btn sm" data-ed="${i}">تعديل</button><button class="btn sm gh" data-cp="${i}">نسخ</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عروض بعد. اضغط «+ عرض فني جديد».</p>'};
-  $('main').innerHTML=head('العروض الفنية للشركات',`<button class="btn o" id="padd">+ عرض فني جديد</button>`)+`<p class="note">جهّز عرضاً فنياً لبرنامج تدريبي، بالعربية أو الإنجليزية، ثم اطبعه مباشرة على الورقة المروسة للمركز أو احفظه PDF. عند الطباعة اختر حجم الورق A4 وفعّل «رسومات الخلفية» إن لم تظهر الترويسة. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع.</p><div id="pv"></div>`;
+  $('main').innerHTML=head('عروض البرامج التدريبية للشركات',`<button class="btn o" id="padd">+ عرض فني جديد</button>`)+`<p class="note">جهّز عرضاً فنياً لبرنامج تدريبي، بالعربية أو الإنجليزية، ثم اطبعه مباشرة على الورقة المروسة للمركز أو احفظه PDF. عند الطباعة اختر حجم الورق A4 وفعّل «رسومات الخلفية» إن لم تظهر الترويسة. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع.</p><div id="pv"></div>`;
   $('padd').onclick=()=>open();
   $('pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.pr!==undefined)tpPrint(D.items[+b.dataset.pr]);
     if(b.dataset.cp!==undefined){const src=D.items[+b.dataset.cp];const pre=JSON.parse(JSON.stringify(src));delete pre.id;pre.ref=nextRef().ref;pre.date=new Date().toISOString().slice(0,10);open(undefined,pre);toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
