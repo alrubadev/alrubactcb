@@ -67,7 +67,7 @@ export async function onRequest({ request, env, params }) {
           const link = `${new URL(request.url).origin}/c/${encodeURIComponent(r.code)}`;
           const tr = /^ARC-TR-/.test(r.code);
           const hi = tr ? `الأستاذ/ة ${r.name}،\n\nيسعدنا في مركز الربى للتدريب وبناء القدرات أن نشكرك على تقديم البرنامج التدريبي «${r.program}»، وقد أصدرنا لك شهادة تقديم برنامج تدريبي موثقة.` : `${r.name}،\n\nنهنئك على إتمام البرنامج التدريبي «${r.program}» في مركز الربى للتدريب وبناء القدرات، وقد صدرت شهادتك الموثقة.`;
-          mailed = await sendMail(env, { to: r.email, subject: tr ? 'شهادة تقديم برنامج تدريبي - مركز الربى' : 'شهادتك من مركز الربى للتدريب وبناء القدرات', text: `${hi}\n\nرقم التحقق: ${r.code}\nعرض الشهادة وتنزيلها (PDF) والتحقق منها:\n${link}\n\nيمكنك مشاركتها على لينكدإن ومنصات التواصل من الصفحة نفسها.\n\nمع تحيات مركز الربى للتدريب وبناء القدرات\nhttps://alrubactcb.com` });
+          mailed = await sendMail(env, { to: r.email, subject: tr ? 'شهادة تقديم برنامج تدريبي - مركز الربى' : 'شهادتك من مركز الربى للتدريب وبناء القدرات', text: `${hi}\n\nرقم التحقق: ${r.code}\nعرض الشهادة وتنزيلها (PDF) والتحقق منها:\n${link}\n\nيمكنك مشاركتها على لينكدإن ومنصات التواصل من الصفحة نفسها.\n\nمع خالص التحية،` });
         }
         return json({ ok: true, mailed });
       }

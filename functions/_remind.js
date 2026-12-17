@@ -65,7 +65,7 @@ function mail(origin, j) {
     lines = [`نذكّرك بأن برنامج «${j.prog}» الذي سجّلت فيه يبدأ ${n}، يوم ${j.date}.`, `طريقة التنفيذ: ${j.mode} · المدة: ${j.days} أيام.`, 'لأي استفسار راسلنا على info@alrubactcb.com أو عبر واتساب من الموقع.'];
     btn = 'تفاصيل البرنامج'; href = url;
   }
-  const text = `مرحباً ${j.name}،\n\n${lines.join('\n')}\n\n${href}\n\nمركز الربى للتدريب وبناء القدرات`;
+  const text = `مرحباً ${j.name}،\n\n${lines.join('\n')}\n\n${href}`;
   const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:620px;margin:auto;color:#1d2b26;line-height:1.9"><div style="background:#16362d;color:#f5ad48;padding:14px 20px;border-radius:12px 12px 0 0;font-weight:bold">مركز الربى للتدريب وبناء القدرات</div><div style="border:1px solid #e3e7e5;border-top:0;padding:20px;border-radius:0 0 12px 12px"><p>مرحباً ${esc(j.name)}،</p>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}<p style="margin:22px 0"><a href="${esc(href)}" style="background:#f5ad48;color:#16362d;padding:10px 22px;border-radius:8px;text-decoration:none;font-weight:bold">${btn}</a></p><p style="color:#6b7a75;font-size:13px">مركز الربى للتدريب وبناء القدرات · alrubactcb.com</p></div></div>`;
   return { to: j.email, subject, text, html };
 }
