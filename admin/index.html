@@ -724,11 +724,13 @@ function tpHTML(o){const L=o.lang==='en'?'en':'ar',W=TPL[L],E=v=>esc(v||''),org=
 @font-face{font-family:U;src:url(${org}/assets/fonts/ubuntu-arabic-bold.woff2);font-weight:600 900}
 @page{size:A4;margin:0}*{box-sizing:border-box}
 html,body{margin:0;padding:0}body{font-family:U,Tahoma,sans-serif;font-size:10.6pt;line-height:1.7;color:#1d2b27;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#e8ecea}
-.lh{position:fixed;top:0;left:0;width:210mm;height:297mm;z-index:0}
-.sheet{position:relative;width:210mm;margin:0 auto;background:transparent}
-table.pg{width:100%;border-collapse:collapse;position:relative;z-index:1}table.pg>thead td{height:58mm}table.pg>tfoot td{height:31mm}table.pg>tbody>tr>td{padding:0 17mm}
+.page{position:relative;width:210mm;height:297mm;overflow:hidden;background:#fff;break-after:page;page-break-after:always}.page:last-child{break-after:auto;page-break-after:auto}
+.page .bgi{position:absolute;left:0;top:0;width:210mm;height:297mm;z-index:0}
+.page .ct{position:absolute;left:17mm;right:17mm;top:47mm;bottom:31mm;z-index:1;overflow:hidden}.page.p1 .ct{top:57mm}
+#src{position:absolute;left:-10000px;top:0;width:176mm;visibility:hidden}
+.pno{position:absolute;bottom:24.5mm;left:0;right:0;text-align:center;font-size:8.5pt;color:#8a958f;z-index:1;direction:ltr}
 .date{position:absolute;top:43.4mm;z-index:2;font-size:10pt;font-weight:600;color:#1d2b27;direction:ltr;background:#fff;padding:0 1.2mm;line-height:1.4}
-.dln{position:absolute;top:40.99mm;left:0;width:210mm;height:11.29mm;z-index:1}.date.ar{right:28.5mm}.date.en{left:26.5mm}
+.date.ar{right:28.5mm}.date.en{left:26.5mm}
 .meta{display:flex;justify-content:space-between;font-size:10pt;color:#4a5a55;margin:0 0 4mm}
 .to p{margin:0}.to b{font-size:11.5pt}
 .subj{margin:4mm 0 3mm;padding:2mm 4mm;background:#f2eedd;border-inline-start:3pt solid #b8a04a;font-weight:700;color:#0f4c3a}
@@ -745,19 +747,41 @@ table.fi{width:100%;border-collapse:collapse;margin:1mm 0 2mm;font-size:10pt;bre
 .sigb .st{position:absolute;bottom:1mm;inset-inline-end:-6mm;height:27mm;opacity:.9;z-index:1}
 .sigb b{display:block;color:#0f4c3a}.sigb small{color:#5b6b66;font-size:9.5pt}
 .bar{position:fixed;top:8px;inset-inline-start:8px;z-index:9;display:flex;gap:6px}.bar button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #0f4c3a;background:#0f4c3a;color:#fff;cursor:pointer}
-@media screen{.sheet{box-shadow:0 2px 14px #0002;margin:46px auto;background:#fff}.lh{position:absolute;height:100%;min-height:297mm;object-fit:cover;object-position:top;display:none}.sheet{background:#fff url(${org}/assets/letterhead-a4-cont.jpg) top/210mm 297mm repeat-y}}
-@media print{.bar{display:none}body{background:none}}
-</style></head><body><div class="bar"><button onclick="print()">${L==='ar'?'طباعة / حفظ PDF':'Print / Save PDF'}</button></div>
-<img class="lh" src="${org}/assets/letterhead-a4-cont.jpg" alt="">
-<div class="sheet"><img class="dln" src="${org}/assets/letterhead-date.jpg" alt=""><div class="date ar">${E(tpNum(o.date))}</div><div class="date en">${E(tpNum(o.date))}</div>
-<table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>
+@media screen{#pages{padding:46px 0 30px}.page{margin:0 auto 22px;box-shadow:0 2px 14px #0002}.bar button[disabled]{opacity:.55}}
+@media print{.bar{display:none}body{background:none}.page{margin:0;box-shadow:none}}
+</style></head><body><div class="bar"><button id="pbtn" disabled onclick="print()">${L==='ar'?'طباعة / حفظ PDF':'Print / Save PDF'}</button></div>
+<div id="pages"></div>
+<template id="first"><div class="date ar">${E(tpNum(o.date))}</div><div class="date en">${E(tpNum(o.date))}</div></template>
+<div id="src">
 <div class="meta"><span>${W.ref}: <span dir="ltr">${E(o.ref)}</span></span></div>
 <div class="to"><p><b>${W.to}${L==='ar'?' / ':': '}${E(o.org)}</b>${W.resp?` <span style="margin-inline-start:20mm">${W.resp}</span>`:''}</p>${o.att?`<p>${W.att}: ${E(o.att)}</p>`:''}</div>
 <div class="subj">${W.subj}: ${E(o.subj||(WX?(o.fin?WX.subjF:WX.subjD)+' '+title:(o.fin?W.subjF:W.subjD)+(L==='ar'?' «'+title+'»':' “'+title+'”')))}</div>
 <p>${W.greet}</p><p>${E(((WX||W)[o.fin?'introF':'intro'])(title))}</p>
 ${S.map((s,k)=>`<h2><span>${k+1}.</span> ${E(s[0])}</h2>${s[1]}`).join('')}
 <div class="end"><p>${W.close}</p><div class="sig"><div class="sigb"><div class="im">${o.showStamp!==false&&o.stamp?`<img class="st" src="${E(tpAbs(o.stamp))}" alt="">`:''}${o.showSig!==false&&o.sig?`<img class="s" src="${E(tpAbs(o.sig))}" alt="">`:''}</div><b>${E(o.signN)}</b><small>${E(o.signT)}</small><br><small>${W.center}</small></div></div></div>
-</td></tr></tbody></table></div></body></html>`}
+</div>
+<script>(async()=>{const LH1='${org}/assets/letterhead-a4.jpg',LH2='${org}/assets/letterhead-a4-cont.jpg';
+const pre=[LH1,LH2].map(u=>{const i=new Image();i.src=u;return i});const imgs=[...document.querySelectorAll('#src img'),...pre];
+await Promise.all([document.fonts.ready,...imgs.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))]);
+const src=document.getElementById('src'),pages=document.getElementById('pages');let ct;
+const newPage=first=>{const pg=document.createElement('div');pg.className='page'+(first?' p1':'');const im=document.createElement('img');im.className='bgi';im.src=first?LH1:LH2;pg.appendChild(im);
+  if(first)pg.appendChild(document.getElementById('first').content.cloneNode(true));ct=document.createElement('div');ct.className='ct';pg.appendChild(ct);pages.appendChild(pg)};
+const fits=()=>ct.scrollHeight<=ct.clientHeight+1;
+const isList=b=>b.tagName==='UL'||b.tagName==='OL'||b.tagName==='TABLE';
+const items=b=>b.tagName==='TABLE'?(b.tBodies[0]||b):b;
+newPage(true);const queue=[...src.children];
+while(queue.length){const b=queue.shift();ct.appendChild(b);if(fits())continue;
+  let rest=null;
+  if(isList(b)){const body=items(b);const shell=b.cloneNode(false);let rb=shell;
+    if(b.tagName==='TABLE'){if(b.tHead)shell.appendChild(b.tHead.cloneNode(true));rb=document.createElement('tbody');shell.appendChild(rb)}
+    while(!fits()&&body.children.length>1)rb.insertBefore(body.lastElementChild,rb.firstChild);
+    if(fits()&&rb.children.length)rest=shell;else{while(rb.firstChild)body.appendChild(rb.firstChild)}}
+  if(rest){queue.unshift(rest);newPage(false);continue}
+  if(ct.children.length===1){continue}
+  ct.removeChild(b);const carry=[];while(ct.lastElementChild&&ct.lastElementChild.tagName==='H2'){carry.unshift(ct.lastElementChild);ct.removeChild(ct.lastElementChild)}
+  newPage(false);for(const h of carry)ct.appendChild(h);queue.unshift(b)}
+src.remove();const all=[...document.querySelectorAll('.page')];if(all.length>1)all.forEach((p,i)=>{const n=document.createElement('div');n.className='pno';n.textContent=(i+1)+' / '+all.length;p.appendChild(n)});
+await Promise.all([...document.querySelectorAll('.bgi')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));const btn=document.getElementById('pbtn');btn.disabled=false;document.body.dataset.ready='1'})();<\/script></body></html>`}
 
 /* عروض تصميم المواقع الإلكترونية (تستخدم نفس الترويسة والتوقيع والعرض المالي) */
 const WPDEF={
