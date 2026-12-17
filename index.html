@@ -1882,12 +1882,12 @@ function deskPlace(){const d=$('deskq'),im=document.querySelector('#top .pic'),h
   const R=im.getBoundingClientRect(),HR=hero.getBoundingClientRect(),W=R.width,H=R.height,s=Math.max(W/DQ.iw,H/DQ.ih);
   const op=getComputedStyle(im).objectPosition.split(/\s+/).map(v=>/%$/.test(v)?parseFloat(v)/100:v==='left'||v==='top'?0:v==='right'||v==='bottom'?1:.5);
   const ox=(W-DQ.iw*s)*op[0],oy=(H-DQ.ih*s)*(op[1]??.5),P=([x,y])=>[R.left-HR.left+ox+x*s,R.top-HR.top+oy+y*s];
-  let [ax,ay]=P(DQ.A),[bx,by]=P(DQ.B);const ang=Math.atan2(by-ay,bx-ax);
+  let [ax,ay]=P(DQ.A),[bx,by]=P(DQ.B);ay=by=(ay+by)/2;const ang=0;
   // إن خرج أحد الطرفين عن الشاشة نقصّ المسار عند حافتها
   const k=(x)=>(x-ax)/(bx-ax);if(ax<4){const t=k(4);ay+=t*(by-ay);ax=4}if(bx>HR.width-4){const t=k(HR.width-4);by=ay+t*(by-ay);bx=HR.width-4}
   const L=Math.hypot(bx-ax,by-ay),fs=Math.max(12,Math.min(22,27*s)),h=Math.round(fs*1.9);
   if(L<120){d.style.display='none';return}d.style.display='';
-  Object.assign(d.style,{left:ax+'px',top:(ay-h/2)+'px',width:L+'px',height:h+'px',fontSize:fs+'px',transform:`rotate(${ang}rad)`});
+  Object.assign(d.style,{left:ax+'px',top:(ay-h/2)+'px',width:L+'px',height:h+'px',fontSize:fs+'px',transform:'none'});
   const t=$('dqt'),tw=t.scrollWidth,key=[Math.round(L),Math.round(tw)].join();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){if(DQ.anim)DQ.anim.cancel();return}
   if(DQ.key===key&&DQ.anim)return;DQ.key=key;if(DQ.anim)DQ.anim.cancel();
