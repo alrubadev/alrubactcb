@@ -630,26 +630,39 @@ V.dues=async()=>{DATA.DUES=DATA.DUES&&typeof DATA.DUES==='object'?DATA.DUES:{};i
 const TPM={ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
 const tpD=(s,L)=>{if(!s)return '';const d=new Date(s+'T00:00');if(isNaN(d))return s;return `${d.getDate()} ${TPM[L][d.getMonth()]} ${d.getFullYear()}`};
 const tpNum=s=>{if(!s)return '';const d=new Date(s+'T00:00');if(isNaN(d))return s;return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
-const tpLines=v=>String(v||'').split('\n').map(x=>x.replace(/^[\s\-•*·\d.)]+/,'').trim()).filter(Boolean);
+const tpLines=v=>String(v||'').split('\n').map(x=>x.replace(/^\s*(?:[-•*·]|\d{1,2}[.)])\s+/,'').trim()).filter(Boolean);
 const TPDEF={
   ar:{meth:'محاضرات تفاعلية قصيرة، ونقاشات جماعية، وتمارين وتطبيقات عملية، ودراسات حالة من بيئة العمل، مع تقييم قبلي وبعدي لقياس أثر التدريب.',
       incl:'المادة التدريبية (مطبوعة وإلكترونية)\nشهادات حضور معتمدة من المركز\nتقييم قبلي وبعدي للمشاركين\nتقرير ختامي عن تنفيذ البرنامج ونتائج التقييم',
-      valid:'هذا العرض ساري لمدة 30 يوماً من تاريخه، والمواعيد قابلة للتعديل بالتنسيق بين الطرفين.',signT:'المدير العام والمؤسس'},
+      valid:'هذا العرض ساري لمدة 30 يوماً من تاريخه، والمواعيد قابلة للتعديل بالتنسيق بين الطرفين.',signT:'المدير العام والمؤسس',
+      cur:'ريال سعودي',fitem:'رسوم المشاركة في البرنامج (للمشارك الواحد)',pay:'50% من قيمة العرض عند اعتماده وإصدار أمر التنفيذ\n50% المتبقية خلال 7 أيام من انتهاء البرنامج وتسليم التقرير الختامي',paym:'تحويل بنكي إلى حساب المركز، وتُصدر فاتورة بكل دفعة.'},
   en:{meth:'Short interactive lectures, group discussions, hands-on exercises and workplace case studies, with pre- and post-assessment to measure the impact of the training.',
       incl:'Training materials (printed and electronic)\nCertificates of attendance issued by the Center\nPre- and post-assessment of participants\nA final report on delivery and assessment results',
-      valid:'This proposal is valid for 30 days from its date; dates can be adjusted in coordination between both parties.',signT:'General Manager & Founder'}};
+      valid:'This proposal is valid for 30 days from its date; dates can be adjusted in coordination between both parties.',signT:'General Manager & Founder',
+      cur:'SAR',fitem:'Programme fee (per participant)',pay:'50% of the proposal value on approval and issue of the purchase order\n50% balance within 7 days of programme completion and delivery of the final report',paym:'Bank transfer to the Center\'s account; an invoice is issued for each payment.'}};
 const TPL={ar:{ref:'الرقم',to:'السادة',resp:'المحترمين',att:'عناية',subj:'الموضوع',subjD:'عرض فني لتنفيذ برنامج',greet:'السلام عليكم ورحمة الله وبركاته،',
     intro:x=>`يسر مركز الربى للتدريب وبناء القدرات أن يتقدم إليكم بالعرض الفني لتنفيذ برنامج «${x}»، وفق التفاصيل التالية:`,
-    s:['نبذة عن البرنامج','الفئة المستهدفة','أهداف البرنامج','محاور البرنامج','المخرجات المتوقعة','بيانات التنفيذ','المدرب','منهجية التدريب','يشمل العرض','ملاحظات'],
+    s:['نبذة عن البرنامج','الفئة المستهدفة','أهداف البرنامج','محاور البرنامج','المخرجات المتوقعة','بيانات التنفيذ','المدرب','منهجية التدريب','يشمل العرض','العرض المالي','شروط الدفع','طريقة الدفع','ملاحظات'],subjF:'عرض فني ومالي لتنفيذ برنامج',introF:x=>`يسر مركز الربى للتدريب وبناء القدرات أن يتقدم إليكم بالعرض الفني والمالي لتنفيذ برنامج «${x}»، وفق التفاصيل التالية:`,
+    fi:['البند','العدد','سعر الوحدة','الإجمالي'],sub:'المجموع',disc:'الخصم',vat:p=>`ضريبة القيمة المضافة (${p}%)`,tot:'الإجمالي النهائي',words:'المبلغ كتابة',
     per:'الفترة',from:'من',to2:'إلى',dur:'المدة',days:n=>`${n} ${n>2&&n<11?'أيام':'يوماً'}`.replace(/^1 يوماً$/,'يوم واحد').replace(/^2 يوماً$/,'يومان'),hrs:n=>`${n} ساعة تدريبية`,daily:'التوقيت اليومي',venue:'مكان التنفيذ',n:'عدد المشاركين',nv:n=>`حتى ${n} مشاركاً`,tr:'المدرب',lang:'لغة التدريب',
     close:'وتفضلوا بقبول فائق الاحترام والتقدير،',center:'مركز الربى للتدريب وبناء القدرات'},
   en:{ref:'Ref.',to:'To',resp:'',att:'Attn.',subj:'Subject',subjD:'Technical proposal for the programme',greet:'Dear Sir/Madam,',
     intro:x=>`Al-Ruba Center for Training & Capacity Building is pleased to submit its technical proposal for delivering the programme “${x}”, as detailed below:`,
-    s:['Programme overview','Target audience','Objectives','Programme content','Expected outcomes','Delivery details','Trainer','Training methodology','The proposal includes','Notes'],
+    s:['Programme overview','Target audience','Objectives','Programme content','Expected outcomes','Delivery details','Trainer','Training methodology','The proposal includes','Financial proposal','Payment terms','Payment method','Notes'],subjF:'Technical and financial proposal for the programme',introF:x=>`Al-Ruba Center for Training & Capacity Building is pleased to submit its technical and financial proposal for delivering the programme “${x}”, as detailed below:`,
+    fi:['Item','Qty','Unit price','Amount'],sub:'Subtotal',disc:'Discount',vat:p=>`VAT (${p}%)`,tot:'Total',words:'Amount in words',
     per:'Period',from:'From',to2:'to',dur:'Duration',days:n=>`${n} day${n==1?'':'s'}`,hrs:n=>`${n} training hours`,daily:'Daily schedule',venue:'Venue',n:'Participants',nv:n=>`Up to ${n} participants`,tr:'Trainer',lang:'Language of delivery',
     close:'Yours sincerely,',center:'Al-Ruba Center for Training & Capacity Building'}};
 const tpModes=()=>[...Object.entries((META&&META.MODES)||{}).map(([k,v])=>[k,v[0]]),['x','أخرى (اكتبها في خانة المكان)']];
 
+const tpN=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isFinite(n)?n:0};
+const tpMoney=v=>(Math.round(tpN(v)*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
+function tpCalc(o){const it=(o.fitems||[]).filter(x=>x&&String(x.d||'').trim()).map(x=>({d:x.d,q:String(x.q??'').trim()===''?1:tpN(x.q),u:tpN(x.u)}));it.forEach(x=>x.a=Math.round(x.q*x.u*100)/100);
+  const sub=it.reduce((s,x)=>s+x.a,0),disc=Math.min(tpN(o.disc),sub),vat=tpN(o.vat),vatA=Math.round((sub-disc)*vat)/100;return {it,sub,disc,vat,vatA,tot:Math.round((sub-disc+vatA)*100)/100}}
+function tpFin(o,W){const c=tpCalc(o);if(!c.it.length)return '';const E=v=>esc(v||''),cur=o.cur?` ${E(o.cur)}`:'';
+  return `<table class="fi"><thead><tr><th>${W.fi[0]}</th><th style="text-align:center">${W.fi[1]}</th><th style="text-align:center">${W.fi[2]}</th><th style="text-align:center">${W.fi[3]}</th></tr></thead><tbody>
+  ${c.it.map(x=>`<tr><td>${E(x.d)}</td><td class="n">${x.q}</td><td class="n">${tpMoney(x.u)}</td><td class="n">${tpMoney(x.a)}</td></tr>`).join('')}
+  ${c.disc||c.vat?`<tr class="t"><td colspan="3">${W.sub}</td><td class="n">${tpMoney(c.sub)}</td></tr>`:''}${c.disc?`<tr class="t"><td colspan="3">${W.disc}</td><td class="n">− ${tpMoney(c.disc)}</td></tr>`:''}${c.vat?`<tr class="t"><td colspan="3">${W.vat(c.vat)}</td><td class="n">${tpMoney(c.vatA)}</td></tr>`:''}
+  <tr class="g"><td colspan="3">${W.tot}</td><td class="n">${tpMoney(c.tot)}${cur}</td></tr></tbody></table>${String(o.words||'').trim()?`<p class="wd"><b>${W.words}:</b> ${E(o.words)}</p>`:''}`}
 function tpHTML(o){const L=o.lang==='en'?'en':'ar',W=TPL[L],E=v=>esc(v||''),org=location.origin;
   const list=v=>{const a=tpLines(v);return a.length?`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''};
   const para=v=>String(v||'').trim()?String(v).trim().split(/\n{2,}/).map(p=>`<p>${E(p).replace(/\n/g,'<br>')}</p>`).join(''):'';
@@ -660,7 +673,7 @@ function tpHTML(o){const L=o.lang==='en'?'en':'ar',W=TPL[L],E=v=>esc(v||''),org=
   const S=[[W.s[0],para(o.intro)],[W.s[1],para(o.aud)],[W.s[2],list(o.obj)],[W.s[3],list(o.ax)],[W.s[4],list(o.out)],
     [W.s[5],rows.length?`<table class="kv">${rows.map(r=>`<tr><th>${E(r[0])}</th><td>${E(r[1])}</td></tr>`).join('')}</table>`:''],
     [W.s[6],o.trn||o.trbio?`${o.trn?`<p><b>${E(o.trn)}</b>${o.trt?` – ${E(o.trt)}`:''}</p>`:''}${para(o.trbio)}`:''],
-    [W.s[7],para(o.meth)],[W.s[8],list(o.incl)],[W.s[9],para([o.valid,o.notes].filter(x=>String(x||'').trim()).join('\n\n'))]].filter(s=>s[1]);
+    [W.s[7],para(o.meth)],[W.s[8],list(o.incl)],...(o.fin?[[W.s[9],tpFin(o,W)],[W.s[10],list(o.pay)],[W.s[11],para(o.paym)]]:[]),[W.s[12],para([o.valid,o.notes].filter(x=>String(x||'').trim()).join('\n\n'))]].filter(s=>s[1]);
   const title=o.title||'';
   return `<!doctype html><html lang="${L}" dir="${L==='ar'?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${E(o.ref)} – ${E(o.org)}</title><style>
 @font-face{font-family:U;src:url(${org}/assets/fonts/ubuntu-arabic-regular.woff2);font-weight:100 599}
@@ -681,6 +694,7 @@ h2 span{display:inline-block;min-width:6mm;color:#b8902a}
 ul{margin:0 0 2mm;padding-inline-start:6mm}li{margin:0 0 1mm;text-align:justify;text-align-last:start}
 table.kv{width:100%;border-collapse:collapse;margin:1mm 0 2mm;font-size:10pt}table.kv th{width:34%;text-align:start;background:#0f4c3a;color:#fff;font-weight:600;padding:1.6mm 3mm;border:.6pt solid #0f4c3a}
 table.kv td{padding:1.6mm 3mm;border:.6pt solid #cfd8d4}table.kv tr{break-inside:avoid}
+table.fi{width:100%;border-collapse:collapse;margin:1mm 0 2mm;font-size:10pt;break-inside:avoid}table.fi th{background:#0f4c3a;color:#fff;font-weight:600;padding:1.6mm 3mm;text-align:start;border:.6pt solid #0f4c3a}table.fi td{padding:1.6mm 3mm;border:.6pt solid #cfd8d4}table.fi td.n{text-align:center;white-space:nowrap;direction:ltr}table.fi tr.t td{background:#f2eedd;font-weight:600}table.fi tr.g td{background:#0f4c3a14;font-weight:700;color:#0f4c3a;font-size:10.8pt}.wd{margin-top:-.5mm;font-size:10pt}
 .end{break-inside:avoid;margin-top:5mm}.sig{display:flex;justify-content:${L==='ar'?'flex-end':'flex-start'};margin-top:3mm}
 .sigb{position:relative;width:84mm;text-align:center;min-height:30mm}.sigb .im{position:relative;height:24mm;margin-bottom:1mm}
 .sigb .s{position:absolute;inset-inline:0;margin:auto;bottom:0;max-height:22mm;max-width:52mm;z-index:2}
@@ -695,8 +709,8 @@ table.kv td{padding:1.6mm 3mm;border:.6pt solid #cfd8d4}table.kv tr{break-inside
 <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>
 <div class="meta"><span>${W.ref}: <span dir="ltr">${E(o.ref)}</span></span></div>
 <div class="to"><p><b>${W.to}${L==='ar'?' / ':': '}${E(o.org)}</b>${W.resp?` <span style="margin-inline-start:20mm">${W.resp}</span>`:''}</p>${o.att?`<p>${W.att}: ${E(o.att)}</p>`:''}</div>
-<div class="subj">${W.subj}: ${E(o.subj||(W.subjD+(L==='ar'?' «'+title+'»':' “'+title+'”')))}</div>
-<p>${W.greet}</p><p>${E(W.intro(title))}</p>
+<div class="subj">${W.subj}: ${E(o.subj||((o.fin?W.subjF:W.subjD)+(L==='ar'?' «'+title+'»':' “'+title+'”')))}</div>
+<p>${W.greet}</p><p>${E((o.fin?W.introF:W.intro)(title))}</p>
 ${S.map((s,k)=>`<h2><span>${k+1}.</span> ${E(s[0])}</h2>${s[1]}`).join('')}
 <div class="end"><p>${W.close}</p><div class="sig"><div class="sigb"><div class="im">${o.showStamp!==false&&o.stamp?`<img class="st" src="${E(o.stamp)}" alt="">`:''}${o.showSig!==false&&o.sig?`<img class="s" src="${E(o.sig)}" alt="">`:''}</div><b>${E(o.signN)}</b><small>${E(o.signT)}</small><br><small>${W.center}</small></div></div></div>
 </td></tr></tbody></table></div></body></html>`}
@@ -724,6 +738,13 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
     {k:'tr',l:'المدرب',t:'select',o:trOpts,empty:'— بدون / اكتب الاسم —'},{k:'trn',l:'اسم المدرب كما يظهر في الخطاب',t:'text'},{k:'trt',l:'صفة المدرب',t:'text'},{k:'trbio',l:'نبذة عن المدرب',t:'area',r:3},
     {k:'s4',l:'تفاصيل العرض',t:'sep'},
     {k:'meth',l:'منهجية التدريب',t:'area',r:3},{k:'incl',l:'يشمل العرض (بند في كل سطر)',t:'area',r:4},{k:'valid',l:'صلاحية العرض',t:'area',r:2},{k:'notes',l:'ملاحظات إضافية (اختياري)',t:'area',r:2},
+    {k:'s6',l:'العرض المالي',t:'sep',h:'فعّل الخيار ليظهر في الخطاب قسم «العرض المالي» مع شروط الدفع وطريقته، ويتغيّر الموضوع إلى «عرض فني ومالي». تُحسب الإجماليات تلقائياً.'},
+    {k:'fin',l:'تضمين العرض المالي في الخطاب',t:'check'},{k:'cur',l:'العملة',t:'text',h:'مثل: ريال سعودي، دولار أمريكي، جنيه سوداني'},
+    {k:'fitems',l:'بنود التسعير',t:'rows',add:'إضافة بند',cols:[{k:'d',ph:'البند، مثل: رسوم المشاركة للمشارك الواحد'},{k:'q',type:'number',ph:'العدد',w:'90px'},{k:'u',type:'number',ph:'سعر الوحدة',w:'130px'}]},
+    {k:'disc',l:'الخصم (مبلغ)',t:'num',h:'اختياري'},{k:'vat',l:'ضريبة القيمة المضافة %',t:'num',h:'مثل 15، أو اتركه فارغاً إن لم تنطبق'},
+    {k:'fcalc',l:'الإجمالي',t:'sep',h:'…'},
+    {k:'words',l:'المبلغ الإجمالي كتابةً (اختياري)',t:'text',w:1,h:'مثل: فقط اثنا عشر ألف ريال سعودي لا غير'},
+    {k:'pay',l:'شروط الدفع (شرط في كل سطر)',t:'area',r:3},{k:'paym',l:'طريقة الدفع وبيانات الحساب البنكي',t:'area',r:3,h:'تُحفظ لتظهر تلقائياً في العروض القادمة'},
     {k:'s5',l:'التوقيع والختم',t:'sep',h:'يُفرَّغ لون خلفية الصورة تلقائياً عند الرفع. يُحفظ آخر توقيع وختم لاستخدامهما في العروض القادمة.'},
     {k:'signN',l:'اسم الموقّع',t:'text'},{k:'signT',l:'صفة الموقّع',t:'text'},
     {k:'sig',l:'توقيع إدارة المركز',t:'image',folder:'signatures'},{k:'showSig',l:'إظهار التوقيع في الخطاب',t:'check'},
@@ -731,7 +752,7 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
   const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');
   const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
   const blank=()=>{const r=nextRef();const L='ar';return {lang:L,ref:r.ref,date:new Date().toISOString().slice(0,10),org:'',att:'',prog:'',title:'',subj:'',intro:'',aud:'',obj:'',ax:'',out:'',d1:'',d2:'',days:'',hours:'',daily:'',mode:'s',venue:'',n:'',tlang:'العربية',tr:'',trn:'',trt:'',trbio:'',
-    meth:TPDEF.ar.meth,incl:TPDEF.ar.incl,valid:TPDEF.ar.valid,notes:'',signN:sg('ar').n,signT:sg('ar').t,sig:D.cfg.sig||'',stamp:D.cfg.stamp||'',showSig:true,showStamp:true}};
+    meth:TPDEF.ar.meth,incl:TPDEF.ar.incl,valid:TPDEF.ar.valid,notes:'',signN:sg('ar').n,signT:sg('ar').t,fin:false,cur:D.cfg.cur||TPDEF.ar.cur,fitems:[{d:TPDEF.ar.fitem,q:'',u:''}],disc:'',vat:D.cfg.vat??'',words:'',pay:TPDEF.ar.pay,paym:D.cfg.paym||TPDEF.ar.paym,sig:D.cfg.sig||'',stamp:D.cfg.stamp||'',showSig:true,showStamp:true}};
   const fillProg=(box,L)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);const i=g('prog').value;if(i==='')return;const p=DATA.P[+i],d=(DATA.PD||{})[i]||{},li=L==='en'?1:0;if(!p)return;
     g('title').value=L==='en'?p[4]:p[3];g('ax').value=(d.ax||[]).map(x=>x[li]).join('\n');g('out').value=(d.out||[]).map(x=>x[li]).join('\n');
     if(d.h){g('days').value=d.h[0]||'';g('hours').value=d.h[1]||''}
@@ -740,21 +761,27 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
     g('obj').value=[L==='en'?`Develop participants' knowledge and skills in ${p[4]}, reflected in their performance at work.`:`تطوير معارف المشاركين ومهاراتهم في ${p[3]} بما ينعكس على أدائهم في بيئة العمل.`,...(d.ax||[]).map(x=>(L==='en'?'Master ':'إتقان ')+String(x[li]).replace(/^./,c=>L==='en'?c.toLowerCase():c))].join('\n')};
   const fillTr=(box,L)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);const t=(DATA.T||[]).find(x=>x.s===g('tr').value);if(!t)return;const li=L==='en'?1:0;g('trn').value=(t.n||[])[li]||'';g('trt').value=(t.r||[])[li]||'';g('trbio').value=(t.sum||[])[li]||''};
   const setLang=(box,L,prev)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);
-    for(const k of ['meth','incl','valid'])if(!g(k).value.trim()||g(k).value.trim()===TPDEF[prev][k])g(k).value=TPDEF[L][k];
+    {const f=box.querySelector('[data-list="fitems"] [data-c="d"]');if(f&&(!f.value.trim()||f.value.trim()===TPDEF[prev].fitem))f.value=TPDEF[L].fitem}
+    for(const k of ['meth','incl','valid','cur','pay','paym'])if(!g(k).value.trim()||g(k).value.trim()===TPDEF[prev][k])g(k).value=TPDEF[L][k];
     if(!g('signT').value.trim()||g('signT').value.trim()===sg(prev).t)g('signT').value=sg(L).t;
     if(!g('signN').value.trim()||g('signN').value.trim()===sg(prev).n)g('signN').value=sg(L).n;
     const tl=g('tlang');if(!tl.value.trim()||tl.value===(prev==='en'?'English':'العربية'))tl.value=L==='en'?'English':'العربية';
     fillProg(box,L);fillTr(box,L)};
-  const open=i=>{const e=i===undefined?null:D.items[i];const v={...blank(),...(e||{})};let fresh=null;
+  const open=(i,pre)=>{const e=i===undefined?null:D.items[i];const v={...blank(),...(e||pre||{})};let fresh=null;
     editor(e?'تعديل عرض فني':'عرض فني جديد',fields,v,async o=>{if(!o.org)throw new Error('اكتب اسم الجهة');if(!o.title)throw new Error('اكتب اسم البرنامج أو اختره من القائمة');
-        const rec={...o};for(const k of ['s0','s1','s2','s3','s4','s5'])delete rec[k];rec.id=e?.id||('p'+Date.now().toString(36));
+        const rec={...o};for(const k of ['s0','s1','s2','s3','s4','s5','s6','fcalc'])delete rec[k];rec.id=e?.id||('p'+Date.now().toString(36));
         if(e)D.items[i]=rec;else{D.items.unshift(rec);const r=nextRef();if(rec.ref===r.ref){D.cfg.seq=r.n;D.cfg.seqY=r.y}}
-        D.cfg.sign=D.cfg.sign||{};D.cfg.sign[o.lang==='en'?'en':'ar']={n:o.signN,t:o.signT};Object.assign(D.cfg,{sig:o.sig,stamp:o.stamp});await persist();draw();if(fresh)tpPrint(rec)},
+        D.cfg.sign=D.cfg.sign||{};D.cfg.sign[o.lang==='en'?'en':'ar']={n:o.signN,t:o.signT};Object.assign(D.cfg,{sig:o.sig,stamp:o.stamp,vat:o.vat});if(o.fin){if(o.paym&&o.paym!==TPDEF[o.lang==='en'?'en':'ar'].paym)D.cfg.paym=o.paym;if(o.lang!=='en')D.cfg.cur=o.cur}await persist();draw();if(fresh)tpPrint(rec)},
       e?{label:'حذف العرض',confirm:'حذف هذا العرض نهائياً؟',fn:async()=>{D.items.splice(i,1);await persist('تم الحذف');draw()}}:null);
     const box=$('dlg').querySelector('form'),g=k=>box.querySelector(`[data-k="${k}"]`);
     const sb=box.querySelector('[type=submit]');sb.textContent='حفظ';const pb=document.createElement('button');pb.type='button';pb.className='btn o';pb.textContent='حفظ ومعاينة للطباعة';sb.after(pb);
     pb.onclick=()=>{fresh=1;sb.click()};
-    let prevL=g('lang').value;g('lang').addEventListener('change',()=>{const L=g('lang').value;setLang(box,L,prevL);prevL=L});
+    const fc=[...box.querySelectorAll('.sep')].find(x=>x.querySelector('b')?.textContent==='الإجمالي');
+    const finShow=()=>{const on=g('fin').checked;let el=g('fin').closest('.f').nextElementSibling;while(el&&!(el.classList.contains('sep')&&el.querySelector('b')?.textContent==='التوقيع والختم')){el.style.display=on?'':'none';el=el.nextElementSibling}};
+    const calc=()=>{const o=readForm(box,fields),c=tpCalc(o);fc.innerHTML=`<b>الإجمالي</b><div class="card" style="margin-top:6px;display:flex;gap:18px;flex-wrap:wrap"><span>المجموع: <b>${tpMoney(c.sub)}</b></span>${c.disc?`<span>الخصم: <b>${tpMoney(c.disc)}</b></span>`:''}${c.vatA?`<span>الضريبة: <b>${tpMoney(c.vatA)}</b></span>`:''}<span>الإجمالي النهائي: <b style="color:var(--g)">${tpMoney(c.tot)} ${esc(o.cur||'')}</b></span></div>`};
+    g('fin').addEventListener('change',finShow);finShow();box.addEventListener('input',calc);box.addEventListener('click',()=>setTimeout(calc,0));calc();
+    const dirs=()=>{const L=g('lang').value;box.querySelectorAll('textarea,input[type=text]:not([dir=ltr]),[data-list=fitems] [data-c=d]').forEach(el=>{if(!el.closest('.img'))el.dir=L==='en'?'ltr':'rtl'})};
+    let prevL=g('lang').value;g('lang').addEventListener('change',()=>{const L=g('lang').value;setLang(box,L,prevL);prevL=L;dirs()});dirs();box.addEventListener('click',e=>{if(e.target.dataset.add)setTimeout(dirs,0)});
     g('prog').addEventListener('change',()=>fillProg(box,g('lang').value));g('tr').addEventListener('change',()=>fillTr(box,g('lang').value));
     box.addEventListener('change',async ev=>{const inp=ev.target;if(!(inp.dataset.up==='sig'||inp.dataset.up==='stamp'))return;ev.stopImmediatePropagation();ev.stopPropagation();
       const fl=inp.files[0];if(!fl)return;toast('جارٍ تفريغ الخلفية والرفع…');
@@ -764,8 +791,7 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
   $('main').innerHTML=head('العروض الفنية للشركات',`<button class="btn o" id="padd">+ عرض فني جديد</button>`)+`<p class="note">جهّز عرضاً فنياً لبرنامج تدريبي، بالعربية أو الإنجليزية، ثم اطبعه مباشرة على الورقة المروسة للمركز أو احفظه PDF. عند الطباعة اختر حجم الورق A4 وفعّل «رسومات الخلفية» إن لم تظهر الترويسة. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع.</p><div id="pv"></div>`;
   $('padd').onclick=()=>open();
   $('pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.pr!==undefined)tpPrint(D.items[+b.dataset.pr]);
-    if(b.dataset.cp!==undefined){const src=D.items[+b.dataset.cp],r=nextRef();open();const box=$('dlg').querySelector('form');for(const[k,v]of Object.entries(src)){const el=box.querySelector(`[data-k="${k}"]`);if(!el||['ref','date','id'].includes(k))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}
-      const pv=k=>{const p=box.querySelector(`[data-prev="${k}"]`);if(p)p.src=src[k]||''};pv('sig');pv('stamp');toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
+    if(b.dataset.cp!==undefined){const src=D.items[+b.dataset.cp];const pre=JSON.parse(JSON.stringify(src));delete pre.id;pre.ref=nextRef().ref;pre.date=new Date().toISOString().slice(0,10);open(undefined,pre);toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
   draw()};
 
 /* أعضاء الموقع */
