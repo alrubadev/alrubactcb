@@ -113,7 +113,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const b=e
 async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
-  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ','CERTTPL','DUES'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
+  for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ','CERTTPL','DUES','PROPS'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
   if(!DATA.FEAT)DATA.FEAT={mode:'auto'};for(const k of ['PARTNERS','STORIES','FAQ'])if(!Array.isArray(DATA[k]))DATA[k]=[];if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(schAdd(DATA.SCH,(DEF.SCH||{}).sc))setTimeout(()=>save(['SCH']).catch(()=>{}),1500);if(Array.isArray(DATA.T)&&DEF.T){const g=DATA.T.find(y=>y&&y.s==='sayaf-elawad'),d=DEF.T.find(y=>y.s==='sayaf-elawad');if(g&&d&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=JSON.parse(JSON.stringify(d.job));if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=[...d.sum]}}if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});DATA.POSTS.forEach(p=>{const d=p&&p.au===undefined&&DEF.POSTS.find(q=>q.s===p.s&&q.au);if(d)p.au=d.au});[['design-of-experiments-mineral-processing','gold-extraction-method-factors'],['lockout-tagout-basics','crushing-size-reduction']].forEach(([o,n])=>{const F=DEF.POSTS.find(y=>y.s===n),oi=DATA.POSTS.findIndex(y=>y&&y.s===o);if(F&&oi>-1&&!DATA.POSTS.some(y=>y&&y.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))})}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
@@ -191,7 +191,7 @@ async function uploadFile(file,folder){
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية'],['dues','مستحقات المدربين'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['reminders','التذكيرات التلقائية'],['reviews','التقييمات','pendingReviews'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['done','البرامج المنفذة'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية والعروض'],['dues','مستحقات المدربين'],['props','العروض الفنية للشركات'],['g','محتوى الموقع'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['courses','الكورسات المسجلة'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
 function nav(){$('nav').innerHTML=NAV.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
@@ -624,6 +624,148 @@ V.dues=async()=>{DATA.DUES=DATA.DUES&&typeof DATA.DUES==='object'?DATA.DUES:{};i
   $('dadd').onclick=()=>open();$('dcfg').onclick=settings;$('dcsv').onclick=()=>{const L=rows();if(!L.length)return toast('لا توجد قيود للتنزيل',1);csv(L)};
   $('ftr').onchange=e=>{fTr=e.target.value;draw()};$('ffrom').onchange=e=>{fFrom=e.target.value;draw()};$('fto').onchange=e=>{fTo=e.target.value;draw()};$('fst').onchange=e=>{fSt=e.target.value;draw()};
   $('dv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.st!==undefined)statement(b.dataset.st)};
+  draw()};
+
+/* العروض الفنية للشركات: تُطبع على الورقة المروسة (خاص بالإدارة) */
+const TPM={ar:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const tpD=(s,L)=>{if(!s)return '';const d=new Date(s+'T00:00');if(isNaN(d))return s;return `${d.getDate()} ${TPM[L][d.getMonth()]} ${d.getFullYear()}`};
+const tpNum=s=>{if(!s)return '';const d=new Date(s+'T00:00');if(isNaN(d))return s;return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
+const tpLines=v=>String(v||'').split('\n').map(x=>x.replace(/^[\s\-•*·\d.)]+/,'').trim()).filter(Boolean);
+const TPDEF={
+  ar:{meth:'محاضرات تفاعلية قصيرة، ونقاشات جماعية، وتمارين وتطبيقات عملية، ودراسات حالة من بيئة العمل، مع تقييم قبلي وبعدي لقياس أثر التدريب.',
+      incl:'المادة التدريبية (مطبوعة وإلكترونية)\nشهادات حضور معتمدة من المركز\nتقييم قبلي وبعدي للمشاركين\nتقرير ختامي عن تنفيذ البرنامج ونتائج التقييم',
+      valid:'هذا العرض ساري لمدة 30 يوماً من تاريخه، والمواعيد قابلة للتعديل بالتنسيق بين الطرفين.',signT:'المدير العام والمؤسس'},
+  en:{meth:'Short interactive lectures, group discussions, hands-on exercises and workplace case studies, with pre- and post-assessment to measure the impact of the training.',
+      incl:'Training materials (printed and electronic)\nCertificates of attendance issued by the Center\nPre- and post-assessment of participants\nA final report on delivery and assessment results',
+      valid:'This proposal is valid for 30 days from its date; dates can be adjusted in coordination between both parties.',signT:'General Manager & Founder'}};
+const TPL={ar:{ref:'الرقم',to:'السادة',resp:'المحترمين',att:'عناية',subj:'الموضوع',subjD:'عرض فني لتنفيذ برنامج',greet:'السلام عليكم ورحمة الله وبركاته،',
+    intro:x=>`يسر مركز الربى للتدريب وبناء القدرات أن يتقدم إليكم بالعرض الفني لتنفيذ برنامج «${x}»، وفق التفاصيل التالية:`,
+    s:['نبذة عن البرنامج','الفئة المستهدفة','أهداف البرنامج','محاور البرنامج','المخرجات المتوقعة','بيانات التنفيذ','المدرب','منهجية التدريب','يشمل العرض','ملاحظات'],
+    per:'الفترة',from:'من',to2:'إلى',dur:'المدة',days:n=>`${n} ${n>2&&n<11?'أيام':'يوماً'}`.replace(/^1 يوماً$/,'يوم واحد').replace(/^2 يوماً$/,'يومان'),hrs:n=>`${n} ساعة تدريبية`,daily:'التوقيت اليومي',venue:'مكان التنفيذ',n:'عدد المشاركين',nv:n=>`حتى ${n} مشاركاً`,tr:'المدرب',lang:'لغة التدريب',
+    close:'وتفضلوا بقبول فائق الاحترام والتقدير،',center:'مركز الربى للتدريب وبناء القدرات'},
+  en:{ref:'Ref.',to:'To',resp:'',att:'Attn.',subj:'Subject',subjD:'Technical proposal for the programme',greet:'Dear Sir/Madam,',
+    intro:x=>`Al-Ruba Center for Training & Capacity Building is pleased to submit its technical proposal for delivering the programme “${x}”, as detailed below:`,
+    s:['Programme overview','Target audience','Objectives','Programme content','Expected outcomes','Delivery details','Trainer','Training methodology','The proposal includes','Notes'],
+    per:'Period',from:'From',to2:'to',dur:'Duration',days:n=>`${n} day${n==1?'':'s'}`,hrs:n=>`${n} training hours`,daily:'Daily schedule',venue:'Venue',n:'Participants',nv:n=>`Up to ${n} participants`,tr:'Trainer',lang:'Language of delivery',
+    close:'Yours sincerely,',center:'Al-Ruba Center for Training & Capacity Building'}};
+const tpModes=()=>[...Object.entries((META&&META.MODES)||{}).map(([k,v])=>[k,v[0]]),['x','أخرى (اكتبها في خانة المكان)']];
+
+function tpHTML(o){const L=o.lang==='en'?'en':'ar',W=TPL[L],E=v=>esc(v||''),org=location.origin;
+  const list=v=>{const a=tpLines(v);return a.length?`<ul>${a.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''};
+  const para=v=>String(v||'').trim()?String(v).trim().split(/\n{2,}/).map(p=>`<p>${E(p).replace(/\n/g,'<br>')}</p>`).join(''):'';
+  const modeTxt=o.mode&&o.mode!=='x'&&META.MODES&&META.MODES[o.mode]?META.MODES[o.mode][L==='ar'?0:1]:'';
+  const venue=[modeTxt,o.venue].filter(Boolean).join(L==='ar'?' – ':' – ');
+  const rows=[[W.per,o.d1?(o.d2&&o.d2!==o.d1?`${W.from} ${tpD(o.d1,L)} ${W.to2} ${tpD(o.d2,L)}`:tpD(o.d1,L)):''],
+    [W.dur,[+o.days?W.days(+o.days):'',+o.hours?W.hrs(+o.hours):''].filter(Boolean).join(' · ')],[W.daily,o.daily],[W.venue,venue],[W.n,+o.n?W.nv(+o.n):o.n],[W.tr,o.trn],[W.lang,o.tlang]].filter(r=>String(r[1]||'').trim());
+  const S=[[W.s[0],para(o.intro)],[W.s[1],para(o.aud)],[W.s[2],list(o.obj)],[W.s[3],list(o.ax)],[W.s[4],list(o.out)],
+    [W.s[5],rows.length?`<table class="kv">${rows.map(r=>`<tr><th>${E(r[0])}</th><td>${E(r[1])}</td></tr>`).join('')}</table>`:''],
+    [W.s[6],o.trn||o.trbio?`${o.trn?`<p><b>${E(o.trn)}</b>${o.trt?` – ${E(o.trt)}`:''}</p>`:''}${para(o.trbio)}`:''],
+    [W.s[7],para(o.meth)],[W.s[8],list(o.incl)],[W.s[9],para([o.valid,o.notes].filter(x=>String(x||'').trim()).join('\n\n'))]].filter(s=>s[1]);
+  const title=o.title||'';
+  return `<!doctype html><html lang="${L}" dir="${L==='ar'?'rtl':'ltr'}"><head><meta charset="utf-8"><title>${E(o.ref)} – ${E(o.org)}</title><style>
+@font-face{font-family:U;src:url(${org}/assets/fonts/ubuntu-arabic-regular.woff2);font-weight:100 599}
+@font-face{font-family:U;src:url(${org}/assets/fonts/ubuntu-arabic-bold.woff2);font-weight:600 900}
+@page{size:A4;margin:0}*{box-sizing:border-box}
+html,body{margin:0;padding:0}body{font-family:U,Tahoma,sans-serif;font-size:10.6pt;line-height:1.7;color:#1d2b27;-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#e8ecea}
+.lh{position:fixed;top:0;left:0;width:210mm;height:297mm;z-index:0}
+.sheet{position:relative;width:210mm;margin:0 auto;background:transparent}
+table.pg{width:100%;border-collapse:collapse;position:relative;z-index:1}table.pg>thead td{height:58mm}table.pg>tfoot td{height:31mm}table.pg>tbody>tr>td{padding:0 17mm}
+.date{position:absolute;top:43.4mm;z-index:2;font-size:10pt;font-weight:600;color:#1d2b27;direction:ltr;background:#fff;padding:0 1.2mm;line-height:1.4}
+.date.ar{right:28.5mm}.date.en{left:26.5mm}
+.meta{display:flex;justify-content:space-between;font-size:10pt;color:#4a5a55;margin:0 0 4mm}
+.to p{margin:0}.to b{font-size:11.5pt}
+.subj{margin:4mm 0 3mm;padding:2mm 4mm;background:#f2eedd;border-inline-start:3pt solid #b8a04a;font-weight:700;color:#0f4c3a}
+p{margin:0 0 2.4mm;text-align:justify;text-align-last:start}
+h2{font-size:11.6pt;color:#0f4c3a;margin:4.5mm 0 1.6mm;padding-bottom:1mm;border-bottom:.8pt solid #c9b46a;break-after:avoid}
+h2 span{display:inline-block;min-width:6mm;color:#b8902a}
+ul{margin:0 0 2mm;padding-inline-start:6mm}li{margin:0 0 1mm;text-align:justify;text-align-last:start}
+table.kv{width:100%;border-collapse:collapse;margin:1mm 0 2mm;font-size:10pt}table.kv th{width:34%;text-align:start;background:#0f4c3a;color:#fff;font-weight:600;padding:1.6mm 3mm;border:.6pt solid #0f4c3a}
+table.kv td{padding:1.6mm 3mm;border:.6pt solid #cfd8d4}table.kv tr{break-inside:avoid}
+.end{break-inside:avoid;margin-top:5mm}.sig{display:flex;justify-content:${L==='ar'?'flex-end':'flex-start'};margin-top:3mm}
+.sigb{position:relative;width:84mm;text-align:center;min-height:30mm}.sigb .im{position:relative;height:24mm;margin-bottom:1mm}
+.sigb .s{position:absolute;inset-inline:0;margin:auto;bottom:0;max-height:22mm;max-width:52mm;z-index:2}
+.sigb .st{position:absolute;bottom:1mm;inset-inline-end:-6mm;height:27mm;opacity:.9;z-index:1}
+.sigb b{display:block;color:#0f4c3a}.sigb small{color:#5b6b66;font-size:9.5pt}
+.bar{position:fixed;top:8px;inset-inline-start:8px;z-index:9;display:flex;gap:6px}.bar button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #0f4c3a;background:#0f4c3a;color:#fff;cursor:pointer}
+@media screen{.sheet{box-shadow:0 2px 14px #0002;margin:46px auto;background:#fff}.lh{position:absolute;height:100%;min-height:297mm;object-fit:cover;object-position:top;display:none}.sheet{background:#fff url(${org}/assets/letterhead-a4.jpg) top/210mm 297mm repeat-y}}
+@media print{.bar{display:none}body{background:none}}
+</style></head><body><div class="bar"><button onclick="print()">${L==='ar'?'طباعة / حفظ PDF':'Print / Save PDF'}</button></div>
+<img class="lh" src="${org}/assets/letterhead-a4.jpg" alt="">
+<div class="sheet"><div class="date ar">${E(tpNum(o.date))}</div><div class="date en">${E(tpNum(o.date))}</div>
+<table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>
+<div class="meta"><span>${W.ref}: <span dir="ltr">${E(o.ref)}</span></span></div>
+<div class="to"><p><b>${W.to}${L==='ar'?' / ':': '}${E(o.org)}</b>${W.resp?` <span style="margin-inline-start:20mm">${W.resp}</span>`:''}</p>${o.att?`<p>${W.att}: ${E(o.att)}</p>`:''}</div>
+<div class="subj">${W.subj}: ${E(o.subj||(W.subjD+(L==='ar'?' «'+title+'»':' “'+title+'”')))}</div>
+<p>${W.greet}</p><p>${E(W.intro(title))}</p>
+${S.map((s,k)=>`<h2><span>${k+1}.</span> ${E(s[0])}</h2>${s[1]}`).join('')}
+<div class="end"><p>${W.close}</p><div class="sig"><div class="sigb"><div class="im">${o.showStamp!==false&&o.stamp?`<img class="st" src="${E(o.stamp)}" alt="">`:''}${o.showSig!==false&&o.sig?`<img class="s" src="${E(o.sig)}" alt="">`:''}</div><b>${E(o.signN)}</b><small>${E(o.signT)}</small><br><small>${W.center}</small></div></div></div>
+</td></tr></tbody></table></div></body></html>`}
+
+function tpPrint(o){const html=tpHTML(o);const u=URL.createObjectURL(new Blob([html],{type:'text/html'}));const w=window.open(u,'_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لعرض الخطاب',1);return}setTimeout(()=>URL.revokeObjectURL(u),60000)}
+
+V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS:{};const D=DATA.PROPS;if(!Array.isArray(D.items))D.items=[];D.cfg=D.cfg||{};
+  const persist=async m=>{await save(['PROPS'],m||'تم الحفظ ✓ (خاص بالإدارة)')};
+  const nextRef=()=>{const y=new Date().getFullYear();const n=(D.cfg.seqY===y?D.cfg.seq||0:0)+1;return {ref:`ARC-TP-${y}-${String(n).padStart(3,'0')}`,y,n}};
+  const fields=[
+    {k:'s0',l:'لغة الخطاب والبيانات الأساسية',t:'sep',h:'اختر اللغة أولاً؛ عند اختيار البرنامج تُعبّأ تفاصيله بلغة الخطاب، ويمكنك تعديل أي نص بعدها.'},
+    {k:'lang',l:'لغة الخطاب',t:'select',o:()=>[['ar','العربية'],['en','English']]},
+    {k:'ref',l:'الرقم المرجعي',t:'text',dir:'ltr'},{k:'date',l:'تاريخ الخطاب',t:'date'},
+    {k:'org',l:'الجهة الموجّه إليها الخطاب',t:'text',h:'مثل: شركة … أو وزارة …'},{k:'att',l:'عناية (اختياري)',t:'text',h:'الاسم والمنصب، مثل: مدير إدارة الموارد البشرية'},
+    {k:'s1',l:'البرنامج',t:'sep'},
+    {k:'prog',l:'اختر البرنامج من قائمة برامج المركز',t:'select',o:()=>progOpts(1),empty:'— برنامج خاص (اكتب تفاصيله) —'},
+    {k:'title',l:'اسم البرنامج كما يظهر في الخطاب',t:'text',w:1},{k:'subj',l:'موضوع الخطاب (اختياري)',t:'text',w:1,h:'اتركه فارغاً ليُكتب تلقائياً: عرض فني لتنفيذ برنامج «…»'},
+    {k:'intro',l:'نبذة عن البرنامج',t:'area',r:3},{k:'aud',l:'الفئة المستهدفة',t:'area',r:2},
+    {k:'obj',l:'أهداف البرنامج (هدف في كل سطر)',t:'area',r:4},{k:'ax',l:'محاور البرنامج (محور في كل سطر)',t:'area',r:5},{k:'out',l:'المخرجات المتوقعة (سطر لكل مخرج)',t:'area',r:4},
+    {k:'s2',l:'بيانات التنفيذ',t:'sep'},
+    {k:'d1',l:'من تاريخ',t:'date'},{k:'d2',l:'إلى تاريخ',t:'date'},{k:'days',l:'عدد الأيام',t:'num'},{k:'hours',l:'إجمالي الساعات التدريبية',t:'num'},
+    {k:'daily',l:'التوقيت اليومي',t:'text',h:'مثل: من 9:00 صباحاً إلى 1:00 ظهراً'},{k:'mode',l:'طريقة التنفيذ',t:'select',o:tpModes},
+    {k:'venue',l:'مكان التنفيذ / تفاصيل إضافية',t:'text'},{k:'n',l:'عدد المشاركين',t:'num'},{k:'tlang',l:'لغة التدريب',t:'text'},
+    {k:'s3',l:'المدرب',t:'sep'},
+    {k:'tr',l:'المدرب',t:'select',o:trOpts,empty:'— بدون / اكتب الاسم —'},{k:'trn',l:'اسم المدرب كما يظهر في الخطاب',t:'text'},{k:'trt',l:'صفة المدرب',t:'text'},{k:'trbio',l:'نبذة عن المدرب',t:'area',r:3},
+    {k:'s4',l:'تفاصيل العرض',t:'sep'},
+    {k:'meth',l:'منهجية التدريب',t:'area',r:3},{k:'incl',l:'يشمل العرض (بند في كل سطر)',t:'area',r:4},{k:'valid',l:'صلاحية العرض',t:'area',r:2},{k:'notes',l:'ملاحظات إضافية (اختياري)',t:'area',r:2},
+    {k:'s5',l:'التوقيع والختم',t:'sep',h:'يُفرَّغ لون خلفية الصورة تلقائياً عند الرفع. يُحفظ آخر توقيع وختم لاستخدامهما في العروض القادمة.'},
+    {k:'signN',l:'اسم الموقّع',t:'text'},{k:'signT',l:'صفة الموقّع',t:'text'},
+    {k:'sig',l:'توقيع إدارة المركز',t:'image',folder:'signatures'},{k:'showSig',l:'إظهار التوقيع في الخطاب',t:'check'},
+    {k:'stamp',l:'ختم المركز',t:'image',folder:'signatures'},{k:'showStamp',l:'إظهار الختم في الخطاب',t:'check'}];
+  const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');
+  const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
+  const blank=()=>{const r=nextRef();const L='ar';return {lang:L,ref:r.ref,date:new Date().toISOString().slice(0,10),org:'',att:'',prog:'',title:'',subj:'',intro:'',aud:'',obj:'',ax:'',out:'',d1:'',d2:'',days:'',hours:'',daily:'',mode:'s',venue:'',n:'',tlang:'العربية',tr:'',trn:'',trt:'',trbio:'',
+    meth:TPDEF.ar.meth,incl:TPDEF.ar.incl,valid:TPDEF.ar.valid,notes:'',signN:sg('ar').n,signT:sg('ar').t,sig:D.cfg.sig||'',stamp:D.cfg.stamp||'',showSig:true,showStamp:true}};
+  const fillProg=(box,L)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);const i=g('prog').value;if(i==='')return;const p=DATA.P[+i],d=(DATA.PD||{})[i]||{},li=L==='en'?1:0;if(!p)return;
+    g('title').value=L==='en'?p[4]:p[3];g('ax').value=(d.ax||[]).map(x=>x[li]).join('\n');g('out').value=(d.out||[]).map(x=>x[li]).join('\n');
+    if(d.h){g('days').value=d.h[0]||'';g('hours').value=d.h[1]||''}
+    const lv=META.LV&&META.LV[p[2]],cat=META.C&&META.C[p[0]];
+    g('intro').value=L==='en'?`${lv&&/^[AEIOU]/i.test(lv[1])?'An':'A'} ${lv?lv[1].toLowerCase()+'-level ':''}programme in ${cat?cat[1]:'professional development'} that equips participants with the knowledge and practical skills of ${p[4]}.`:`برنامج تدريبي ${lv?'بمستوى '+lv[0]+' ':''}ضمن مجال ${cat?cat[0]:'التطوير المهني'}، يزوّد المشاركين بالمعارف والمهارات العملية في ${p[3]}.`;
+    g('obj').value=[L==='en'?`Develop participants' knowledge and skills in ${p[4]}, reflected in their performance at work.`:`تطوير معارف المشاركين ومهاراتهم في ${p[3]} بما ينعكس على أدائهم في بيئة العمل.`,...(d.ax||[]).map(x=>(L==='en'?'Master ':'إتقان ')+String(x[li]).replace(/^./,c=>L==='en'?c.toLowerCase():c))].join('\n')};
+  const fillTr=(box,L)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);const t=(DATA.T||[]).find(x=>x.s===g('tr').value);if(!t)return;const li=L==='en'?1:0;g('trn').value=(t.n||[])[li]||'';g('trt').value=(t.r||[])[li]||'';g('trbio').value=(t.sum||[])[li]||''};
+  const setLang=(box,L,prev)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);
+    for(const k of ['meth','incl','valid'])if(!g(k).value.trim()||g(k).value.trim()===TPDEF[prev][k])g(k).value=TPDEF[L][k];
+    if(!g('signT').value.trim()||g('signT').value.trim()===sg(prev).t)g('signT').value=sg(L).t;
+    if(!g('signN').value.trim()||g('signN').value.trim()===sg(prev).n)g('signN').value=sg(L).n;
+    const tl=g('tlang');if(!tl.value.trim()||tl.value===(prev==='en'?'English':'العربية'))tl.value=L==='en'?'English':'العربية';
+    fillProg(box,L);fillTr(box,L)};
+  const open=i=>{const e=i===undefined?null:D.items[i];const v={...blank(),...(e||{})};let fresh=null;
+    editor(e?'تعديل عرض فني':'عرض فني جديد',fields,v,async o=>{if(!o.org)throw new Error('اكتب اسم الجهة');if(!o.title)throw new Error('اكتب اسم البرنامج أو اختره من القائمة');
+        const rec={...o};for(const k of ['s0','s1','s2','s3','s4','s5'])delete rec[k];rec.id=e?.id||('p'+Date.now().toString(36));
+        if(e)D.items[i]=rec;else{D.items.unshift(rec);const r=nextRef();if(rec.ref===r.ref){D.cfg.seq=r.n;D.cfg.seqY=r.y}}
+        D.cfg.sign=D.cfg.sign||{};D.cfg.sign[o.lang==='en'?'en':'ar']={n:o.signN,t:o.signT};Object.assign(D.cfg,{sig:o.sig,stamp:o.stamp});await persist();draw();if(fresh)tpPrint(rec)},
+      e?{label:'حذف العرض',confirm:'حذف هذا العرض نهائياً؟',fn:async()=>{D.items.splice(i,1);await persist('تم الحذف');draw()}}:null);
+    const box=$('dlg').querySelector('form'),g=k=>box.querySelector(`[data-k="${k}"]`);
+    const sb=box.querySelector('[type=submit]');sb.textContent='حفظ';const pb=document.createElement('button');pb.type='button';pb.className='btn o';pb.textContent='حفظ ومعاينة للطباعة';sb.after(pb);
+    pb.onclick=()=>{fresh=1;sb.click()};
+    let prevL=g('lang').value;g('lang').addEventListener('change',()=>{const L=g('lang').value;setLang(box,L,prevL);prevL=L});
+    g('prog').addEventListener('change',()=>fillProg(box,g('lang').value));g('tr').addEventListener('change',()=>fillTr(box,g('lang').value));
+    box.addEventListener('change',async ev=>{const inp=ev.target;if(!(inp.dataset.up==='sig'||inp.dataset.up==='stamp'))return;ev.stopImmediatePropagation();ev.stopPropagation();
+      const fl=inp.files[0];if(!fl)return;toast('جارٍ تفريغ الخلفية والرفع…');
+      try{await loadCG();const png=await CertGen.cleanSignature(fl);const fd=new FormData();fd.append('file',png,inp.dataset.up+'.png');const {url}=await api('upload?folder=signatures',{method:'POST',body:fd});
+        g(inp.dataset.up).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv)pv.src=url;toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+(err.message==='empty'?'الصورة فارغة بعد التفريغ':err.message),1)}inp.value=''},true)};
+  const draw=()=>{$('pv').innerHTML=D.items.length?`<div class="tw"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>الجهة</th><th>البرنامج</th><th>اللغة</th><th></th></tr></thead><tbody>${D.items.map((x,i)=>`<tr><td dir="ltr" style="text-align:right;white-space:nowrap">${esc(x.ref)}</td><td dir="ltr" style="text-align:right">${esc(x.date||'')}</td><td><b>${esc(x.org)}</b>${x.att?`<br><span class="note">${esc(x.att)}</span>`:''}</td><td>${esc(x.title)}</td><td>${x.lang==='en'?'English':'العربية'}</td><td><div class="acts"><button class="btn sm o" data-pr="${i}">طباعة</button><button class="btn sm" data-ed="${i}">تعديل</button><button class="btn sm gh" data-cp="${i}">نسخ</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عروض بعد. اضغط «+ عرض فني جديد».</p>'};
+  $('main').innerHTML=head('العروض الفنية للشركات',`<button class="btn o" id="padd">+ عرض فني جديد</button>`)+`<p class="note">جهّز عرضاً فنياً لبرنامج تدريبي، بالعربية أو الإنجليزية، ثم اطبعه مباشرة على الورقة المروسة للمركز أو احفظه PDF. عند الطباعة اختر حجم الورق A4 وفعّل «رسومات الخلفية» إن لم تظهر الترويسة. هذه البيانات خاصة بالإدارة ولا تظهر في الموقع.</p><div id="pv"></div>`;
+  $('padd').onclick=()=>open();
+  $('pv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ed!==undefined)open(+b.dataset.ed);if(b.dataset.pr!==undefined)tpPrint(D.items[+b.dataset.pr]);
+    if(b.dataset.cp!==undefined){const src=D.items[+b.dataset.cp],r=nextRef();open();const box=$('dlg').querySelector('form');for(const[k,v]of Object.entries(src)){const el=box.querySelector(`[data-k="${k}"]`);if(!el||['ref','date','id'].includes(k))continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}
+      const pv=k=>{const p=box.querySelector(`[data-prev="${k}"]`);if(p)p.src=src[k]||''};pv('sig');pv('stamp');toast('نُسخت بيانات العرض برقم مرجعي جديد؛ عدّل ما تريد ثم احفظ')}};
   draw()};
 
 /* أعضاء الموقع */
