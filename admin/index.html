@@ -684,7 +684,7 @@ html,body{margin:0;padding:0}body{font-family:U,Tahoma,sans-serif;font-size:10.6
 .sheet{position:relative;width:210mm;margin:0 auto;background:transparent}
 table.pg{width:100%;border-collapse:collapse;position:relative;z-index:1}table.pg>thead td{height:58mm}table.pg>tfoot td{height:31mm}table.pg>tbody>tr>td{padding:0 17mm}
 .date{position:absolute;top:43.4mm;z-index:2;font-size:10pt;font-weight:600;color:#1d2b27;direction:ltr;background:#fff;padding:0 1.2mm;line-height:1.4}
-.date.ar{right:28.5mm}.date.en{left:26.5mm}
+.dln{position:absolute;top:40.99mm;left:0;width:210mm;height:11.29mm;z-index:1}.date.ar{right:28.5mm}.date.en{left:26.5mm}
 .meta{display:flex;justify-content:space-between;font-size:10pt;color:#4a5a55;margin:0 0 4mm}
 .to p{margin:0}.to b{font-size:11.5pt}
 .subj{margin:4mm 0 3mm;padding:2mm 4mm;background:#f2eedd;border-inline-start:3pt solid #b8a04a;font-weight:700;color:#0f4c3a}
@@ -701,11 +701,11 @@ table.fi{width:100%;border-collapse:collapse;margin:1mm 0 2mm;font-size:10pt;bre
 .sigb .st{position:absolute;bottom:1mm;inset-inline-end:-6mm;height:27mm;opacity:.9;z-index:1}
 .sigb b{display:block;color:#0f4c3a}.sigb small{color:#5b6b66;font-size:9.5pt}
 .bar{position:fixed;top:8px;inset-inline-start:8px;z-index:9;display:flex;gap:6px}.bar button{font:inherit;padding:6px 14px;border-radius:8px;border:1px solid #0f4c3a;background:#0f4c3a;color:#fff;cursor:pointer}
-@media screen{.sheet{box-shadow:0 2px 14px #0002;margin:46px auto;background:#fff}.lh{position:absolute;height:100%;min-height:297mm;object-fit:cover;object-position:top;display:none}.sheet{background:#fff url(${org}/assets/letterhead-a4.jpg) top/210mm 297mm repeat-y}}
+@media screen{.sheet{box-shadow:0 2px 14px #0002;margin:46px auto;background:#fff}.lh{position:absolute;height:100%;min-height:297mm;object-fit:cover;object-position:top;display:none}.sheet{background:#fff url(${org}/assets/letterhead-a4-cont.jpg) top/210mm 297mm repeat-y}}
 @media print{.bar{display:none}body{background:none}}
 </style></head><body><div class="bar"><button onclick="print()">${L==='ar'?'طباعة / حفظ PDF':'Print / Save PDF'}</button></div>
-<img class="lh" src="${org}/assets/letterhead-a4.jpg" alt="">
-<div class="sheet"><div class="date ar">${E(tpNum(o.date))}</div><div class="date en">${E(tpNum(o.date))}</div>
+<img class="lh" src="${org}/assets/letterhead-a4-cont.jpg" alt="">
+<div class="sheet"><img class="dln" src="${org}/assets/letterhead-date.jpg" alt=""><div class="date ar">${E(tpNum(o.date))}</div><div class="date en">${E(tpNum(o.date))}</div>
 <table class="pg"><thead><tr><td></td></tr></thead><tfoot><tr><td></td></tr></tfoot><tbody><tr><td>
 <div class="meta"><span>${W.ref}: <span dir="ltr">${E(o.ref)}</span></span></div>
 <div class="to"><p><b>${W.to}${L==='ar'?' / ':': '}${E(o.org)}</b>${W.resp?` <span style="margin-inline-start:20mm">${W.resp}</span>`:''}</p>${o.att?`<p>${W.att}: ${E(o.att)}</p>`:''}</div>
