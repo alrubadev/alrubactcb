@@ -239,7 +239,7 @@ html[dir=ltr] .lbsts{flex-direction:row-reverse}
 /* «قريباً» للدورات التي لم يُحدَّد موعدها: تومض بهدوء لتلفت الانتباه */
 .soonb{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#b3412e;animation:soonblink 1.4s ease-in-out infinite}
 .soonb::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #b3412e33}
-.evw .calb.calsoon,.calb.calsoon{width:auto;min-width:64px;padding:6px 6px 7px;display:flex;flex-direction:column;justify-content:center;gap:3px;background:linear-gradient(160deg,#b3412e,#d4602a)!important;color:#fff}.calb.calsoon b{font-size:19px;animation:soonblink 1.4s ease-in-out infinite;color:#fff}.calb.calsoon .y{font-size:11px;opacity:.9;color:#fff}
+.evw .calb.calsoon,.calb.calsoon{width:auto;min-width:64px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(160deg,#b3412e,#d4602a)!important;color:#fff}.calb.calsoon b{font-size:19px;animation:soonblink 1.4s ease-in-out infinite;color:#fff}.calb.calsoon .y{font-size:11px;opacity:.9;color:#fff}
 @keyframes soonblink{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.soonb,.calb.calsoon b{animation:none}}
 </style>
@@ -2509,7 +2509,7 @@ function evs(){
   // الدورات «قريباً» تظهر دائماً بعد أقرب الدورات المؤرخة حتى لا تختفي خلف زر «عرض الكل»
   const L=evAll?up:[...up.filter(e=>!evSoon(e)).slice(0,EVN),...up.filter(evSoon).slice(0,3)];
   $('evs').innerHTML=L.length?L.map(e=>{const p=P[e[0]],c=C[p[0]],n=Math.round((new Date(e[1],e[2]-1,e[3])-today)/864e5),sn=evSoon(e);
-    return `<article class="evw${sn?' issoon':''}" data-pd="${e[0]}" role="button" tabindex="0" style="--c:${c[2]}">${sn?`<div class="calb calsoon"><b>${t('قريباً','Soon','即将')}</b><span class="y">${t('الموعد يُعلن','Date TBA','日期待定')}</span></div>`:`<div class="calb"><span class="m">${MO[lang][e[2]-1]}</span><b>${e[3]}</b><span class="y">${e[1]}</span></div>`}${PIMG[e[0]]?`<img class="evimg" src="${esc(pimg(e[0]))}" alt="" loading="lazy">`:''}<div class="evx"><div class="r1"><span class="evtag">${esc(t(c[0],c[1]))}</span>${sn?soonTag():`<span class="soon">${dleft(n)}</span>`}</div><h3>${esc(t(p[3],p[4]))}</h3><p>${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</p></div><div class="evact"><button class="btn ghost" type="button" data-reg="${e[0]}">${t('احجز مقعدك','Book a seat')}</button>${calBtn(E.indexOf(e))}</div></article>`}).join(''):`<p class="empty" style="grid-column:1/-1">${t('لا توجد مواعيد معلنة حالياً، راسلنا لمعرفة الدفعة القادمة.','No dates announced right now. Message us about the next intake.')}</p>`;
+    return `<article class="evw${sn?' issoon':''}" data-pd="${e[0]}" role="button" tabindex="0" style="--c:${c[2]}">${sn?`<div class="calb calsoon" title="${t('الموعد يُعلن قريباً','Date to be announced','日期待定')}"><b>${t('قريباً','Soon','即将')}</b></div>`:`<div class="calb"><span class="m">${MO[lang][e[2]-1]}</span><b>${e[3]}</b><span class="y">${e[1]}</span></div>`}${PIMG[e[0]]?`<img class="evimg" src="${esc(pimg(e[0]))}" alt="" loading="lazy">`:''}<div class="evx"><div class="r1"><span class="evtag">${esc(t(c[0],c[1]))}</span>${sn?'':`<span class="soon">${dleft(n)}</span>`}</div><h3>${esc(t(p[3],p[4]))}</h3><p>${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</p></div><div class="evact"><button class="btn ghost" type="button" data-reg="${e[0]}">${t('احجز مقعدك','Book a seat')}</button>${calBtn(E.indexOf(e))}</div></article>`}).join(''):`<p class="empty" style="grid-column:1/-1">${t('لا توجد مواعيد معلنة حالياً، راسلنا لمعرفة الدفعة القادمة.','No dates announced right now. Message us about the next intake.')}</p>`;
   $('evmore').hidden=true;const b=$('evmorebtn');b.setAttribute('aria-expanded',evAll);
   b.innerHTML=evAll?`${t('عرض أقل','Show less')} <b>↑</b>`:`${t('عرض كل الدورات القادمة','See all upcoming courses')} (${up.length}) <b>↓</b>`;
 }
@@ -2523,7 +2523,7 @@ const digits=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
 const EMRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /* ---- حسابات الزوار ---- */
-let ME=null,MREQ=[],MCERT=[],MTOK='',MLMS=[],MRATE={courses:[],trainers:[]},MRTS=[],ACT=0;try{MTOK=localStorage.getItem('ctcb-mtok')||''}catch(e){}
+let MTR=false,ME=null,MREQ=[],MCERT=[],MTOK='',MLMS=[],MRATE={courses:[],trainers:[]},MRTS=[],ACT=0;try{MTOK=localStorage.getItem('ctcb-mtok')||''}catch(e){}
 const AC={v:'up',email:'',until:0,msg:''};
 const acApi=(path,o={})=>fetch('/api/account/'+path,{method:o.method||'GET',headers:{'content-type':'application/json',...(MTOK?{authorization:'Bearer '+MTOK}:{})},body:o.json?JSON.stringify(o.json):undefined}).then(async r=>{let j={};try{j=await r.json()}catch(e){}return {status:r.status,...j}}).catch(()=>({ok:false,error:'net'}));
 const USER_SVG=$('acav').innerHTML;
@@ -2539,7 +2539,7 @@ async function acLoad(){
   if(!LIVE){acDemo();acNav();acPrefill();return}
   if(!MTOK){acNav();return}
   ACT=Date.now();const r=await acApi('me');
-  if(r.ok){ME=r.member;MREQ=r.requests||[];MCERT=r.certs||[];MLMS=r.lms||[];MRATE=r.rate||{courses:[],trainers:[]};MRTS=r.ratings||[];MFB=r.feedback||[]}else if(r.status===401){MTOK='';ME=null;try{localStorage.removeItem('ctcb-mtok')}catch(e){}}
+  if(r.ok){MTR=!!r.trainer;ME=r.member;MREQ=r.requests||[];MCERT=r.certs||[];MLMS=r.lms||[];MRATE=r.rate||{courses:[],trainers:[]};MRTS=r.ratings||[];MFB=r.feedback||[]}else if(r.status===401){MTOK='';MTR=false;ME=null;try{localStorage.removeItem('ctcb-mtok')}catch(e){}}
   acNav();acPrefill();if(ME){libLoadMine(1);ctLoad();schWLoad();libRLoad(1)}if(/^#account/.test(curHash)||/^#(course|trainer)-/.test(curHash)){const y=scrollY;route(false);if(/^#account/.test(curHash))window.scrollTo(0,y)}
   if($('pm')&&$('pm').open&&PMI!==null)openPD(PMI);
 }
@@ -2682,7 +2682,7 @@ function acPage(){
   const act=MREQ.filter(needs).length;
   const card=(href,i,n,l,note)=>`<a href="${href}"><i>${i}</i><div><b>${n}</b><span>${l}</span>${note?`<em class="acbad">${note}</em>`:''}</div></a>`;
   $('bbody').innerHTML=`<article class="acp">${back('#top')}
-  <div class="achd"><span class="big">${esc(ME.name.trim().charAt(0))}</span><div><h1>${esc(ME.name)}</h1><p dir="ltr" style="text-align:start">${esc(ME.email)} · ${esc((ME.cc||'')+' '+(ME.phone||''))}</p></div><span class="sp"></span><button class="btn ghost" type="button" id="acedb">${t('تعديل بياناتي','Edit my details')}</button><button class="btn ghost" type="button" id="aclogout">${t('تسجيل الخروج','Sign out')}</button></div>
+  <div class="achd"><span class="big">${esc(ME.name.trim().charAt(0))}</span><div><h1>${esc(ME.name)}</h1><p dir="ltr" style="text-align:start">${esc(ME.email)} · ${esc((ME.cc||'')+' '+(ME.phone||''))}</p></div><span class="sp"></span><button class="btn ghost" type="button" id="acedb">${t('تعديل بياناتي','Edit my details')}</button>${MTR?`<button class="btn" type="button" id="actrsw">${t('التبديل إلى بوابة المدرب','Switch to trainer portal')}</button>`:''}<button class="btn ghost" type="button" id="aclogout">${t('تسجيل الخروج','Sign out')}</button></div>
   <form class="acsec acform" id="acedit" hidden><label>${t('الاسم الكامل','Full name')}<input id="ae-name" value="${esc(ME.name)}" maxlength="120" required></label><label>${t('رقم الهاتف','Phone')}<span class="ph"><select id="ae-cc">${ccOpts(ME.cc||'+249')}</select><input id="ae-phone" dir="ltr" inputmode="tel" value="${esc(ME.phone||'')}" maxlength="16"></span></label><div class="w" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">${t('حفظ','Save')}</button><span class="acempty">${t('لتغيير البريد أنشئ حساباً جديداً بالبريد الجديد.','To change your email, create a new account with the new email.')}</span><span class="err" id="aeerr"></span></div></form>
   ${act?`<p class="acnote warn">${t(`لديك ${act===1?'طلب يحتاج':'طلبات تحتاج'} إلى إجراء منك (استكمال معلومات أو مستندات).`,`You have ${act} request(s) that need your action.`)} <a href="#account-bookings">${t('عرض','View')}</a></p>`:''}
   <div class="acs">${card('#account-bookings',I.bk,A.booked.length+A.others.length,t('حجوزاتي وطلباتي','My bookings & requests'),act?t(`${act} بانتظارك`,`${act} need you`):'')}${card('#account-done',I.dn,A.done.length,t('الدورات التي أتممتها','Completed courses'))}${card('#account-certs',I.ce,MCERT.length,t('شهاداتي','My certificates'))}${card('#account-feedback',I.fb,MFB.length,t('مقترحات وملاحظات','Suggestions & feedback'))}${card('#account-books',libIc('bk',22),LIBO.filter(o=>o.status==='paid').length,t('مكتبتي','My library'),LIBO.some(o=>o.status==='pending')?t('طلب قيد المراجعة','Under review'):'')}</div>
@@ -2726,6 +2726,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIVE&&MTO
 document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-acopen]');if(o){acOpen(o.dataset.acopen);return}
   if(e.target.closest('#acedb')){$('acedit').hidden=!$('acedit').hidden;return}
+  if(e.target.closest('#actrsw')){const b=e.target.closest('#actrsw');b.disabled=true;(async()=>{try{const r=await fetch('/api/trainer/switch',{method:'POST',headers:{authorization:'Bearer '+MTOK}});const j=await r.json().catch(()=>({}));if(!r.ok||!j.token)throw 0;try{localStorage.setItem('ctcb-ttok',j.token)}catch(x){}location.href='/trainer-portal/'}catch(x){b.disabled=false;alert(t('تعذّر التبديل إلى بوابة المدرب. حاول مجدداً.','Could not switch to the trainer portal.'))}})();return}
   if(e.target.closest('#aclogout')){MTOK='';ME=null;LIBO=[];CTQ=null;SCHW=null;MREQ=[];MCERT=[];MLMS=[];MFB=[];MRATE={courses:[],trainers:[]};MRTS=[];CRS.forEach(c=>{c.L=null;c.Lat=0;c.Q=null;c.R=null});try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top');return}
   if(e.target.closest('#acdel')){if(!confirm(t('حذف حسابك نهائياً؟ لن يؤثر ذلك على طلباتك أو شهاداتك المسجّلة لدى المركز.','Delete your account permanently? Your requests and certificates held by the center are not affected.')))return;if(LIVE){const r=await acApi('me',{method:'DELETE'});if(!r.ok){alert(acMsg(r));return}}MTOK='';ME=null;try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top')}
 });

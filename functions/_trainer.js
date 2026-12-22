@@ -100,8 +100,26 @@ export async function trainerApi(ctx, route) {
     return json({ ok: true, token: await signToken(env, { k: 'tr', s: a.slug, e: a.email, exp: Date.now() + 30 * DAY }) });
   }
 
+  // التبديل من حساب العضو في الموقع إلى بوابة المدرب لنفس البريد، دون رمز جديد
+  if (method === 'POST' && route === 'switch') {
+    const s = await readToken(env, (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
+    if (!s || s.k || !s.id || !s.e) return json({ ok: false, error: 'auth' }, 401);
+    const [m] = (await db(env, `ctcb_members?id=eq.${enc(s.id)}&select=id,email,verified`).catch(() => [])) || [];
+    if (!m || m.email !== s.e || !m.verified) return json({ ok: false, error: 'auth' }, 401);
+    const [a] = (await db(env, `ctcb_trainer_accounts?email=eq.${enc(m.email.toLowerCase())}&select=*`).catch(() => [])) || [];
+    if (!a || !a.active) return json({ ok: false, error: 'nouser' }, 404);
+    await db(env, `ctcb_trainer_accounts?slug=eq.${enc(a.slug)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_login: new Date().toISOString() }) }).catch(() => {});
+    return json({ ok: true, token: await signToken(env, { k: 'tr', s: a.slug, e: a.email, exp: Date.now() + 30 * DAY }) });
+  }
+
   const a = await trainerSession(env, request);
   if (!a) return json({ ok: false, error: 'auth' }, 401);
+  // والعكس: من بوابة المدرب إلى حسابه في الموقع إن كان له حساب بنفس البريد
+  if (method === 'POST' && route === 'to-member') {
+    const [m] = (await db(env, `ctcb_members?email=eq.${enc(a.email)}&select=id,email,verified`).catch(() => [])) || [];
+    if (!m || !m.verified) return json({ ok: false, error: 'nomember' }, 404);
+    return json({ ok: true, token: await signToken(env, { id: m.id, e: m.email, exp: Date.now() + 120 * DAY }) });
+  }
   const slug = a.slug;
 
   if (route === 'me' && method === 'GET') {
@@ -143,7 +161,8 @@ export async function trainerApi(ctx, route) {
     const trR = mineR.filter((r) => r.kind === 'trainer');
     const D = S.DUES || {}, dues = (Array.isArray(D.items) ? D.items : []).filter((e) => e && e.tr === slug).map((e) => ({ prog: e.prog || '', kind: e.kind || '', d1: e.d1 || '', d2: e.d2 || '', n: e.n || '', ...dueCalc(e, D.cfg) })).sort((x, y) => String(y.d1).localeCompare(String(x.d1)));
     const views = (stats || []).reduce((o, s) => { const d = Date.now() - Date.parse(s.day); if (d <= 30 * DAY) o.d30 += s.n; if (d <= 90 * DAY) o.d90 += s.n; o.all += s.n; return o; }, { d30: 0, d90: 0, all: 0 });
-    return json({ ok: true, slug, email: a.email, agreed: a.agreed || {}, avail: a.avail || null, trainer: t,
+    const [mem] = (await db(env, `ctcb_members?email=eq.${enc(a.email)}&verified=eq.true&select=id`).catch(() => [])) || [];
+    return json({ ok: true, slug, email: a.email, member: !!mem, agreed: a.agreed || {}, avail: a.avail || null, trainer: t,
       programs: prog, recorded: rcs, ratings: { trainer: trR.length ? { avg: Math.round((trR.reduce((s, r) => s + r.stars, 0) / trR.length) * 10) / 10, n: trR.length } : null, recent: mineR.filter((r) => r.comment).sort((x, y) => (x.created_at < y.created_at ? 1 : -1)).slice(0, 30).map((r) => ({ kind: r.kind, target: r.target, stars: r.stars, comment: r.comment, at: r.created_at })), monthly: Object.entries(mineR.reduce((o, r) => { const k = String(r.created_at).slice(0, 7); (o[k] = o[k] || [0, 0]); o[k][0] += r.stars; o[k][1]++; return o; }, {})).sort().slice(-12).map(([m, [s, n]]) => ({ m, avg: Math.round((s / n) * 10) / 10, n })) },
       dues, views, edits: edits || [], msgs: msgs || [], docs: { policy: 1, agreement: 1 } });
   }

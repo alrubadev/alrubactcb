@@ -63,6 +63,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;b
 .rdv .pg .wm{position:absolute;inset:0;pointer-events:none;overflow:hidden;display:flex;flex-wrap:wrap;align-content:space-around;justify-content:space-around;opacity:.07;font-size:clamp(11px,2.2vw,18px);font-weight:700;color:#000;transform:rotate(-24deg) scale(1.3)}
 .rdv .rf{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 14px;background:#fff;border-top:1px solid var(--line)}.rdv .rf small{flex:1;min-width:180px;color:#556}.rdv .ld{color:#fff;text-align:center;padding:40px}
 @media print{body *{display:none!important}body::after{content:'هذه الوثيقة متاحة للقراءة داخل بوابة المدرب فقط.';display:block!important;padding:40px;font-size:18px}}
+.top button{white-space:nowrap}@media(max-width:460px){.top>b{display:none}}
 </style>
 </head>
 <body>
@@ -77,7 +78,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;b
   </div>
 </section>
 <div id="app">
-  <header class="top"><a href="/"><img class="lg" src="/assets/logo-white.png" alt="مركز الربى"></a><b>بوابة المدرب</b><div class="me"><img id="tph" alt=""><div><b id="tnm"></b><small id="trl"></small></div><button type="button" id="lo">خروج</button></div></header>
+  <header class="top"><a href="/"><img class="lg" src="/assets/logo-white.png" alt="مركز الربى"></a><b>بوابة المدرب</b><div class="me"><img id="tph" alt=""><div><b id="tnm"></b><small id="trl"></small></div><button type="button" id="tosw" hidden title="حسابك في موقع المركز بنفس البريد">حسابي في الموقع</button><button type="button" id="lo">خروج</button></div></header>
   <div class="wrap"><nav class="side" id="nav" aria-label="أقسام البوابة"></nav><main id="main" tabindex="-1"></main></div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -87,7 +88,7 @@ let TOK='',D=null,CUR='home';try{TOK=localStorage.getItem('ctcb-ttok')||''}catch
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)};
 async function api(path,opt={}){const r=await fetch('/api/trainer/'+path,{method:opt.method||'GET',headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:opt.json?JSON.stringify(opt.json):undefined});let j={};try{j=await r.json()}catch(e){}
   if(r.status===401&&path!=='code'&&path!=='verify'){logout();throw new Error('انتهت الجلسة، سجّل الدخول مجدداً')}if(!r.ok||j.ok===false){const e=new Error(j.detail||ERR[j.error]||'تعذّر تنفيذ الطلب');e.code=j.error;throw e}return j}
-const ERR={nouser:'هذا البريد غير مربوط بحساب مدرب مفعّل. تواصل مع إدارة المركز.',wait:'انتظر دقيقة قبل طلب رمز جديد.',mail:'تعذّر إرسال البريد، حاول لاحقاً.',expired:'انتهت صلاحية الرمز، اطلب رمزاً جديداً.',code:'الرمز غير صحيح.',invalid:'تحقق من البيانات المدخلة.',nochange:'لم تغيّر شيئاً عن المنشور حالياً.',forbidden:'غير مسموح.',off:'البوابة قيد التجهيز، حاول لاحقاً.',rate:'طلبات كثيرة خلال وقت قصير، حاول بعد قليل.'};
+const ERR={nomember:'لا يوجد حساب في الموقع بهذا البريد. أنشئه من «حسابي» في الموقع بالبريد نفسه.',nouser:'هذا البريد غير مربوط بحساب مدرب مفعّل. تواصل مع إدارة المركز.',wait:'انتظر دقيقة قبل طلب رمز جديد.',mail:'تعذّر إرسال البريد، حاول لاحقاً.',expired:'انتهت صلاحية الرمز، اطلب رمزاً جديداً.',code:'الرمز غير صحيح.',invalid:'تحقق من البيانات المدخلة.',nochange:'لم تغيّر شيئاً عن المنشور حالياً.',forbidden:'غير مسموح.',off:'البوابة قيد التجهيز، حاول لاحقاً.',rate:'طلبات كثيرة خلال وقت قصير، حاول بعد قليل.'};
 const MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fd=s=>{if(!s)return '';const d=new Date(String(s).length<=10?s+'T00:00':s);return isNaN(d)?'':`${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`};
 const MODE={h:'حضوري',o:'عن بُعد',b:'مدمج'},DAYN={sat:'السبت',sun:'الأحد',mon:'الإثنين',tue:'الثلاثاء',wed:'الأربعاء',thu:'الخميس',fri:'الجمعة'},SLOT={am:'صباحاً',pm:'مساءً',eve:'ليلاً'};
@@ -105,11 +106,12 @@ $('lf2').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('b
 $('lback').onclick=()=>{$('lf2').hidden=true;$('lf1').hidden=false};
 function logout(){TOK='';D=null;try{localStorage.removeItem('ctcb-ttok')}catch(e){}$('app').style.display='none';$('login').style.display='grid';$('lf2').hidden=true;$('lf1').hidden=false}
 $('lo').onclick=logout;
+$('tosw').onclick=async()=>{const b=$('tosw');b.disabled=true;try{const r=await api('to-member',{method:'POST'});try{localStorage.setItem('ctcb-mtok',r.token)}catch(e){}location.href='/account'}catch(err){b.disabled=false;toast(err.message)}};
 /* ---------- التحميل والتنقل ---------- */
 const SECS=[['home','الرئيسية'],['profile','ملفي التعريفي'],['programs','دوراتي المعلنة'],['recorded','كورساتي المسجلة'],['ratings','تقييماتي'],['avail','أوقاتي المتاحة'],['propose','اقتراح برنامج جديد'],['dues','مستحقاتي واتفاقيتي'],['msgs','الرسائل'],['card','بطاقتي التعريفية']];
 async function load(){try{D=await api('me')}catch(err){if(TOK){toast(err.message)}return}
   $('login').style.display='none';$('app').style.display='block';const t=D.trainer;
-  $('tnm').textContent=t.n[0];$('trl').textContent=(t.r||[])[0]||'';$('tph').src=t.img||`/assets/trainers/${t.s}.jpg`;$('tph').onerror=function(){this.src='/assets/logo-mark.png'};
+  $('tosw').hidden=!D.member;$('tnm').textContent=t.n[0];$('trl').textContent=(t.r||[])[0]||'';$('tph').src=t.img||`/assets/trainers/${t.ps||t.s}.jpg`;$('tph').onerror=function(){this.src='/assets/logo-mark.png'};
   const h=(location.hash||'').slice(1);if(SECS.some(s=>s[0]===h))CUR=h;nav();show(CUR)}
 function nav(){const unread=(D.msgs||[]).filter(m=>m.sender==='admin'&&!m.read_trainer).length,pn=(D.edits||[]).filter(e=>e.status==='pending').length;
   $('nav').innerHTML=SECS.map(([k,l])=>`<a href="#${k}" data-s="${k}"${CUR===k?' aria-current="page"':''}>${l}${k==='msgs'&&unread?`<em>${unread}</em>`:''}${k==='home'&&pn?`<em>${pn}</em>`:''}</a>`).join('')}
