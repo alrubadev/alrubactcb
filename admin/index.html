@@ -1583,15 +1583,50 @@ V.newsletter=async()=>{let log=[];try{log=(await api('newsletter')).items}catch(
   $('nlt').onclick=()=>send(true);$('nlgo').onclick=()=>send(false)};
 
 /* الحدث الأبرز */
-V.feat=async()=>{const F={mode:'auto',img:'',t:['',''],d:['',''],date:'',btn:['',''],link:'',...(DATA.FEAT||{})};
-  const fields=[{k:'mode',l:'ما الذي يظهر في النافذة؟',t:'select',o:()=>[['auto','تلقائياً: أقرب دورة قادمة من الجدول'],['custom','حدث أحدده بنفسي (الحقول أدناه)'],['off','إيقاف النافذة']]},
-    {k:'img',l:'الصورة (صورة أو GIF متحرك)',t:'image',folder:'feat',h:'يُفضّل صورة أفقية 16:9. تتحرك الصورة على الموقع بتكبير بطيء ولمعة ضوء.'},{k:'t',l:'العنوان',t:'pair'},{k:'d',l:'وصف قصير',t:'pairarea',r:2},{k:'date',l:'تاريخ الحدث (يظهر العدّ التنازلي)',t:'date'},
-    {k:'btn',l:'نص الزر',t:'pair',h:'مثل: سجّل الآن / Register now'},{k:'link',l:'رابط الزر',t:'text',dir:'ltr',h:'رابط خارجي يبدأ بـ https، أو قسم في الموقع مثل #register أو #scholarships أو #opps'}];
-  const ML={auto:'تلقائياً: أقرب دورة قادمة',custom:'حدث مخصص',off:'متوقفة'};
-  $('main').innerHTML=head('الحدث الأبرز',`<button class="btn o" id="ed">تعديل النافذة</button><a class="btn gh" href="/" target="_blank">معاينة الموقع ↗</a>`)+`<p class="note">نافذة بصورة متحركة تظهر للزائر بعد ثانيتين من فتح الصفحة الرئيسية، مرة واحدة في كل زيارة. عند حفظ أي تغيير تظهر من جديد لكل الزوار.</p>
-  <div class="card" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${F.mode==='custom'&&F.img?`<img src="${esc(F.img)}" alt="" style="width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:10px">`:''}<div><b>الحالة: ${ML[F.mode]||ML.auto}</b>${F.mode==='custom'?`<p style="margin:6px 0 0"><b>${esc(F.t[0])}</b><br><span class="note">${esc(F.d[0]||'')}${F.date?' · '+esc(F.date):''}</span></p>`:''}</div></div>`;
-  $('ed').onclick=()=>editor('نافذة الحدث الأبرز',fields,F,async o=>{if(o.mode==='custom'&&!o.t[0])throw new Error('اكتب عنوان الحدث');
-    DATA.FEAT={...o,t:[o.t[0],o.t[1]||o.t[0]],d:[o.d[0],o.d[1]||o.d[0]],btn:[o.btn[0],o.btn[1]||o.btn[0]],ver:Date.now()};await save('FEAT');V.feat()})};
+/* الحدث الأبرز: عدة أحداث بصور وفترات عرض، وتفعيل وإيقاف وترتيب ونسخ وحذف ومعاينة */
+const featNorm=()=>{const F=DATA.FEAT&&typeof DATA.FEAT==='object'?DATA.FEAT:{mode:'auto'};
+  if(!Array.isArray(F.items)){F.items=F.t&&F.t[0]?[{id:'e'+Date.now().toString(36),on:true,img:F.img||'',gal:[],t:F.t,d:F.d||['',''],date:F.date||'',from:'',to:'',btn:F.btn||['',''],link:F.link||'',v:F.ver||1}]:[];['img','t','d','date','btn','link'].forEach(k=>delete F[k])}
+  if(F.fb===undefined)F.fb=true;if(!F.mode)F.mode='auto';DATA.FEAT=F;return F};
+const featToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+function featState(x,td){if(!x.on)return ['off','متوقف','pending'];if(x.from&&x.from>td)return ['sched','مجدول من '+x.from,'new'];
+  if(x.to?x.to<td:(x.date&&x.date<td))return ['end','انتهى','pending'];return ['live','جاهز للعرض','done']}
+V.feat=async()=>{const F=featNorm(),td=featToday(),L=F.items;
+  const liveIdx=F.mode==='custom'?L.findIndex(x=>featState(x,td)[0]==='live'&&x.t&&x.t[0]):-1;
+  const persist=async(m,bump)=>{F.ver=Date.now();if(bump)L.forEach(x=>x.v=Date.now());await save('FEAT',m||'تم الحفظ ونُشر على الموقع ✓');V.feat()};
+  const ML={auto:'تلقائياً: أقرب دورة قادمة من الجدول',custom:'الأحداث التي أضيفها',off:'النافذة متوقفة'};
+  const now=F.mode==='off'?'لا شيء (النافذة متوقفة)':liveIdx>-1?`«${esc(L[liveIdx].t[0])}»`:F.mode==='auto'||F.fb?'أقرب دورة قادمة من الجدول (تلقائياً)':'لا شيء — لا يوجد حدث جاهز للعرض';
+  $('main').innerHTML=head('الحدث الأبرز',`<button class="btn o" id="fadd">+ حدث جديد</button><button class="btn gh" id="fset">إعدادات النافذة</button><a class="btn gh" href="/?feat=preview" target="_blank">معاينة الموقع ↗</a>`)+
+  `<p class="note">نافذة بصورة متحركة تظهر للزائر في الصفحة الرئيسية مرة واحدة في كل زيارة. يمكنك إضافة عدة أحداث، ولكل حدث صورة رئيسية وصور إضافية تتبدل تلقائياً، وفترة عرض (من – إلى). يظهر للزوار أول حدث مفعّل في القائمة ضمن فترته؛ رتّب الأحداث بالأسهم.</p>
+  <div class="card" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>مصدر النافذة:</b> ${ML[F.mode]||ML.auto}${F.mode==='custom'?` <span class="note">${F.fb?'· إن لم يوجد حدث جاهز تظهر أقرب دورة قادمة':'· إن لم يوجد حدث جاهز لا تظهر النافذة'}</span>`:''}<br><b>يظهر الآن للزوار:</b> ${now}</div><button class="btn sm gh" id="fagain" title="تظهر النافذة مرة أخرى حتى لمن أغلقها">إظهارها للزوار من جديد</button></div>
+  ${L.length?`<div class="tw" id="ftw"><table><thead><tr><th>#</th><th></th><th>الحدث</th><th>فترة العرض</th><th>الحالة</th><th></th></tr></thead><tbody>${L.map((x,i)=>{const st=featState(x,td),n=1+((x.gal||[]).length);return `<tr${i===liveIdx?' style="background:#f5ad481f"':''}><td><b>${i+1}</b></td><td>${x.img?`<img class="thumb" style="width:96px;height:54px;object-fit:cover;border-radius:8px" src="${esc(/^(https?:|\/|data:)/.test(x.img)?x.img:'/'+x.img)}" alt="">`:'<span class="note">بلا صورة</span>'}${n>1?`<br><small class="note">${n} صور</small>`:''}</td>
+    <td><b>${esc(x.t[0])}</b>${x.d&&x.d[0]?`<br><small class="note">${esc(x.d[0].slice(0,90))}</small>`:''}${x.date?`<br><small class="note">تاريخ الحدث: ${esc(x.date)}</small>`:''}</td><td><small>${x.from||x.to?`${esc(x.from||'الآن')} ← ${esc(x.to||(x.date?x.date+' (تاريخ الحدث)':'بلا نهاية'))}`:x.date?'حتى '+esc(x.date):'دائماً'}</small></td>
+    <td><span class="pill ${st[2]}">${i===liveIdx?'يظهر الآن':st[1]}</span></td>
+    <td><div class="acts"><button class="btn sm gh" data-fu="${i}" title="أعلى"${i?'':' disabled'}>↑</button><button class="btn sm gh" data-fd="${i}" title="أسفل"${i<L.length-1?'':' disabled'}>↓</button><button class="btn sm gh" data-fo="${i}">${x.on?'إيقاف':'تفعيل'}</button><a class="btn sm gh" href="/?feat=${encodeURIComponent(x.id)}" target="_blank" title="معاينة هذا الحدث كما يراه الزائر">معاينة ↗</a><button class="btn sm gh" data-fc="${i}" title="نسخة منه">نسخ</button><button class="btn sm" data-fe="${i}">تعديل</button><button class="btn sm red" data-fx="${i}">حذف</button></div></td></tr>`}).join('')}</tbody></table></div>`:`<div class="card"><p class="note" style="margin:0">لا توجد أحداث بعد. اضغط «+ حدث جديد» لإضافة حدث بصورته ورابطه، وإلا تعرض النافذة أقرب دورة قادمة تلقائياً.</p></div>`}`;
+  const fields=[{k:'t',req:1,l:'عنوان الحدث',t:'pair'},{k:'d',l:'وصف قصير',t:'pairarea',r:2},
+    {k:'img',l:'الصورة الرئيسية (صورة أو GIF متحرك)',t:'image',folder:'feat',h:'يُفضّل صورة أفقية 16:9. بدونها تظهر صورة الموقع الافتراضية'},
+    {k:'gal',l:'صور إضافية (تتبدل تلقائياً مع الصورة الرئيسية)',t:'images',folder:'feat',h:'ارفع صوراً أو الصق روابطها؛ تتبدل كل 4 ثوانٍ مع نقاط للتنقل'},
+    {t:'sep',l:'المواعيد'},{k:'date',l:'تاريخ الحدث (يظهر معه العدّ التنازلي)',t:'date'},{k:'from',l:'يبدأ ظهور النافذة من',t:'date',h:'اتركه فارغاً ليظهر من الآن'},{k:'to',l:'يتوقف ظهورها بعد',t:'date',h:'اتركه فارغاً ليتوقف بعد تاريخ الحدث (أو لا يتوقف إن لم يكن له تاريخ)'},
+    {t:'sep',l:'الزر'},{k:'btn',l:'نص الزر',t:'pair',h:'مثل: سجّل الآن / Register now'},{k:'link',l:'رابط الزر',t:'text',dir:'ltr',h:'رابط خارجي يبدأ بـ https، أو قسم في الموقع مثل #register أو #scholarships أو #opps'},
+    {k:'on',l:'مفعّل (يظهر للزوار ضمن فترته)',t:'check'}];
+  const P2=x=>x&&x[0]?[x[0].trim(),(x[1]||x[0]).trim()]:['',''];
+  const edit=(i,copy)=>{const isNew=i===undefined,src=isNew?{t:['',''],d:['',''],img:'',gal:[],date:'',from:'',to:'',btn:['',''],link:'',on:true}:L[i],x={...clone(src),gal:[...(src.gal||[])]};if(copy){x.t=[x.t[0]+' (نسخة)',x.t[1]];x.on=false}
+    editor(isNew?'حدث جديد':copy?'نسخة من حدث':'تعديل: '+src.t[0],fields,x,async o=>{
+      if(o.from&&o.to&&o.to<o.from)throw new Error('تاريخ «يتوقف ظهورها بعد» قبل تاريخ البداية');
+      if(o.link&&!/^(https:\/\/|#|\/)/.test(o.link))throw new Error('رابط الزر يبدأ بـ https:// أو # أو /');
+      const v={id:isNew||copy?'e'+Date.now().toString(36):src.id,on:!!o.on,img:o.img||'',gal:(o.gal||[]).filter(Boolean),t:P2(o.t),d:P2(o.d),date:o.date||'',from:o.from||'',to:o.to||'',btn:P2(o.btn),link:o.link||'',v:Date.now()};
+      if(isNew||copy)L.splice(copy?i+1:0,0,v);else L[i]=v;
+      let m='تم الحفظ ونُشر على الموقع ✓';if((isNew||copy)&&v.on&&F.mode!=='custom'){F.mode='custom';F.fb=true;m='أُضيف الحدث، وصارت النافذة تعرض أحداثك (وأقرب دورة إن لم يوجد حدث جاهز) ✓'}
+      await persist(m)},
+      isNew||copy?null:{label:'حذف الحدث',confirm:'حذف هذا الحدث نهائياً؟',fn:async()=>{L.splice(i,1);await persist('حُذف الحدث ✓')}})};
+  $('fadd').onclick=()=>edit();
+  $('fagain').onclick=async()=>{if(confirm('ستظهر النافذة من جديد لكل الزوار، حتى من أغلقها سابقاً. متابعة؟'))await persist('ستظهر النافذة من جديد للزوار ✓',true)};
+  $('fset').onclick=()=>editor('إعدادات نافذة الحدث الأبرز',[{k:'mode',l:'ما الذي يظهر في النافذة؟',t:'select',o:()=>[['custom','الأحداث التي أضيفها (أول حدث جاهز في القائمة)'],['auto','تلقائياً: أقرب دورة قادمة من الجدول'],['off','إيقاف النافذة']]},{k:'fb',l:'إن لم يوجد حدث جاهز للعرض، اعرض أقرب دورة قادمة',t:'check'}],{mode:F.mode,fb:F.fb!==false},async o=>{F.mode=o.mode;F.fb=!!o.fb;await persist()});
+  if($('ftw'))$('ftw').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.fe!==undefined)edit(+d.fe);else if(d.fc!==undefined)edit(+d.fc,true);
+    else if(d.fx!==undefined){if(!confirm(`حذف الحدث «${L[+d.fx].t[0]}» نهائياً؟`))return;L.splice(+d.fx,1);await persist('حُذف الحدث ✓')}
+    else if(d.fo!==undefined){const x=L[+d.fo];x.on=!x.on;x.v=Date.now();await persist(x.on?'فُعّل الحدث ✓':'أُوقف الحدث ✓')}
+    else if(d.fu!==undefined&&+d.fu>0){const k=+d.fu;[L[k-1],L[k]]=[L[k],L[k-1]];await persist('تم الترتيب ✓')}
+    else if(d.fd!==undefined&&+d.fd<L.length-1){const k=+d.fd;[L[k+1],L[k]]=[L[k],L[k+1]];await persist('تم الترتيب ✓')}}};
 
 /* التدريب الميداني */
 V.ft=async()=>{const F=DATA.FT||{};
