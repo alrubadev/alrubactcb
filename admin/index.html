@@ -984,7 +984,7 @@ V.mous=async()=>{DATA.MOUS=DATA.MOUS&&typeof DATA.MOUS==='object'?DATA.MOUS:{};c
 const DUEK={live:'دورة حضورية',online:'دورة مباشرة (أونلاين)',corp:'برنامج مغلق لجهة',rec_t:'كورس مسجل (إنتاج المدرب)',rec_c:'كورس مسجل (إنتاج المركز)',buy:'شراء محتوى مسجل'};
 const DUEM={share:'نسبة من صافي الإيراد',fixed:'أجر ثابت للبرنامج',hours:'ساعات × أجر الساعة',hybrid:'مختلط: أجر أساسي + نسبة'};
 const dueDefModel=k=>k==='corp'||k==='buy'?'fixed':'share';
-const dueCfg=()=>({cur:'ريال',live:40,online:40,rec_t:50,rec_c:30,hyb:20,cap:15,...((DATA.DUES||{}).cfg||{})});
+const dueCfg=()=>({cur:'دولار',live:40,online:40,rec_t:50,rec_c:30,hyb:20,cap:15,...((DATA.DUES||{}).cfg||{})});
 const dN=v=>{const n=parseFloat(String(v??'').replace(/[^\d.\-]/g,''));return isFinite(n)?n:0};
 const dMoney=v=>(Math.round(dN(v)*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
 function dueCalc(e){const C=dueCfg(),g=dN(e.gross),ref=dN(e.ref),fee=dN(e.fee),cost=dN(e.cost);
@@ -1098,11 +1098,11 @@ const TPDEF={
   ar:{meth:'محاضرات تفاعلية قصيرة، ونقاشات جماعية، وتمارين وتطبيقات عملية، ودراسات حالة من بيئة العمل، مع تقييم قبلي وبعدي لقياس أثر التدريب.',
       incl:'المادة التدريبية (مطبوعة وإلكترونية)\nشهادات حضور معتمدة من المركز\nتقييم قبلي وبعدي للمشاركين\nتقرير ختامي عن تنفيذ البرنامج ونتائج التقييم',
       valid:'هذا العرض ساري لمدة 30 يوماً من تاريخه، والمواعيد قابلة للتعديل بالتنسيق بين الطرفين.',signT:'المدير العام والمؤسس',
-      cur:'ريال سعودي',fitem:'رسوم المشاركة في البرنامج (للمشارك الواحد)',pay:'50% من قيمة العرض عند اعتماده وإصدار أمر التنفيذ\n50% المتبقية خلال 7 أيام من انتهاء البرنامج وتسليم التقرير الختامي',paym:'تحويل بنكي إلى حساب المركز، وتُصدر فاتورة بكل دفعة.'},
+      cur:'دولار أمريكي',fitem:'رسوم المشاركة في البرنامج (للمشارك الواحد)',pay:'50% من قيمة العرض عند اعتماده وإصدار أمر التنفيذ\n50% المتبقية خلال 7 أيام من انتهاء البرنامج وتسليم التقرير الختامي',paym:'تحويل بنكي إلى حساب المركز، وتُصدر فاتورة بكل دفعة.'},
   en:{meth:'Short interactive lectures, group discussions, hands-on exercises and workplace case studies, with pre- and post-assessment to measure the impact of the training.',
       incl:'Training materials (printed and electronic)\nCertificates of attendance issued by the Center\nPre- and post-assessment of participants\nA final report on delivery and assessment results',
       valid:'This proposal is valid for 30 days from its date; dates can be adjusted in coordination between both parties.',signT:'General Manager & Founder',
-      cur:'SAR',fitem:'Programme fee (per participant)',pay:'50% of the proposal value on approval and issue of the purchase order\n50% balance within 7 days of programme completion and delivery of the final report',paym:'Bank transfer to the Center\'s account; an invoice is issued for each payment.'}};
+      cur:'USD',fitem:'Programme fee (per participant)',pay:'50% of the proposal value on approval and issue of the purchase order\n50% balance within 7 days of programme completion and delivery of the final report',paym:'Bank transfer to the Center\'s account; an invoice is issued for each payment.'}};
 const TPL={ar:{ref:'الرقم',to:'السادة',resp:'المحترمين',att:'عناية',subj:'الموضوع',subjD:'عرض فني لتنفيذ برنامج',greet:'السلام عليكم ورحمة الله وبركاته،',
     intro:x=>`يسر مركز الربى للتدريب وبناء القدرات أن يتقدم إليكم بالعرض الفني لتنفيذ برنامج «${x}»، وفق التفاصيل التالية:`,
     s:['نبذة عن البرنامج','الفئة المستهدفة','أهداف البرنامج','محاور البرنامج','المخرجات المتوقعة','بيانات التنفيذ','المدرب','منهجية التدريب','يشمل العرض','العرض المالي','شروط الدفع','طريقة الدفع','ملاحظات'],subjF:'عرض فني ومالي لتنفيذ برنامج',introF:x=>`يسر مركز الربى للتدريب وبناء القدرات أن يتقدم إليكم بالعرض الفني والمالي لتنفيذ برنامج «${x}»، وفق التفاصيل التالية:`,
