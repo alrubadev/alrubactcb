@@ -3167,17 +3167,13 @@ document.addEventListener('submit',e=>{if(e.target.id!=='scform')return;e.preven
 
 /* ---- نافذة الحدث الأبرز ---- */
 let FEAT=null,FEATD=2600;
-// الأحداث: قائمة أحداث بفترات عرض (من – إلى) وصور متعددة؛ يظهر أول حدث مفعّل ضمن فترته، ثم أقرب دورة إن سُمح بذلك
+// الأحداث تُضاف يدوياً من لوحة التحكم: يظهر أول حدث مفعّل ضمن فترة عرضه، ولا شيء غير ذلك
 function featItems(F){if(Array.isArray(F.items))return F.items;return F.t&&F.t[0]?[{id:'legacy',on:true,img:F.img,gal:[],t:F.t,d:F.d,date:F.date,btn:F.btn,link:F.link,v:F.ver}]:[]}
 function featPack(x,ver){const imgs=[x.img,...(x.gal||[])].filter(Boolean);return {img:imgs[0]||'assets/hero-1024.jpg',imgs:imgs.length?imgs:['assets/hero-1024.jpg'],t:t(...x.t),d:x.d&&x.d[0]?t(...x.d):'',date:x.date||'',btn:x.btn&&x.btn[0]?t(...x.btn):t('التفاصيل','Details'),link:x.link||'#register',key:'c:'+x.id+':'+(x.v||'')+':'+(ver||'')}}
 function featData(pv){const F=FEAT||{mode:'auto'},L=featItems(F);
   if(pv&&pv!=='preview'){const x=L.find(x=>x.id===pv);if(x&&x.t&&x.t[0])return featPack(x,F.ver)}
-  if(F.mode==='off')return null;
-  if(F.mode==='custom'||(!F.mode&&L.length)){const d=new Date(),td=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const x=L.find(x=>x&&x.on!==false&&x.t&&x.t[0]&&!(x.from&&x.from>td)&&!(x.to?x.to<td:(x.date&&x.date<td)));if(x)return featPack(x,F.ver);if(F.fb===false)return null}
-  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const e=E.filter(e=>!e[5]&&!evSoon(e)&&P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]))[0];if(!e)return null;const p=P[e[0]];
-  return {img:pimg(e[0],1)||'assets/hero-1024.jpg',t:t(p[3],p[4]),d:`${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${t(...(MODES[e[4]]||MODES.h))}`,date:`${e[1]}-${String(e[2]).padStart(2,'0')}-${String(e[3]).padStart(2,'0')}`,btn:t('احجز مقعدك','Book your seat'),reg:e[0],key:'a:'+e.join('-')}}
+  const d=new Date(),td=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const x=L.find(x=>x&&x.on!==false&&x.t&&x.t[0]&&!(x.from&&x.from>td)&&!(x.to?x.to<td:(x.date&&x.date<td)));return x?featPack(x,F.ver):null}
 (function(){const mo=document.querySelector('.links .more');if(mo){const b=mo.querySelector('.mbtn');b.addEventListener('click',e=>{e.stopPropagation();const o=mo.classList.toggle('open');b.setAttribute('aria-expanded',o)});document.addEventListener('click',e=>{if(!e.target.closest('.links .more')){mo.classList.remove('open');b.setAttribute('aria-expanded','false')}});mo.querySelectorAll('.sub a').forEach(a=>a.addEventListener('click',()=>{mo.classList.remove('open');b.setAttribute('aria-expanded','false')}))}
  const td=$('tdate'),ft=document.querySelector('body>footer');if(td&&ft)ft.append(td)})();
 let FEIV=0;
