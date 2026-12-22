@@ -40,43 +40,60 @@ function textHtml(t) {
   const body = hesc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#16362d">$1</a>').replace(/\n/g, '<br>');
   return `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.9;color:#1d2b26;max-width:620px;text-align:right">${body}</div>`;
 }
+// مستند HTML كامل (لغة واتجاه وعنوان ونص معاينة مخفي): بنية سليمة تحسّن تقييم الرسالة لدى مزودي البريد
+function docWrap(subject, body, pre) {
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${hesc(subject || '')}</title></head><body style="margin:0;padding:16px;background:#ffffff">${pre ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${hesc(pre)}</div>` : ''}${body}</body></html>`;
+}
 async function withSig(env, m) {
   if (m.noSig) return m;
   const i = await sigInfo(env);
   const text = String(m.text || '') + sigText(i);
-  const html = (m.html ? m.html : textHtml(m.text || '')) + sigHtml(i);
+  const pre = String(m.text || '').replace(/\s+/g, ' ').trim().slice(0, 110);
+  const html = docWrap(m.subject, (m.html ? m.html : textHtml(m.text || '')) + sigHtml(i), pre);
   return { ...m, text, html };
 }
 
+// المرسل: اسم المركز الرسمي، والرد يذهب إلى بريد المركز (يحسّن الثقة ويقلل التصنيف كرسائل مزعجة)
+const FROM = (env) => env.MAIL_FROM || 'مركز الربى للتدريب وبناء القدرات <noreply@alrubactcb.com>';
+const REPLY = (env) => env.MAIL_REPLY_TO || 'info@alrubactcb.com';
+async function mailLog(env, row) {
+  try { await db(env, 'ctcb_maillog', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) }); } catch (e) { /* الجدول غير مُنشأ بعد */ }
+}
 export async function sendMail(env, msg) {
-  const { subject, text, html, replyTo, to } = await withSig(env, msg);
+  const { subject, text, html, replyTo, to, headers, kind } = await withSig(env, msg);
+  const dest = [].concat(to || env.MAIL_TO || 'info@alrubactcb.com');
+  let ok = false, id = null, err = null;
   try {
-  const r = await fetch(env.RESEND_API_URL || 'https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env.MAIL_FROM || 'موقع مركز الربى <noreply@alrubactcb.com>',
-      to: [].concat(to || env.MAIL_TO || 'info@alrubactcb.com'),
-      subject, text, ...(html ? { html } : {}),
-      ...(replyTo ? { reply_to: replyTo } : {}),
-    }),
-  });
-  return r.ok;
-  } catch (e) { return false; }
+    const r = await fetch(env.RESEND_API_URL || 'https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: FROM(env), to: dest, subject, text, ...(html ? { html } : {}),
+        reply_to: replyTo || REPLY(env),
+        ...(headers ? { headers } : {}),
+      }),
+    });
+    ok = r.ok; const j = await r.json().catch(() => ({}));
+    id = j.id || null; if (!ok) err = String(j.message || j.name || r.status).slice(0, 300);
+  } catch (e) { err = String(e.message || e).slice(0, 300); }
+  await mailLog(env, { to_addr: dest.join(', ').slice(0, 300), subject: String(subject || '').slice(0, 300), kind: kind || null, ok, provider_id: id, status: ok ? 'sent' : 'failed', error: err });
+  return msg.full ? { ok, id, error: err } : ok;
 }
 
 // إرسال دفعات (حتى 100 رسالة في الطلب) عبر Resend
 export async function sendBatch(env, mails) {
   const url = (env.RESEND_API_URL || 'https://api.resend.com/emails').replace(/\/+$/, '') + '/batch';
-  const from = env.MAIL_FROM || 'موقع مركز الربى <noreply@alrubactcb.com>';
+  const from = FROM(env);
   let sent = 0;
   mails = await Promise.all(mails.map((m) => withSig(env, m)));
   for (let i = 0; i < mails.length; i += 100) {
-    const part = mails.slice(i, i + 100).map((m) => ({ from, to: [m.to], subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), ...(m.headers ? { headers: m.headers } : {}) }));
+    const part = mails.slice(i, i + 100).map((m) => ({ from, to: [m.to], reply_to: REPLY(env), subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), ...(m.headers ? { headers: m.headers } : {}) }));
+    let ok = false, ids = [], err = null;
     try {
       const r = await fetch(url, { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(part) });
-      if (r.ok) sent += part.length;
-    } catch (e) { /* نكمل بقية الدفعات */ }
+      ok = r.ok; const j = await r.json().catch(() => ({})); ids = (j.data || []).map((x) => x.id); if (ok) sent += part.length; else err = String(j.message || r.status).slice(0, 300);
+    } catch (e) { err = String(e.message || e).slice(0, 300); /* نكمل بقية الدفعات */ }
+    await mailLog(env, part.map((m, k) => ({ to_addr: m.to[0], subject: m.subject, kind: 'newsletter', ok, provider_id: ids[k] || null, status: ok ? 'sent' : 'failed', error: err })));
   }
   return sent;
 }
@@ -140,7 +157,38 @@ export async function upload(env, path, body, type) {
   return `${sbBase(env)}/storage/v1/object/public/ctcb/${path}`;
 }
 
-// التحقق من دخول المدير: رمز Supabase صالح + بريد ضمن ADMIN_EMAILS
+// ===== الصلاحيات (RBAC) =====
+// كل صلاحية تُطبَّق على الخادم في api/admin قبل أي قراءة أو تعديل، وليس بإخفاء القوائم فقط
+export const PERMS = {
+  content: 'إدارة محتوى الموقع (البرامج، المدربون، الأخبار، المدونة، المنح، الدورات القادمة…)',
+  courses: 'الكورسات المسجلة والاختبارات وتقدّم المتدربين',
+  certs: 'إصدار الشهادات وقوالبها',
+  requests: 'الطلبات والحجوزات والرد عليها، ومتقدمو التدريب الميداني، والتذكيرات',
+  requests_delete: 'حذف الطلبات نهائياً',
+  feedback: 'المقترحات والملاحظات والرد عليها',
+  reviews: 'آراء المتدربين وتقييم الدورات والمدربين',
+  members: 'أعضاء الموقع والنشرة البريدية (بيانات شخصية)',
+  finance: 'مستحقات المدربين والعروض الفنية والمالية',
+  mous: 'مذكرات التفاهم والشراكات',
+  reports: 'الإحصائيات والتقارير التشغيلية',
+  settings: 'الإعدادات العامة وبنية الموقع والنسخ الاحتياطي وإعدادات البريد',
+  staff: 'إدارة المستخدمين والصلاحيات وسجل التدقيق',
+};
+export const ROLES = {
+  super: { n: 'مدير الموقع', p: Object.keys(PERMS) },
+  supervisor: { n: 'مشرف المحتوى والتدريب', p: ['content', 'courses', 'certs', 'requests', 'feedback', 'reviews', 'reports'] },
+  officer: { n: 'موظف الطلبات والمتابعة', p: ['requests', 'feedback', 'reports'] },
+};
+export function permsOf(role, extra) {
+  const set = new Set((ROLES[role] || ROLES.officer).p);
+  if (role !== 'super' && extra && typeof extra === 'object') {
+    for (const k of [].concat(extra.add || [])) if (PERMS[k] && k !== 'staff' && k !== 'settings') set.add(k);
+    for (const k of [].concat(extra.remove || [])) set.delete(k);
+  }
+  return set;
+}
+
+// التحقق من دخول فريق الإدارة: رمز Supabase صالح + (بريد ضمن ADMIN_EMAILS = مدير موقع، أو حساب مفعّل في ctcb_staff)
 export async function authAdmin(env, request) {
   const tok = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!tok || !env.SUPABASE_URL) return null;
@@ -150,7 +198,19 @@ export async function authAdmin(env, request) {
   const u = await r.json();
   const allow = String(env.ADMIN_EMAILS || '').toLowerCase().split(/[,\s]+/).filter(Boolean);
   const email = String(u.email || '').toLowerCase();
-  return allow.includes(email) ? { email } : null;
+  if (!email) return null;
+  if (allow.includes(email)) return { email, role: 'super', name: '', perms: permsOf('super'), owner: true };
+  let st = null;
+  try { [st] = (await db(env, `ctcb_staff?email=eq.${encodeURIComponent(email)}&select=*`)) || []; } catch (e) { st = null; }
+  if (!st || !st.active) return null;
+  return { email, role: st.role, name: st.name || '', perms: permsOf(st.role, st.perms), owner: false };
+}
+
+// سجل التدقيق (لا يُفشل العملية إن تعذّر الحفظ)
+export async function audit(env, admin, action, target, detail, request) {
+  try {
+    await db(env, 'ctcb_audit', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ email: admin && admin.email, role: admin && admin.role, action: String(action).slice(0, 80), target: target == null ? null : String(target).slice(0, 200), detail: detail || null, ip: request ? (request.headers.get('cf-connecting-ip') || '') : '' }) });
+  } catch (e) { /* الجدول غير مُنشأ بعد */ }
 }
 
 // بيانات إضافية للشهادة تُحفظ في آخر حقل الملاحظة بعد @@ (لا تحتاج تعديل الجدول)

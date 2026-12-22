@@ -93,8 +93,9 @@ export async function onRequest({ request, env, params }) {
     if (route === 'me' && method === 'GET') {
       const em = m.email;
       const RQ = 'id,kind,message,status,created_at';
+      const fbq = db(env, `ctcb_feedback?email=eq.${enc(em)}&select=id,kind,subject,body,status,reply,replied_at,created_at&order=created_at.desc&limit=100`).catch(() => null);
       const [rq, ce, en, rt] = await Promise.all([
-        db(env, `ctcb_requests?email=ilike.${enc(em)}&select=${RQ},meta&order=created_at.desc&limit=60`).catch(() => db(env, `ctcb_requests?email=ilike.${enc(em)}&select=${RQ}&order=created_at.desc&limit=60`).catch(() => [])),
+        db(env, `ctcb_requests?email=ilike.${enc(em)}&select=${RQ},meta,log,files,updated_at&order=created_at.desc&limit=60`).catch(() => db(env, `ctcb_requests?email=ilike.${enc(em)}&select=${RQ},meta&order=created_at.desc&limit=60`)).catch(() => db(env, `ctcb_requests?email=ilike.${enc(em)}&select=${RQ}&order=created_at.desc&limit=60`).catch(() => [])),
         db(env, `ctcb_certs?email=ilike.${enc(em)}&select=code,name,program,duration,issued,file,note&order=issued.desc`).catch(() => []),
         db(env, `ctcb_enrollments?email=eq.${enc(em)}&select=course_id,status,progress,cert_code,created_at,completed_at&order=created_at.desc`).catch(() => null),
         db(env, `ctcb_ratings?email=eq.${enc(em)}&select=kind,target,stars,comment,created_at`).catch(() => []),
@@ -105,7 +106,10 @@ export async function onRequest({ request, env, params }) {
       for (const e of en || []) { const c = await loadCourse(env, e.course_id, false).catch(() => null); if (!c) continue; const st = state(c, e); lms.push({ id: c.id, t: c.info.t || [c.id, c.id], tr: c.info.tr || '', pct: st.pct, n: c.lessons.length, nd: st.les.filter((x) => x.done).length, gate: c.cfg.on, complete: e.status === 'completed', cert: e.cert_code || null, enrolled: e.created_at, done: e.completed_at }); }
       let rate = { courses: [], trainers: [] };
       try { rate = await eligibility(env, m, u.origin, { req: rq || [], certs: ce || [], enr: en || [] }); } catch (e) {}
-      return json({ ok: true, member: pub(m), requests: (rq || []).filter(mine).map((r) => ({ id: r.id, kind: r.kind, reg: isReg(r.kind), p: r.meta && Number.isInteger(r.meta.p) ? r.meta.p : null, status: r.status || 'new', created_at: r.created_at, message: String(r.message || '').slice(0, 1500) })), certs: (ce || []).map(({ note, ...c }) => c), lms, lmsOn: en !== null, rate, ratings: rt || [] });
+      return json({ ok: true, member: pub(m), requests: (rq || []).filter(mine).map((r) => ({ id: r.id, kind: r.kind, reg: isReg(r.kind), p: r.meta && Number.isInteger(r.meta.p) ? r.meta.p : null, status: r.status || 'new', created_at: r.created_at, updated_at: r.updated_at || null, message: String(r.message || '').slice(0, 3000),
+        // ما يراه صاحب الطلب من سجله: ردود الإدارة المرسلة له، وردوده هو، وتغييرات الحالة (دون الملاحظات الداخلية وأسماء الموظفين)
+        log: (Array.isArray(r.log) ? r.log : []).filter((e) => e.pub || e.by === 'member' || e.act === 'status').map((e) => ({ at: e.at, act: e.act, to: e.to || null, msg: e.pub || e.by === 'member' ? e.msg || '' : '', me: e.by === 'member', file: e.file || null })),
+        files: (Array.isArray(r.files) ? r.files : []).map((f) => ({ url: f.url, name: f.name, at: f.at })) })), feedback: (await fbq) || [], fbOn: (await fbq) !== null, certs: (ce || []).map(({ note, ...c }) => c), lms, lmsOn: en !== null, rate, ratings: rt || [] });
     }
 
     // إرفاق إيصال الدفع لطلب تسجيل يخص صاحب الحساب
@@ -120,8 +124,36 @@ export async function onRequest({ request, env, params }) {
       const url = await upload(env, `receipts/${new Date().toISOString().slice(0, 7)}/${rnd}.${ext}`, await file.arrayBuffer(), file.type);
       const line = `إيصال الدفع / Payment receipt (${new Date().toISOString().slice(0, 10)}): ${url}`;
       await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ message: String(rq.message || '') + '\n\n' + line, status: 'new' }) });
+      try { const [r2] = (await db(env, `ctcb_requests?id=eq.${id}&select=log,files`)) || []; const at = new Date().toISOString(), fe = { url, name: 'إيصال الدفع', at };
+        await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ files: [...((r2 && r2.files) || []), fe], log: [...((r2 && r2.log) || []), { at, by: 'member', act: 'receipt', msg: 'أرفق إيصال الدفع', file: fe }], updated_at: at }) }); } catch (e) {}
       await sendMail(env, { subject: `إيصال دفع جديد - ${m.name}`, text: `أرفق ${m.name} (${m.email}) إيصال الدفع لطلبه:\n\n${String(rq.message || '').slice(0, 600)}\n\n${line}`, replyTo: m.email });
       return json({ ok: true });
+    }
+
+    // ردّ صاحب الطلب: رسالة و/أو ملف (للطلبات التي تنتظر معلومات أو مستندات، أو أي طلب مفتوح)
+    if (route === 'reqreply' && method === 'POST') {
+      const f = await request.formData(), id = String(f.get('id') || ''), file = f.get('file'), msg = clean(f.get('message'), 3000);
+      if (!/^[0-9a-f-]{36}$/.test(id) || (!msg && (!file || typeof file === 'string'))) return json({ ok: false, error: 'invalid' }, 400);
+      const [rq] = (await db(env, `ctcb_requests?id=eq.${id}&select=*`)) || [];
+      if (!rq || String(rq.email || '').toLowerCase() !== m.email.toLowerCase()) return json({ ok: false, error: 'not found' }, 404);
+      if (['done', 'x'].includes(rq.status)) return json({ ok: false, error: 'closed' }, 409);
+      let att = null;
+      if (file && typeof file !== 'string') {
+        const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf', 'application/msword': 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx' }[file.type];
+        if (!ext || file.size > 8 * 1024 * 1024) return json({ ok: false, error: 'file' }, 400);
+        const rnd = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join('');
+        att = { url: await upload(env, `requests/${new Date().toISOString().slice(0, 7)}/${rnd}.${ext}`, await file.arrayBuffer(), file.type), name: clean(file.name, 120) || `file.${ext}`, at: new Date().toISOString() };
+      }
+      const now = new Date().toISOString(), entry = { at: now, by: 'member', act: 'reply', msg, ...(att ? { file: att } : {}) };
+      const up = { log: [...(Array.isArray(rq.log) ? rq.log : []), entry], files: [...(Array.isArray(rq.files) ? rq.files : []), ...(att ? [att] : [])], updated_at: now, status: 'resp' };
+      try { await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(up) }); }
+      catch (e) {
+        // قبل تشغيل phase2.sql: يُلحق الرد بنص الطلب
+        const line = `\n\nردّ مقدم الطلب (${now.slice(0, 10)}): ${msg}${att ? `\nمرفق: ${att.url}` : ''}`;
+        await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ message: String(rq.message || '') + line, status: 'new' }) });
+      }
+      await sendMail(env, { kind: 'request-response', subject: `ردّ من مقدم الطلب - ${m.name}`, text: `ردّ ${m.name} (${m.email}) على طلبه «${rq.kind || ''}»:\n\n${msg || '-'}${att ? `\n\nمرفق: ${att.url}` : ''}\n\nللمتابعة: لوحة التحكم ← الطلبات والحجوزات`, replyTo: m.email });
+      return json({ ok: true, entry, file: att });
     }
 
     if (route === 'me' && method === 'PATCH') {

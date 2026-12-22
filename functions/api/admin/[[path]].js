@@ -1,42 +1,74 @@
-// واجهة لوحة التحكم: كل الطلبات تتطلب دخول المدير
-import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac, certMeta, cleanMeta } from '../../_lib.js';
+// واجهة لوحة التحكم: كل طلب يتطلب دخول عضو من فريق الإدارة، ثم يُتحقق من صلاحيته للعملية على الخادم
+import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac, certMeta, cleanMeta, PERMS, ROLES, permsOf, audit } from '../../_lib.js';
 import { plan as remPlan, run as remRun } from '../../_remind.js';
 import { cleanQs, cleanExam, lessonId, loadCourse, state, issueCert } from '../../_lms.js';
+import { reqReply, staffRoutes, mailRoutes, translate, notifs, feedbackRoutes, REQ_STATUS } from '../../_admin2.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT'];
+// صلاحية تعديل كل مفتاح من محتوى الموقع
+const KEYPERM = { SET: ['settings'], CERTTPL: ['certs', 'finance'], DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'] };
+const keyPerm = (k) => KEYPERM[k] || ['content'];
+// المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
+const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'] };
+// صلاحية كل مسار (null = أي عضو في فريق الإدارة)
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
+const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
-export async function onRequest({ request, env, params }) {
+export async function onRequest(ctx) {
+  const { request, env, params } = ctx;
   const admin = await authAdmin(env, request);
   if (!admin) return json({ ok: false, error: 'auth' }, 401);
   const route = [].concat(params.path || []).join('/');
-  const m = request.method, u = new URL(request.url), q = (k) => u.searchParams.get(k);
-  const body = async () => { try { return await request.json(); } catch (e) { return {}; } };
+  if (!(route in ROUTE)) return json({ ok: false, error: 'not found' }, 404);
+  if (!can(admin, ROUTE[route])) return json({ ok: false, error: 'forbidden', detail: 'لا تملك صلاحية هذه العملية' }, 403);
+  const m = request.method;
+  // حذف الطلبات صلاحية مستقلة
+  if (route === 'requests' && m === 'DELETE' && !admin.perms.has('requests_delete')) return json({ ok: false, error: 'forbidden', detail: 'حذف الطلبات يتطلب صلاحية «حذف الطلبات»' }, 403);
+  let B = null; const body = async () => { if (B) return B; try { B = await request.json(); } catch (e) { B = {}; } return B; };
+  const res = await handle(ctx, admin, route, body);
+  // سجل التدقيق لكل عملية تعديل ناجحة
+  if (m !== 'GET' && res.status < 400 && !['translate', 'notifs'].includes(route)) {
+    const b = B || {}, u = new URL(request.url);
+    const target = b.id || b.code || b.email || b.key || (Array.isArray(b.items) ? b.items.map((x) => x.key).join(',') : '') || u.searchParams.get('id') || u.searchParams.get('code') || u.searchParams.get('key') || u.searchParams.get('email') || '';
+    const det = {}; for (const k of ['status', 'action', 'role', 'active', 'course', 'old', 'reset', 'cert', 'subject', 'test', 'name']) if (b[k] !== undefined && typeof b[k] !== 'object') det[k] = String(b[k]).slice(0, 120);
+    if (route === 'content' && Array.isArray(b.items)) det.keys = b.items.map((x) => x.key).join(',');
+    await audit(env, admin, `${m} ${route}`, target, Object.keys(det).length ? det : null, request);
+  }
+  return res;
+}
 
+async function handle({ request, env }, admin, route, body) {
+  const m = request.method, u = new URL(request.url), q = (k) => u.searchParams.get(k);
   try {
-    if (route === 'me') return json({ ok: true, email: admin.email });
+    if (route === 'me' && !admin.owner) await db(env, `ctcb_staff?email=eq.${encodeURIComponent(admin.email)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_login: new Date().toISOString() }) }).catch(() => {});
+    if (route === 'me') return json({ ok: true, email: admin.email, name: admin.name, role: admin.role, roleName: (ROLES[admin.role] || {}).n, owner: !!admin.owner, perms: [...admin.perms], PERMS, ROLES: Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, { n: v.n, p: v.p }])) });
 
     if (route === 'stats' && m === 'GET') {
       const [rq, rv, ce] = await Promise.all([
         db(env, 'ctcb_requests?select=id,status'), db(env, 'ctcb_reviews?select=id,status'), db(env, 'ctcb_certs?select=code'),
       ]);
       const mem = await db(env, 'ctcb_members?select=id,subscribed,verified').catch(() => []);
-      return json({ ok: true, requests: rq.length, newRequests: rq.filter((r) => (r.status || 'new') === 'new').length,
+      const fb = admin.perms.has('feedback') ? await db(env, 'ctcb_feedback?select=id,status').catch(() => []) : [];
+      return json({ ok: true, feedback: (fb || []).length, newFeedback: (fb || []).filter((x) => x.status === 'new').length, openRequests: rq.filter((r) => ['new', 'review', 'resp', 'info', 'docs'].includes(r.status || 'new')).length, requests: rq.length, newRequests: rq.filter((r) => ['new', 'resp'].includes(r.status || 'new')).length,
         reviews: rv.length, pendingReviews: rv.filter((r) => r.status === 'pending').length, certs: ce.length, members: (mem || []).filter((x) => x.verified).length, subscribers: (mem || []).filter((x) => x.verified && x.subscribed).length });
     }
 
     if (route === 'content') {
       if (m === 'GET') {
-        const rows = await db(env, 'ctcb_content?select=key,data,updated_at');
+        const rows = (await db(env, 'ctcb_content?select=key,data,updated_at')).filter((r) => !PRIVATE[r.key] || can(admin, PRIVATE[r.key]));
         return json({ ok: true, content: Object.fromEntries(rows.map((r) => [r.key, r.data])), updated: Object.fromEntries(rows.map((r) => [r.key, r.updated_at])) });
       }
       if (m === 'PUT') {
         const b = await body(); const items = Array.isArray(b.items) ? b.items : [b];
+        const denied = items.filter((x) => KEYS.includes(x.key) && !can(admin, keyPerm(x.key))).map((x) => x.key);
+        if (denied.length) return json({ ok: false, error: 'forbidden', detail: 'لا تملك صلاحية تعديل: ' + denied.join('، ') }, 403);
         const rows = items.filter((x) => KEYS.includes(x.key) && x.data !== undefined).map((x) => ({ key: x.key, data: x.data, updated_at: new Date().toISOString() }));
         if (!rows.length) return json({ ok: false, error: 'invalid' }, 400);
         await db(env, 'ctcb_content', { method: 'POST', body: JSON.stringify(rows), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
         return json({ ok: true });
       }
+      if (m === 'DELETE' && KEYS.includes(q('key')) && !can(admin, keyPerm(q('key')))) return json({ ok: false, error: 'forbidden' }, 403);
       if (m === 'DELETE' && KEYS.includes(q('key'))) { await db(env, `ctcb_content?key=eq.${q('key')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
 
@@ -48,9 +80,17 @@ export async function onRequest({ request, env, params }) {
       if (!uuid(id)) return json({ ok: false, error: 'id' }, 400);
       if (m === 'DELETE') { await db(env, `${tb}?id=eq.${id}`, { method: 'DELETE' }); return json({ ok: true }); }
       if (m === 'PATCH') {
-        // حالات الطلب: جديد، مؤكد (حجز مؤكد)، أتمّ الدورة، تمت المتابعة، ملغى
-        const ok = route === 'requests' ? ['new', 'ok', 'comp', 'done', 'x'] : ['pending', 'approved'];
+        const ok = route === 'requests' ? Object.keys(REQ_STATUS) : ['pending', 'approved'];
         if (!ok.includes(b.status)) return json({ ok: false, error: 'status' }, 400);
+        if (route === 'requests') {
+          // تغيير الحالة يُسجَّل في سجل الطلب (من، متى، من أي حالة إلى أي حالة)
+          const [r] = (await db(env, `ctcb_requests?id=eq.${id}&select=*`)) || [];
+          if (!r) return json({ ok: false, error: 'not found' }, 404);
+          const entry = { at: new Date().toISOString(), by: admin.email, act: 'status', from: r.status || 'new', to: b.status };
+          try { await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: b.status, log: [...(Array.isArray(r.log) ? r.log : []), entry], updated_at: entry.at }) }); }
+          catch (e) { await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: b.status }) }); }
+          return json({ ok: true, entry });
+        }
         await db(env, `${tb}?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: b.status }) });
         return json({ ok: true });
       }
@@ -116,6 +156,13 @@ export async function onRequest({ request, env, params }) {
       }
       if (m === 'DELETE') { await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(q('code') || '')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
+
+    if (route === 'requests/reply' && m === 'POST') return await reqReply(env, admin, await body(), request);
+    if (route === 'staff' || route === 'audit') return await staffRoutes(env, admin, route, m, u, body, request);
+    if (route.startsWith('mail/')) return await mailRoutes(env, admin, route, m, u, body);
+    if (route === 'translate' && m === 'POST') return await translate(env, await body());
+    if (route === 'notifs' && m === 'GET') return await notifs(env, admin, u);
+    if (route === 'feedback') return await feedbackRoutes(env, admin, m, u, body);
 
     // تقدّم المتدربين في الكورسات المسجلة ونتائج اختباراتهم
     if (route === 'enrollments') {
