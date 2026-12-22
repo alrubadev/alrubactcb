@@ -65,7 +65,9 @@ const svcH = (env) => { const k = String(env.SUPABASE_SERVICE_ROLE_KEY || '').tr
 export async function passwordLink(env, email, origin) {
   // إنشاء حساب الدخول إن لم يوجد (مؤكد البريد، بلا كلمة مرور)
   await fetch(`${sbBase(env)}/auth/v1/admin/users`, { method: 'POST', headers: svcH(env), body: JSON.stringify({ email, email_confirm: true }) }).catch(() => {});
-  const r = await fetch(`${sbBase(env)}/auth/v1/admin/generate_link`, { method: 'POST', headers: svcH(env), body: JSON.stringify({ type: 'recovery', email, redirect_to: `${origin}/admin/` }) });
+  // Supabase يقرأ رابط الرجوع من معامل الرابط redirect_to (وإلا رجع إلى Site URL)، ونرسله في الجسم أيضاً احتياطاً
+  const back = `${origin}/admin/`;
+  const r = await fetch(`${sbBase(env)}/auth/v1/admin/generate_link?redirect_to=${encodeURIComponent(back)}`, { method: 'POST', headers: svcH(env), body: JSON.stringify({ type: 'recovery', email, redirect_to: back, options: { redirect_to: back } }) });
   if (!r.ok) return null;
   const j = await r.json().catch(() => ({}));
   return j.action_link || (j.properties && j.properties.action_link) || null;
