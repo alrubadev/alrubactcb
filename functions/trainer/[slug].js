@@ -7,10 +7,11 @@ export async function onRequestGet(ctx) {
   if (!/^[a-z0-9-]+$/.test(slug)) return env.ASSETS.fetch(request);
   const d = await loadData(env, request);
   const r = d.T.find((x) => x && x.s === slug);
+  if (!r) { const n = d.T.find((x) => x && (x.al || []).includes(slug)); if (n) return Response.redirect(new URL('/trainer/' + n.s, request.url).toString(), 301); }
   if (!r) return Response.redirect(new URL('/#trainers', request.url).toString(), 302);
   let img = r.img || '';
   if (!img) {
-    try { const a = await env.ASSETS.fetch(new URL(`/assets/trainers/${slug}.jpg`, request.url)); if (a.ok) img = `assets/trainers/${slug}.jpg`; } catch (e) {}
+    try { const a = await env.ASSETS.fetch(new URL(`/assets/trainers/${r.ps || slug}.jpg`, request.url)); if (a.ok) img = `assets/trainers/${r.ps || slug}.jpg`; } catch (e) {}
   }
   const name = pair(r.n), role = pair(r.r), desc = clip(pair(r.sum) || role);
   const list = (h, a) => (a && a.length ? `<h2>${h}</h2><ul>${a.map((x) => `<li>${esc(pair(x))}</li>`).join('')}</ul>` : '');

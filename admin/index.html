@@ -140,12 +140,15 @@ async function loadAll(){
   if(!DEF){DEF=await (await fetch('/data/defaults.json',{cache:'no-store'})).json();META=DEF._meta}
   const j=await api('content');UPD=j.updated||{};
   for(const k of ['P','PD','PIMG','T','E','NEWS','SV','DONE','POSTS','SET','QUOTES','FEAT','SCH','FT','PARTNERS','STORIES','FAQ','CERTTPL','DUES','PROPS','FTAPPS','MOUS','ZHT','LIB','WORKS','COUPONS'])DATA[k]=JSON.parse(JSON.stringify(j.content[k]!==undefined?j.content[k]:(DEF[k]??null)));
-  if(!DATA.FEAT)DATA.FEAT={mode:'auto'};for(const k of ['PARTNERS','STORIES','FAQ'])if(!Array.isArray(DATA[k]))DATA[k]=[];if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(schAdd(DATA.SCH,(DEF.SCH||{}).sc))can('content')&&setTimeout(()=>save(['SCH']).catch(()=>{}),1500);if(Array.isArray(DATA.T)&&DEF.T){const g=DATA.T.find(y=>y&&y.s==='sayaf-elawad'),d=DEF.T.find(y=>y.s==='sayaf-elawad');if(g&&d&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=JSON.parse(JSON.stringify(d.job));if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=[...d.sum]}}if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});DATA.POSTS.forEach(p=>{const d=p&&p.au===undefined&&DEF.POSTS.find(q=>q.s===p.s&&q.au);if(d)p.au=d.au});[['design-of-experiments-mineral-processing','gold-extraction-method-factors'],['lockout-tagout-basics','crushing-size-reduction']].forEach(([o,n])=>{const F=DEF.POSTS.find(y=>y.s===n),oi=DATA.POSTS.findIndex(y=>y&&y.s===o);if(F&&oi>-1&&!DATA.POSTS.some(y=>y&&y.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))})}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
+  healT(DATA.T,DEF.T);if(!DATA.FEAT)DATA.FEAT={mode:'auto'};for(const k of ['PARTNERS','STORIES','FAQ'])if(!Array.isArray(DATA[k]))DATA[k]=[];if(!DATA.SCH||typeof DATA.SCH!=='object')DATA.SCH={items:[]};if(!Array.isArray(DATA.SCH.items))DATA.SCH.items=[];if(schAdd(DATA.SCH,(DEF.SCH||{}).sc))can('content')&&setTimeout(()=>save(['SCH']).catch(()=>{}),1500);if(Array.isArray(DATA.T)&&DEF.T){const g=DATA.T.find(y=>y&&y.s==='sayaf-elawad'),d=DEF.T.find(y=>y.s==='sayaf-elawad');if(g&&d&&Array.isArray(g.job)&&g.job.some(j=>j&&/مدير الإنتاج والمعالجة/.test(j[0]))){g.job=JSON.parse(JSON.stringify(d.job));if(g.sum&&/مدير الإنتاج والمعالجة/.test(g.sum[0]))g.sum=[...d.sum]}}if(Array.isArray(DATA.POSTS)&&DEF.POSTS){DATA.POSTS.forEach(p=>{const d=p&&!p.img&&DEF.POSTS.find(q=>q.s===p.s&&q.img);if(d)p.img=d.img});DATA.POSTS.forEach(p=>{const d=p&&p.au===undefined&&DEF.POSTS.find(q=>q.s===p.s&&q.au);if(d)p.au=d.au});[['design-of-experiments-mineral-processing','gold-extraction-method-factors'],['lockout-tagout-basics','crushing-size-reduction']].forEach(([o,n])=>{const F=DEF.POSTS.find(y=>y.s===n),oi=DATA.POSTS.findIndex(y=>y&&y.s===o);if(F&&oi>-1&&!DATA.POSTS.some(y=>y&&y.s===F.s))DATA.POSTS.splice(oi,1,JSON.parse(JSON.stringify(F)))})}for(const k of ['sc','pv'])if(!Array.isArray(DATA.SCH[k]))DATA.SCH[k]=JSON.parse(JSON.stringify((DEF.SCH&&DEF.SCH[k])||[]));if(DEF.SCH&&Array.isArray(DEF.SCH.pv))DATA.SCH.pv=DATA.SCH.pv.map(y=>{const d=y&&!y.u&&DEF.SCH.pv.find(z=>z.id===y.id);return d&&(d.v||0)>(y.v||0)?JSON.parse(JSON.stringify(d)):y});
 }
 async function save(keys,msg){const items=[].concat(keys).map(k=>({key:k,data:DATA[k]}));await api('content',{method:'PUT',json:{items}});toast(msg||'تم الحفظ ونُشر على الموقع ✓')}
 const progName=i=>DATA.P[i]?DATA.P[i][3]:'';
 const progOpts=(withHidden)=>DATA.P.map((p,i)=>(withHidden||!p[5])?[String(i),p[3]+(p[5]?' (مخفي)':'')]:null).filter(Boolean);
 const catOpts=()=>Object.entries(META.C).map(([k,c])=>[k,c[0]]);
+const trBy=s=>(DATA.T||[]).find(x=>x&&x.s===s)||(DATA.T||[]).find(x=>x&&(x.al||[]).includes(s));
+const trPh=x=>x.img||((META.PH||[]).includes(x.ps||x.s)?`/assets/trainers/${x.ps||x.s}.jpg`:'');
+function healT(T,DT){if(!Array.isArray(T)||!Array.isArray(DT))return false;let ch=false;for(const x of T){if(!x||x.img||x.ps||!x.n||DT.some(d=>d&&d.s===x.s))continue;const d=DT.find(d=>d&&d.n&&d.n[0]===x.n[0]&&d.s!==x.s&&!T.some(y=>y&&y.s===d.s));if(d){x.ps=d.s;x.al=[...new Set([...(x.al||[]),d.s])];ch=true}}return ch}
 const slugify=s=>String(s||'').toLowerCase().replace(/^(dr|eng|prof|mr|ms)\.?\s+/,'').replace(/[^a-z0-9]+/g,'-').slice(0,50).replace(/^-+|-+$/g,'');
 
 /* ---------- الترجمة المساعدة: اقتراح ترجمة تراجعه ثم تعتمده، ولا يُستبدل أي نص دون موافقتك ---------- */
@@ -349,12 +352,12 @@ V.reviews=async()=>{const {items}=await api('reviews');
   draw()};
 
 /* قوائم عامة */
-function listView({title,key,note,cols,fields,toObj,fromObj,blank,newTitle,keys,afterDelete,sort,hideIdx,rowDel,move}){
+function listView({title,key,note,cols,fields,toObj,fromObj,blank,newTitle,keys,afterDelete,sort,hideIdx,rowDel,move,afterSave}){
   const arr=()=>DATA[key];
   const draw=()=>{const L=arr().map((x,i)=>[x,i]);if(sort)L.sort(sort);
     $('lv').innerHTML=L.length?`<div class="tw"><table><thead><tr>${move?'<th>#</th>':''}${cols.map(c=>`<th>${esc(c[0])}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(([x,i])=>`<tr>${move?`<td><b>${i+1}</b></td>`:''}${cols.map(c=>`<td>${c[1](x,i)}</td>`).join('')}<td><div class="acts">${move?`<span class="mvb"><button class="btn sm gh" data-mt="${i}" title="إلى أول القائمة" aria-label="إلى أول القائمة" ${i?'':'disabled'}>⤒</button><button class="btn sm gh" data-mu="${i}" title="رفع" aria-label="رفع" ${i?'':'disabled'}>↑</button><button class="btn sm gh" data-md="${i}" title="تنزيل" aria-label="تنزيل" ${i<arr().length-1?'':'disabled'}>↓</button></span>`:''}${hideIdx!==undefined?`<button class="btn sm gh eye${x[hideIdx]?' off':''}" data-eye="${i}" title="${x[hideIdx]?'مخفية من الموقع: اضغط لإظهارها':'ظاهرة في الموقع: اضغط لإخفائها'}" aria-label="${x[hideIdx]?'إظهار':'إخفاء'}">${x[hideIdx]?EYE0:EYE1}</button>`:''}<button class="btn sm" data-ed="${i}">تعديل</button>${rowDel?`<button class="btn sm gh" data-del="${i}" title="حذف" aria-label="حذف">${TRASH}</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عناصر بعد.</p>'};
   const open=i=>{const isNew=i===undefined;const val=isNew?blank():toObj(arr()[i],i);
-    editor(isNew?newTitle:'تعديل',fields,val,async o=>{const raw=fromObj(o,isNew?undefined:i);if(raw===false)throw new Error('راجع الحقول المطلوبة');if(isNew)arr().push(raw);else arr()[i]=raw;await save(keys||key);draw()},
+    editor(isNew?newTitle:'تعديل',fields,val,async o=>{const raw=fromObj(o,isNew?undefined:i);if(raw===false)throw new Error('راجع الحقول المطلوبة');const was=isNew?null:arr()[i];if(isNew)arr().push(raw);else arr()[i]=raw;await save(keys||key);draw();if(afterSave)await afterSave(raw,o,was)},
       isNew?null:{label:'حذف',fn:async()=>{arr().splice(i,1);if(afterDelete)afterDelete(i);await save(keys||key,'تم الحذف ✓');draw()}})};
   $('main').innerHTML=head(title,`<button class="btn o" id="add">+ إضافة</button><button class="btn gh" id="rst" title="الرجوع إلى المحتوى الأصلي للموقع">استعادة الأصل</button>`)+(note?`<p class="note">${note}</p>`:'')+`<div id="lv"></div>`;
   $('add').onclick=()=>open();$('lv').onclick=async e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;if(d.ed!==undefined)return open(+d.ed);
@@ -416,7 +419,7 @@ function certAuto(codeFor){const d=$('dlg'),g=(k,i)=>d.querySelector(`[data-k="$
     const IN=x=>x.it||CertGen.INTRO;for(const [k,a,e] of [['title','ar','en'],['lead','ld','lde']]){if(g(k,0)&&(!g(k,0).value.trim()||g(k,0).value===o[a]))g(k,0).value=n[a];if(g(k,1)&&(!g(k,1).value.trim()||g(k,1).value===o[e]))g(k,1).value=n[e]}for(const i of [0,1])if(g('intro',i)&&(!g('intro',i).value.trim()||g('intro',i).value===IN(o)[i]))g('intro',i).value=IN(n)[i];
     const cd=g('code');if(cd&&codeFor&&/^ARC-(CR|WS|CF)-\d{4}-\d{4}$/.test(cd.value)&&cd.dataset.auto)cd.value=codeFor(n.p);prev=g('ctype').value});if(g('code')&&codeFor&&!g('code').dataset.edit)g('code').dataset.auto=1}
   g('pi')&&g('pi').addEventListener('change',()=>{const i=g('pi').value,p=DATA.P[i];if(!p)return;setP('program',p[3],p[4]);const cd=pdCd(i);setP('desc',cd[0],cd[1])});
-  g('ts')&&g('ts').addEventListener('change',()=>{const x=DATA.T.find(y=>y.s===g('ts').value);if(!x)return;setP('tn',x.n[0],x.n[1]);const sg=SIGS().t[x.s];if(sg&&g('sgT')&&!g('sgT').value){g('sgT').value=sg;g('sgT').dispatchEvent(new Event('input'))}});
+  g('ts')&&g('ts').addEventListener('change',()=>{const x=trBy(g('ts').value);if(!x)return;setP('tn',x.n[0],x.n[1]);const sg=SIGS().t[x.s];if(sg&&g('sgT')&&!g('sgT').value){g('sgT').value=sg;g('sgT').dispatchEvent(new Event('input'))}});
   // أزرار رفع التوقيع وتفريغ خلفيته
   for(const k of ['sgT','sgM']){const inp=g(k);if(!inp)continue;inp.placeholder='رابط صورة التوقيع، أو ارفعها بالزر';const box=document.createElement('div');box.className='sgbox';
     box.innerHTML=`<img alt=""><span class="note">لا يوجد توقيع</span><label class="btn sm gh" style="cursor:pointer">رفع صورة التوقيع<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><button type="button" class="btn sm gh" data-sgx>إزالة</button>`;
@@ -565,7 +568,7 @@ V.trcerts=async()=>{try{await loadCG()}catch(e){$('main').innerHTML='<p class="e
       o.code=(o.code||'').trim().toUpperCase().replace(/[\/\\\s_]+/g,'-');if(!isTRc(o.code))throw new Error('رقم شهادة المدرب يبدأ بـ ARC-TR-');
       if(!c&&items.some(x=>x.code===o.code))throw new Error('هذا الرقم مستخدم لشهادة أخرى');
       if(o.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(o.email))throw new Error('البريد غير صحيح');
-      if(!o.name[0]&&!o.name[1]){const x=DATA.T.find(y=>y.s===o.ts);if(x)o.name=[x.n[0],x.n[1]]}
+      if(!o.name[0]&&!o.name[1]){const x=trBy(o.ts);if(x)o.name=[x.n[0],x.n[1]]}
       if(!o.program[0]&&!o.program[1]&&o.pi!==''&&DATA.P[o.pi])o.program=[DATA.P[o.pi][3],DATA.P[o.pi][4]];
       try{await fillLangs(o,['org','place'],o.lar,o.len)}catch(e){}
       if(!o.duration[0]&&!o.duration[1])o.duration=autoDur(o);
@@ -578,7 +581,7 @@ V.trcerts=async()=>{try{await loadCG()}catch(e){$('main').innerHTML='<p class="e
     const d=$('dlg');if(c){const cd=d.querySelector('[data-k="code"]');if(cd)cd.dataset.edit=1}
     certAuto();
     const g=(k,i)=>d.querySelector(`[data-k="${k}"]${i===undefined?'':`[data-i="${i}"]`}`);let auto=[v.name[0],v.name[1]];
-    g('ts').addEventListener('change',()=>{const x=DATA.T.find(y=>y.s===g('ts').value);if(!x)return;for(const i of [0,1]){if(!g('name',i).value.trim()||g('name',i).value===auto[i]){g('name',i).value=x.n[i];auto[i]=x.n[i]}}})};
+    g('ts').addEventListener('change',()=>{const x=trBy(g('ts').value);if(!x)return;for(const i of [0,1]){if(!g('name',i).value.trim()||g('name',i).value===auto[i]){g('name',i).value=x.n[i];auto[i]=x.n[i]}}})};
   const draw=()=>{const L=items.filter(c=>!q||JSON.stringify(c).toLowerCase().includes(q));for(const k of [...sel])if(!items.some(c=>c.code===k))sel.delete(k);const cnt={};items.forEach(c=>{cnt[c.name]=(cnt[c.name]||0)+1});
     $('cl').innerHTML=(items.length?`<p class="note">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([n,k])=>`${esc(n)}: <b>${k}</b>`).join(' · ')}</p>`:'')+(L.length?`${certSelBar(sel)}<div class="tw"><table><thead><tr>${certSelHead(sel,L)}<th>رقم التحقق</th><th>المدرب</th><th>البرنامج</th><th>النوع واللغة</th><th>الإصدار</th><th></th><th></th></tr></thead><tbody>${L.map(c=>{const m=c._meta||{};return `<tr class="${sel.has(c.code)?'on':''}">${certSelCell(sel,c)}<td dir="ltr" style="text-align:right"><b>${esc(c.code)}</b></td><td>${esc(c.name)}${m.ne&&m.ne!==c.name?`<div class="note" dir="ltr">${esc(m.ne)}</div>`:''}${c.email?`<div class="note" dir="ltr">${esc(c.email)}</div>`:''}</td><td>${esc(c.program||'')}${m.org?`<div class="note">${esc(m.org)}</div>`:''}</td><td><span class="pill hid">${m.ct==='ta'?'شكر وتقدير':'تقديم برنامج'} · ${LG[m.lang||'ar']}</span></td><td>${esc(c.issued||'')}</td><td><div class="acts"><button class="btn sm" data-pdf="${esc(c.code)}">تنزيل PDF</button><button class="btn sm gh" data-cp="${esc(c.code)}">نسخ الرابط</button><button class="btn sm gh" data-qr="${esc(c.code)}">QR</button></div></td><td><button class="btn sm gh" data-ed="${esc(c.code)}">تعديل</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="note">لم تُصدر شهادات للمدربين بعد. اضغط «إصدار شهادة مدرب».</p>')};
   $('main').innerHTML=head('شهادات المدربين',`<button class="btn o" id="add">+ إصدار شهادة مدرب</button><button class="btn gh" data-go2="certtpl">تصميم القالب</button>`)+`<p class="note">تُصدر للمدرب بعد تقديمه البرنامج، بالعربية أو الإنجليزية أو باللغتين. رقمها يبدأ بـ <b dir="ltr">ARC-TR</b>، وتظهر عند التحقق بشارة «شهادة مدرب» مع رابط ملفه، ويستطيع تنزيلها PDF ومشاركتها على لينكدإن.</p><div class="tools"><input id="cs" placeholder="بحث بالرقم أو الاسم أو البرنامج…"></div><div id="cl"></div>`;
@@ -765,7 +768,7 @@ V.lms=async(pre)=>{let items,courses;try{[items,courses]=await Promise.all([api(
 V.ratings=async()=>{let items,courses=[];try{items=(await api('ratings')).items;courses=(await api('courses').catch(()=>({items:[]}))).items}catch(e){$('main').innerHTML=head('تقييم الدورات والمدربين')+(/nolms|503/.test(e.message)?NOLMS:`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`);return}
   let kf='course',tf='',q='';
   const st=n=>'★'.repeat(n)+'☆'.repeat(5-n);
-  const tname=r=>{if(r.kind==='book'){const b=((DATA.LIB||{}).books||[]).find(y=>y.id===r.target);return b?b.t[0]:(r.title||r.target)}if(r.kind==='trainer'){const x=(DATA.T||[]).find(y=>y.s===r.target);return x?x.n[0]:r.target}
+  const tname=r=>{if(r.kind==='book'){const b=((DATA.LIB||{}).books||[]).find(y=>y.id===r.target);return b?b.t[0]:(r.title||r.target)}if(r.kind==='trainer'){const x=trBy(r.target);return x?x.n[0]:r.target}
     const m=/^(p|rc):(.+)$/.exec(r.target)||[];if(m[1]==='p'&&DATA.P[+m[2]])return DATA.P[+m[2]][3];if(m[1]==='rc'){const c=courses.find(x=>x.id===m[2]);if(c)return (c.info.t?.[0]||m[2])+' (كورس مسجل)'}return r.title||r.target};
   const draw=()=>{const K=items.filter(r=>r.kind===kf),G={};K.forEach(r=>{(G[r.target]=G[r.target]||[]).push(r)});
     const groups=Object.entries(G).map(([k,L])=>({k,L,n:L.length,avg:L.reduce((s,r)=>s+r.stars,0)/L.length})).sort((a,b)=>b.n-a.n||b.avg-a.avg);
@@ -1005,7 +1008,7 @@ function dueCalc(e){const C=dueCfg(),g=dN(e.gross),ref=dN(e.ref),fee=dN(e.fee),c
   else{const ok=dN(e.n)>=dN(e.thr);due=dN(e.base)+(ok?net*pct/100:0);how=`أساسي ${dMoney(e.base)}`+(ok?` + ${pct}% × ${dMoney(net)}`:` (لم يبلغ ${dN(e.thr)} متدرباً)`)}
   const paid=(e.pay||[]).reduce((s,p)=>s+dN(p.a),0);
   return {net,costUsed,capped:cost>costUsed,pct,model,due:Math.round(due*100)/100,paid,bal:Math.round((due-paid)*100)/100,how}}
-const dueTrName=e=>e.trn||((DATA.T||[]).find(x=>x.s===e.tr)?.n?.[0])||'—';
+const dueTrName=e=>e.trn||(trBy(e.tr)?.n?.[0])||'—';
 const duePeriod=e=>[e.d1,e.d2].filter(Boolean).join(' → ');
 
 V.dues=async()=>{DATA.DUES=DATA.DUES&&typeof DATA.DUES==='object'?DATA.DUES:{};if(!Array.isArray(DATA.DUES.items))DATA.DUES.items=[];
@@ -1259,7 +1262,7 @@ function wpSections(o,L,W,list,para,E){const X=WPL[L];
 V.webprops=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS:{};const D=DATA.PROPS;if(!Array.isArray(D.web))D.web=[];D.cfg=D.cfg||{};
   const persist=async m=>{await save(['PROPS'],m||'تم الحفظ ✓ (خاص بالإدارة)')};
   const nextRef=()=>{const y=new Date().getFullYear();const n=(D.cfg.wseqY===y?D.cfg.wseq||0:0)+1;return {ref:`ARC-WP-${y}-${String(n).padStart(3,'0')}`,y,n}};
-  const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');
+  const mgr=trBy('sayaf-elawad');
   const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
   const fields=[
     {k:'s0',l:'لغة الخطاب والبيانات الأساسية',t:'sep',h:'اختر اللغة أولاً؛ تأتي النصوص جاهزة بلغة الخطاب، وعدّل ما يناسب مشروع العميل.'},
@@ -1347,7 +1350,7 @@ function tpSigUpload(box){box.addEventListener('change',async ev=>{const inp=ev.
   try{let blob=fl;if(!clean||clean.checked){await loadCG();blob=await CertGen.cleanSignature(fl)}const fd=new FormData();fd.append('file',blob,inp.dataset.up+'.png');const {url}=await api('upload?folder=signatures',{method:'POST',body:fd});
     box.querySelector(`[data-k="${inp.dataset.up}"]`).value=url;const pv=box.querySelector(`[data-prev="${inp.dataset.up}"]`);if(pv)pv.src=url;toast('تم الرفع ✓')}catch(err){toast('تعذّر الرفع: '+(err.message==='empty'?'الصورة فارغة بعد التفريغ':err.message),1)}inp.value=''},true)}
 function tpSeal(after){DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS:{};const D=DATA.PROPS;D.cfg=D.cfg||{};DATA.CERTTPL=DATA.CERTTPL&&typeof DATA.CERTTPL==='object'?DATA.CERTTPL:{};const CT=DATA.CERTTPL;
-  const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
+  const mgr=trBy('sayaf-elawad');const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
   const fields=[{k:'s0',l:'ختم المركز',t:'sep',h:'الختم المعتمد محفوظ هنا ويُدرج تلقائياً في كل عرض جديد (البرامج وتصميم المواقع) وفي الشهادات. يمكنك إخفاؤه في أي خطاب بعينه.'},
     {k:'stamp',l:'ختم المركز',t:'image',folder:'signatures',h:'لتغييره ارفع صورة واضحة للختم على خلفية بيضاء، أو ملف PNG بخلفية شفافة.'},
     {k:'certStamp',l:'إظهار الختم في الشهادات (أسفل منتصف الشهادة)',t:'check'},
@@ -1401,7 +1404,7 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
     {k:'signN',l:'اسم الموقّع',t:'text'},{k:'signT',l:'صفة الموقّع',t:'text'},
     {k:'sig',l:'توقيع إدارة المركز',t:'image',folder:'signatures'},{k:'showSig',l:'إظهار التوقيع في الخطاب',t:'check'},
     {k:'stamp',l:'ختم المركز',t:'image',folder:'signatures'},{k:'showStamp',l:'إظهار الختم في الخطاب',t:'check'}];
-  const mgr=(DATA.T||[]).find(x=>x.s==='sayaf-elawad');
+  const mgr=trBy('sayaf-elawad');
   const sg=L=>{const c=(D.cfg.sign||{})[L]||{};return {n:c.n||(mgr?mgr.n[L==='en'?1:0]:''),t:c.t||TPDEF[L].signT}};
   const blank=()=>{const r=nextRef();const L='ar';return {lang:L,ref:r.ref,date:new Date().toISOString().slice(0,10),org:'',att:'',prog:'',title:'',subj:'',intro:'',aud:'',obj:'',ax:'',out:'',d1:'',d2:'',days:'',hours:'',daily:'',mode:'s',venue:'',n:'',tlang:'العربية',tr:'',trn:'',trt:'',trbio:'',
     meth:TPDEF.ar.meth,incl:TPDEF.ar.incl,valid:TPDEF.ar.valid,notes:'',signN:sg('ar').n,signT:sg('ar').t,fin:false,cur:D.cfg.cur||TPDEF.ar.cur,fitems:[{d:TPDEF.ar.fitem,q:'',u:''}],disc:'',vat:D.cfg.vat??'',words:'',pay:TPDEF.ar.pay,paym:D.cfg.paym||TPDEF.ar.paym,sig:D.cfg.sig||'',stamp:D.cfg.stamp||TP_STAMP,showSig:true,showStamp:true}};
@@ -1411,7 +1414,7 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
     const lv=META.LV&&META.LV[p[2]],cat=META.C&&META.C[p[0]];
     g('intro').value=L==='en'?`${lv&&/^[AEIOU]/i.test(lv[1])?'An':'A'} ${lv?lv[1].toLowerCase()+'-level ':''}programme in ${cat?cat[1]:'professional development'} that equips participants with the knowledge and practical skills of ${p[4]}.`:`برنامج تدريبي ${lv?'بمستوى '+lv[0]+' ':''}ضمن مجال ${cat?cat[0]:'التطوير المهني'}، يزوّد المشاركين بالمعارف والمهارات العملية في ${p[3]}.`;
     g('obj').value=[L==='en'?`Develop participants' knowledge and skills in ${p[4]}, reflected in their performance at work.`:`تطوير معارف المشاركين ومهاراتهم في ${p[3]} بما ينعكس على أدائهم في بيئة العمل.`,...(d.ax||[]).map(x=>(L==='en'?'Master ':'إتقان ')+String(x[li]).replace(/^./,c=>L==='en'?c.toLowerCase():c))].join('\n')};
-  const fillTr=(box,L)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);const t=(DATA.T||[]).find(x=>x.s===g('tr').value);if(!t)return;const li=L==='en'?1:0;g('trn').value=(t.n||[])[li]||'';g('trt').value=(t.r||[])[li]||'';g('trbio').value=(t.sum||[])[li]||''};
+  const fillTr=(box,L)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);const t=trBy(g('tr').value);if(!t)return;const li=L==='en'?1:0;g('trn').value=(t.n||[])[li]||'';g('trt').value=(t.r||[])[li]||'';g('trbio').value=(t.sum||[])[li]||''};
   const setLang=(box,L,prev)=>{const g=k=>box.querySelector(`[data-k="${k}"]`);
     {const f=box.querySelector('[data-list="fitems"] [data-c="d"]');if(f&&(!f.value.trim()||f.value.trim()===TPDEF[prev].fitem))f.value=TPDEF[L].fitem}
     for(const k of ['meth','incl','valid','cur','pay','paym'])if(!g(k).value.trim()||g(k).value.trim()===TPDEF[prev][k])g(k).value=TPDEF[L][k];
@@ -1856,10 +1859,10 @@ V.coupons=async()=>{if(!Array.isArray(DATA.COUPONS))DATA.COUPONS=[];const C=DATA
 
 /* ===== بوابة المدربين: الحسابات، والتعديلات بانتظار الاعتماد، والرسائل، والأوقات المتاحة ===== */
 const TRK={profile:'تعديل الملف التعريفي',program:'تعديل محتوى برنامج',avail:'تحديث الأوقات المتاحة',proposal:'اقتراح برنامج جديد'};
-const TRF={n:'الاسم مع اللقب',r:'الصفة / الوظيفة الحالية',y:'سنوات الخبرة',sum:'النبذة',sp:'التخصصات',edu:'المؤهلات العلمية',job:'المناصب والخبرات العملية',ex:'مجالات الخبرة',cert:'الشهادات المهنية',li:'رابط LinkedIn'};
+const TRF={n:'الاسم مع اللقب',r:'الصفة / الوظيفة الحالية',y:'سنوات الخبرة',sum:'النبذة',sp:'التخصصات',edu:'المؤهلات العلمية',job:'المناصب والخبرات العملية',ex:'مجالات الخبرة',cert:'الشهادات المهنية',li:'رابط LinkedIn',s:'رابط الصفحة'};
 const TRST={pending:['بانتظار الاعتماد','new'],approved:['معتمد','done'],rejected:['مرفوض','pending'],withdrawn:['سحبه المدرب','pending']};
 const TDAY={sat:'السبت',sun:'الأحد',mon:'الإثنين',tue:'الثلاثاء',wed:'الأربعاء',thu:'الخميس',fri:'الجمعة'},TSLOT={am:'صباحاً',pm:'مساءً',eve:'ليلاً'},TMODE={h:'حضوري',o:'عن بُعد',b:'مدمج'};
-const trName=s=>((DATA.T||[]).find(x=>x.s===s)?.n?.[0])||s;
+const trName=s=>(trBy(s)?.n?.[0])||s;
 const trVal=v=>{if(v===null||v===undefined||v==='')return '<span class="note">—</span>';if(Array.isArray(v)&&Array.isArray(v[0]))return v.length?`<ul style="margin:0;padding-inline-start:18px">${v.map(x=>`<li>${esc(x[0])}${x[1]&&x[1]!==x[0]?` <small class="note" dir="ltr">· ${esc(x[1])}</small>`:''}</li>`).join('')}</ul>`:'<span class="note">—</span>';
   if(Array.isArray(v))return `${esc(v[0]).replace(/\n/g,'<br>')}${v[1]&&v[1]!==v[0]?`<br><small class="note" dir="ltr">${esc(v[1]).replace(/\n/g,'<br>')}</small>`:''}`;return esc(v)};
 const trAvail=a=>a?`${(a.days||[]).map(d=>TDAY[d]).join('، ')||'—'} · ${(a.slots||[]).map(d=>TSLOT[d]).join('، ')||'—'} · ${(a.modes||[]).map(d=>TMODE[d]).join('، ')||'—'}${a.from||a.to?` · من ${esc(a.from||'—')} إلى ${esc(a.to||'—')}`:''}${a.note?`<br><small class="note">${esc(a.note)}</small>`:''}`:'<span class="note">—</span>';
@@ -1884,7 +1887,7 @@ V.trportal=async(tab)=>{tab=tab||'edits';
     $('main').innerHTML=top+`<p class="note">اربط بريد كل مدرب بملفه ليدخل بوابته برمز يصله على هذا البريد. البريد لا يظهر في الموقع. «إرسال دعوة» يرسل للمدرب رابط البوابة وشرحاً مختصراً.</p><div class="tw"><table><thead><tr><th>المدرب</th><th>بريد الدخول</th><th>الحالة</th><th>آخر دخول</th><th>الاتفاقية</th><th></th></tr></thead><tbody>${rows.map(({t,a})=>`<tr><td><b>${esc(t.n[0])}</b><br><small class="note" dir="ltr">${esc(t.s)}</small></td><td dir="ltr">${a?esc(a.email):'<span class="note">—</span>'}</td><td>${!a?'<span class="pill pending">بلا حساب</span>':a.active?'<span class="pill done">مفعّل</span>':'<span class="pill pending">موقوف</span>'}${a&&a.invited_at?`<br><small class="note">دُعي ${esc(fdisp(a.invited_at))}</small>`:''}</td><td><small>${a&&a.last_login?esc(fdisp(a.last_login)):'—'}</small></td><td><small>${a&&a.agreed&&a.agreed.agreement?'وافق ✓':'—'}</small></td><td class="acts"><button class="btn sm" data-ac="${esc(t.s)}">${a?'تعديل':'إنشاء حساب'}</button>${a?`<button class="btn sm gh" data-inv="${esc(t.s)}">إرسال دعوة</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;bind();
     $('main').onclick=async ev=>{const s=ev.target.dataset.ac,iv=ev.target.dataset.inv;
       if(iv){const a=A.find(x=>x.slug===iv);if(!confirm(`إرسال دعوة إلى ${a.email}؟`))return;try{const r=await api('trainers/accounts',{method:'PUT',json:{slug:iv,email:a.email,active:a.active,invite:true}});toast(r.mailed&&r.mailed.ok===false?'تعذّر إرسال البريد':'أُرسلت الدعوة ✓');V.trportal('accounts')}catch(err){toast(err.message,1)}return}
-      if(!s)return;const t=DATA.T.find(x=>x.s===s),a=A.find(x=>x.slug===s);
+      if(!s)return;const t=trBy(s),a=A.find(x=>x.slug===s);
       editor((a?'حساب: ':'إنشاء حساب: ')+t.n[0],[{k:'email',l:'بريد دخول المدرب',t:'text',dir:'ltr',h:'يصل عليه رمز الدخول ورسائل البوابة'},{k:'active',l:'الحساب مفعّل',t:'check',h:'إلغاء التفعيل يمنع الدخول فوراً مع بقاء بياناته'},{k:'invite',l:'إرسال دعوة بالبريد الآن',t:'check'}],{email:a?a.email:'',active:a?a.active:true,invite:!a},async o=>{const r=await api('trainers/accounts',{method:'PUT',json:{slug:s,email:o.email,active:!!o.active,invite:!!o.invite}});if(o.invite)toast(r.mailed&&r.mailed.ok===false?'حُفظ الحساب وتعذّر إرسال الدعوة':'حُفظ الحساب وأُرسلت الدعوة ✓');V.trportal('accounts')},
         a?{label:'حذف الحساب',confirm:'حذف حساب البوابة لهذا المدرب؟ لا يُحذف ملفه في الموقع.',fn:async()=>{await api('trainers/accounts?slug='+encodeURIComponent(s),{method:'DELETE'});V.trportal('accounts')}}:null)};return}
   if(tab==='msgs'){let R;try{R=await api('trainers/msgs')}catch(e){return off(e)}const M=R.items||[];const by={};M.forEach(m=>{(by[m.slug]=by[m.slug]||[]).push(m)});
@@ -1974,16 +1977,29 @@ V.programs=async()=>{const P=DATA.P;
   draw()};
 
 /* المدربون */
-V.trainers=async()=>listView({title:'المدربون',key:'T',newTitle:'مدرب جديد',move:1,note:'ترتيب هذه القائمة هو ترتيب ظهور المدربين في الموقع: المدربون في أعلاها يظهرون أولاً في قسم المدربين بالواجهة دون أن يحتاج الزائر إلى التحريك. استخدم ⤒ لنقل المدرب إلى أول القائمة، و↑ ↓ لرفعه أو تنزيله درجة.',
-  cols:[['',x=>{const s=x.img||(META.PH.includes(x.s)?`/assets/trainers/${x.s}.jpg`:'');return s?`<img class="thumb" style="width:40px;height:40px;border-radius:50%;object-fit:cover" src="${esc(s)}" alt="">`:''}],['الاسم',x=>`<b>${esc(x.n[0])}</b><br><span class="note">${esc(x.r?.[0]||'')}</span>`],['القسم',x=>esc((META.TD[x.d]||[''])[0])]],
-  fields:[{k:'n',l:'الاسم مع اللقب',t:'pair'},{k:'r',l:'الصفة / الوظيفة',t:'pair'},{k:'d',l:'القسم',t:'select',o:()=>Object.entries(META.TD).filter(([k])=>k!=='all').map(([k,v])=>[k,v[0]])},{k:'y',l:'سنوات الخبرة',t:'text',h:'مثل 15+'},
+let TRACC={};
+async function trAccSave(raw,o,was){
+  try{
+    if(was&&was.s!==raw.s){await api('trainers/rename',{method:'POST',json:{from:was.s,to:raw.s}});if(TRACC[was.s]){TRACC[raw.s]=TRACC[was.s];delete TRACC[was.s]}}
+    const em=String(o._em||'').trim().toLowerCase(),acc=TRACC[raw.s];
+    if(!em){if(o._inv)toast('اكتب البريد الإلكتروني أولاً لإرسال الدعوة',1);return}
+    if(acc&&acc.email===em&&!o._inv)return;
+    const r=await api('trainers/accounts',{method:'PUT',json:{slug:raw.s,email:em,active:acc?acc.active!==false:true,invite:!!o._inv}});
+    TRACC[raw.s]={...(acc||{}),slug:raw.s,email:em,active:acc?acc.active!==false:true};
+    toast(o._inv?(r.mailed&&r.mailed.ok===false?'حُفظ البريد لكن تعذّر إرسال الدعوة: '+(r.mailed.error||''):'حُفظ البريد وأُرسلت دعوة بوابة المدرب ✓'):'حُفظ بريد المدرب ✓');V.trainers()
+  }catch(e){toast('حُفظ المدرب، لكن تعذّر حفظ بريد البوابة: '+e.message,1)}
+}
+V.trainers=async()=>{try{const j=await api('trainers/accounts');TRACC=Object.fromEntries((j.items||[]).map(a=>[a.slug,a]))}catch(e){TRACC={}}return V.trainers0()};
+V.trainers0=async()=>listView({title:'المدربون',key:'T',newTitle:'مدرب جديد',move:1,afterSave:trAccSave,note:'ترتيب هذه القائمة هو ترتيب ظهور المدربين في الموقع: المدربون في أعلاها يظهرون أولاً في قسم المدربين بالواجهة دون أن يحتاج الزائر إلى التحريك. استخدم ⤒ لنقل المدرب إلى أول القائمة، و↑ ↓ لرفعه أو تنزيله درجة.',
+  cols:[['',x=>{const s=trPh(x);return s?`<img class="thumb" style="width:40px;height:40px;border-radius:50%;object-fit:cover" src="${esc(s)}" alt="">`:''}],['الاسم',x=>`<b>${esc(x.n[0])}</b><br><span class="note">${esc(x.r?.[0]||'')}</span>`],['القسم',x=>esc((META.TD[x.d]||[''])[0])],['بوابة المدرب',x=>{const a=TRACC[x.s];return a?`<span class="note" dir="ltr">${esc(a.email)}</span><br><span class="note">${a.active===false?'موقوف':a.last_login?'دخل البوابة':a.invited_at?'أُرسلت الدعوة':'بلا دعوة'}</span>`:'<span class="note">—</span>'}]],
+  fields:[{k:'n',l:'الاسم مع اللقب',t:'pair'},{k:'r',l:'الصفة / الوظيفة',t:'pair'},{k:'_em',l:'البريد الإلكتروني (لبوابة المدرب)',t:'text',dir:'ltr',h:'البريد الذي يدخل به المدرب إلى بوابته؛ لا يظهر في الموقع'},{k:'_inv',l:'إضافته إلى حسابات المدربين وإرسال رسالة الدعوة إلى بريده الآن',t:'check',h:'تصله رسالة فيها رابط البوابة؛ يدخل ببريده ويصله رمز الدخول على البريد في كل مرة'},{k:'d',l:'القسم',t:'select',o:()=>Object.entries(META.TD).filter(([k])=>k!=='all').map(([k,v])=>[k,v[0]])},{k:'y',l:'سنوات الخبرة',t:'text',h:'مثل 15+'},
     {k:'img',l:'الصورة',t:'image',folder:'trainers',h:'صورة مربعة يُفضَّل. اتركه فارغاً لاستخدام الصورة الحالية'},{k:'sum',l:'نبذة مختصرة',t:'pairarea',r:3},
     {k:'sp',l:'التخصصات',t:'pairs'},{k:'edu',l:'المؤهلات العلمية',t:'pairs'},{k:'job',l:'المناصب والخبرات العملية',t:'pairs'},{k:'ex',l:'مجالات الخبرة',t:'pairs'},{k:'cert',l:'الشهادات المهنية',t:'pairs'},
-    {k:'c',l:'البرامج التي يقدمها',t:'chk',o:()=>progOpts()},{k:'s',l:'اسم الرابط',t:'text',dir:'ltr',h:'بالإنجليزية بلا مسافات؛ يُنشأ تلقائياً من الاسم الإنجليزي إن تركته فارغاً'}],
+    {k:'c',l:'البرامج التي يقدمها',t:'chk',o:()=>progOpts()},{k:'s',l:'اسم الرابط',t:'text',dir:'ltr',h:'حتى 16 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطة؛ يُنشأ تلقائياً من الاسم الإنجليزي إن تركته فارغاً. تغييره لا يغيّر الصورة، والروابط القديمة تتحول للجديد تلقائياً'}],
   blank:()=>({n:['',''],r:['',''],d:'mine',y:'',img:'',sum:['',''],sp:[],edu:[],job:[],ex:[],cert:[],c:[],s:''}),
-  toObj:x=>({...x,img:x.img||'',c:(x.c||[]).map(String),sp:x.sp||[],edu:x.edu||[],job:x.job||[],ex:x.ex||[],cert:x.cert||[]}),
-  fromObj:(o,i)=>{if(!o.n[0])return false;let s=slugify(o.s)||slugify(o.n[1])||('trainer-'+Date.now().toString(36));if(DATA.T.some((x,j)=>x.s===s&&j!==i))s+='-'+Date.now().toString(36).slice(-3);
-    const r={s,d:o.d,n:[o.n[0],o.n[1]||o.n[0]],r:[o.r[0],o.r[1]||o.r[0]],y:o.y,sum:[o.sum[0],o.sum[1]||o.sum[0]],sp:o.sp,edu:o.edu,job:o.job,ex:o.ex,cert:o.cert,c:o.c.map(Number)};if(o.img)r.img=o.img;return r}});
+  toObj:x=>({...x,_em:(TRACC[x.s]||{}).email||'',_inv:false,img:x.img||'',c:(x.c||[]).map(String),sp:x.sp||[],edu:x.edu||[],job:x.job||[],ex:x.ex||[],cert:x.cert||[]}),
+  fromObj:(o,i)=>{if(!o.n[0])return false;const old=i!=null&&i>-1?DATA.T[i]:null;let s=slugify(o.s)||slugify(o.n[1]).slice(0,16).replace(/-+$/,'')||('trainer-'+Date.now().toString(36));if(!old||s!==old.s){if(s.length>16)throw new Error('اسم الرابط حتى 16 حرفاً');if(s.length<3)throw new Error('اسم الرابط 3 أحرف على الأقل');if(DATA.T.some((x,j)=>j!==i&&(x.s===s||(x.al||[]).includes(s))))throw new Error('اسم الرابط مستخدم لمدرب آخر')}
+    const r={s,d:o.d,n:[o.n[0],o.n[1]||o.n[0]],r:[o.r[0],o.r[1]||o.r[0]],y:o.y,sum:[o.sum[0],o.sum[1]||o.sum[0]],sp:o.sp,edu:o.edu,job:o.job,ex:o.ex,cert:o.cert,c:o.c.map(Number)};if(o.img)r.img=o.img;if(old){for(const k of ['li','p','al','ps'])if(old[k]!==undefined)r[k]=old[k];if(old.s!==s){r.al=[...new Set([...(old.al||[]),old.s])].filter(a=>a!==s);if(!r.img&&!old.ps)r.ps=old.s}}return r}});
 
 /* المدونة */
 V.posts=async()=>listView({title:'المدونة العلمية',key:'POSTS',newTitle:'مقال جديد',sort:([a],[b])=>String(b.date).localeCompare(String(a.date)),

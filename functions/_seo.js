@@ -29,6 +29,7 @@ export async function loadData(env, request) {
   const PD = { ...(D.PD || {}), ...(C.PD || {}) };
   const PIMG = { ...(D.PIMG || {}), ...(C.PIMG || {}) };
   const T = Array.isArray(C.T) ? C.T : (D.T || []);
+  for (const x of T) { if (!x || x.img || x.ps || !x.n || (D.T || []).some((d) => d && d.s === x.s)) continue; const d = (D.T || []).find((d) => d && d.n && d.n[0] === x.n[0] && d.s !== x.s && !T.some((y) => y && y.s === d.s)); if (d) { x.ps = d.s; x.al = [...new Set([...(x.al || []), d.s])]; } }
   let POSTS = Array.isArray(C.POSTS) ? C.POSTS.slice() : (Array.isArray(FP) && FP.length ? FP : (D.POSTS || []));
   const DEFP = (Array.isArray(FP) && FP.length ? FP : (D.POSTS || []));
   for (const [o, n] of POST_SWAP) {

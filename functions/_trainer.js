@@ -6,17 +6,29 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const pair = (v, n = 400) => { const a = Array.isArray(v) ? v : ['', '']; const ar = clean(a[0], n), en = clean(a[1], n); return [ar, en || ar]; };
 const pairs = (v, max = 30, n = 300) => (Array.isArray(v) ? v : []).slice(0, max).map((x) => pair(x, n)).filter((x) => x[0]);
-// الحقول التي يستطيع المدرب طلب تعديلها في ملفه (الصورة والقسم والبرامج واسم الرابط من صلاحية الإدارة فقط)
-const PROFILE = { n: 'pair', r: 'pair', y: 'text', sum: 'area', sp: 'pairs', edu: 'pairs', job: 'pairs', ex: 'pairs', cert: 'pairs', li: 'url' };
-export const PROFILE_LABELS = { n: 'الاسم مع اللقب', r: 'الصفة / الوظيفة الحالية', y: 'سنوات الخبرة', sum: 'النبذة', sp: 'التخصصات', edu: 'المؤهلات العلمية', job: 'المناصب والخبرات العملية', ex: 'مجالات الخبرة', cert: 'الشهادات المهنية', li: 'رابط LinkedIn' };
+// الحقول التي يستطيع المدرب طلب تعديلها في ملفه (الصورة والقسم والبرامج من صلاحية الإدارة فقط)
+const PROFILE = { n: 'pair', r: 'pair', y: 'text', sum: 'area', sp: 'pairs', edu: 'pairs', job: 'pairs', ex: 'pairs', cert: 'pairs', li: 'url', s: 'slug' };
+export const SLUG_RE = /^[a-z0-9](?:[a-z0-9]|-(?!-)){1,14}[a-z0-9]$/;
+const slugTaken = (T, s, own) => (T || []).some((x) => x && x.s !== own && (x.s === s || (x.al || []).includes(s)));
+// مدرب غُيّر اسم رابطه قبل حفظ الاسم القديم: يُستدل عليه بالاسم من بيانات الموقع الأصلية ليحتفظ بصورته وروابطه القديمة
+export function healT(T, DT) { if (!Array.isArray(T) || !Array.isArray(DT)) return T; for (const x of T) { if (!x || x.img || x.ps || !x.n || DT.some((d) => d && d.s === x.s)) continue; const d = DT.find((d) => d && d.n && d.n[0] === x.n[0] && d.s !== x.s && !T.some((y) => y && y.s === d.s)); if (d) { x.ps = d.s; x.al = [...new Set([...(x.al || []), d.s])]; } } return T; }
+// تغيير اسم رابط المدرب: نقل حسابه وطلباته ورسائله إلى الاسم الجديد
+export async function renameTrainerData(env, from, to) {
+  if (!from || !to || from === to) return;
+  const H = { method: 'PATCH', headers: { Prefer: 'return=minimal' } };
+  await db(env, `ctcb_trainer_accounts?slug=eq.${enc(from)}`, { ...H, body: JSON.stringify({ slug: to }) }).catch(() => {});
+  await db(env, `ctcb_trainer_edits?slug=eq.${enc(from)}`, { ...H, body: JSON.stringify({ slug: to }) }).catch(() => {});
+  await db(env, `ctcb_trainer_msgs?slug=eq.${enc(from)}`, { ...H, body: JSON.stringify({ slug: to }) }).catch(() => {});
+}
+export const PROFILE_LABELS = { n: 'الاسم مع اللقب', r: 'الصفة / الوظيفة الحالية', y: 'سنوات الخبرة', sum: 'النبذة', sp: 'التخصصات', edu: 'المؤهلات العلمية', job: 'المناصب والخبرات العملية', ex: 'مجالات الخبرة', cert: 'الشهادات المهنية', li: 'رابط LinkedIn', s: 'رابط الصفحة' };
 const DAYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
 
 // ===== بيانات الموقع (من لوحة التحكم، أو الافتراضية من ملفات الموقع) =====
 export async function site(env, request, keys) {
   const out = {};
   try { for (const r of (await db(env, `ctcb_content?key=in.(${keys.join(',')})&select=key,data`)) || []) out[r.key] = r.data; } catch (e) {}
-  if (keys.some((k) => out[k] === undefined || out[k] === null)) {
-    try { const r = await env.ASSETS.fetch(new URL('/data/defaults.json', request.url)); const d = r.ok ? await r.json() : {}; for (const k of keys) if (out[k] === undefined || out[k] === null) out[k] = d[k]; } catch (e) {}
+  if (keys.some((k) => out[k] === undefined || out[k] === null) || keys.includes('T')) {
+    try { const r = await env.ASSETS.fetch(new URL('/data/defaults.json', request.url)); const d = r.ok ? await r.json() : {}; for (const k of keys) if (out[k] === undefined || out[k] === null) out[k] = d[k]; if (keys.includes('T')) healT(out.T, d.T); } catch (e) {}
   }
   return out;
 }
@@ -30,7 +42,11 @@ async function account(env, slug) { const [a] = (await db(env, `ctcb_trainer_acc
 export async function trainerSession(env, request) {
   const s = await readToken(env, (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''));
   if (!s || s.k !== 'tr' || !s.s) return null;
-  const a = await account(env, s.s).catch(() => null);
+  let a = await account(env, s.s).catch(() => null);
+  if (!a) { // اسم الرابط تغيّر بعد تسجيل الدخول
+    const S = await site(env, request, ['T']); const t = (S.T || []).find((x) => x && (x.al || []).includes(s.s));
+    if (t) a = await account(env, t.s).catch(() => null);
+  }
   return a && a.active && a.email === s.e ? a : null;
 }
 
@@ -94,7 +110,7 @@ export async function trainerApi(ctx, route) {
       db(env, `ctcb_trainer_edits?slug=eq.${enc(slug)}&select=*&order=created_at.desc&limit=60`).catch(() => []),
       db(env, `ctcb_trainer_msgs?slug=eq.${enc(slug)}&select=id,sender,body,created_at,read_trainer&order=created_at.asc&limit=300`).catch(() => []),
       db(env, 'ctcb_courses?select=id,info,published').catch(() => []),
-      db(env, `ctcb_stats?key=eq.${enc('p:/trainer/' + slug)}&select=day,n`).catch(() => []),
+      db(env, `ctcb_stats?key=in.(${[slug, ...((S.T || []).find((x) => x && x.s === slug)?.al || [])].map((k) => '"' + enc('p:/trainer/' + k) + '"').join(',')})&select=day,n`).catch(() => []),
     ]);
     const since90 = new Date(Date.now() - 90 * DAY).toISOString();
     const prog = mine.map((i) => {
@@ -107,7 +123,7 @@ export async function trainerApi(ctx, route) {
         rating: rt.length ? { avg: Math.round((rt.reduce((s, r) => s + r.stars, 0) / rt.length) * 10) / 10, n: rt.length } : null };
     });
     // الكورسات المسجلة التي هو مدربها
-    const rc = (courses || []).filter((c) => c.info && c.info.tr === slug);
+    const rc = (courses || []).filter((c) => c.info && (c.info.tr === slug || (t.al || []).includes(c.info.tr)));
     let rcs = [];
     if (rc.length) {
       const ids = rc.map((c) => `"${c.id}"`).join(',');
@@ -135,6 +151,12 @@ export async function trainerApi(ctx, route) {
       const d = b.data || {};
       for (const [k, ty] of Object.entries(PROFILE)) {
         if (!(k in d)) continue;
+        if (ty === 'slug') {
+          const v = String(d.s || '').trim().toLowerCase(); if (!v || v === t.s) continue;
+          if (!SLUG_RE.test(v)) return json({ ok: false, error: 'invalid', detail: 'رابط الصفحة: من 3 إلى 16 حرفاً، أحرف إنجليزية صغيرة وأرقام وشرطة، ولا يبدأ أو ينتهي بشرطة' }, 400);
+          if (slugTaken(S.T, v, t.s) && !(t.al || []).includes(v)) return json({ ok: false, error: 'dup', detail: 'هذا الرابط مستخدم، اختر اسماً آخر' }, 409);
+          data.s = v; prev.s = t.s; continue;
+        }
         let v = ty === 'pair' ? pair(d[k], 200) : ty === 'area' ? pair(d[k], 2500) : ty === 'pairs' ? pairs(d[k]) : ty === 'url' ? (/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/[^\s"'<>]{2,120}$/i.test(String(d[k] || '').trim()) ? String(d[k]).trim() : '') : clean(d[k], 20);
         if (JSON.stringify(v) !== JSON.stringify(t[k] ?? (ty === 'pairs' ? [] : ty === 'pair' || ty === 'area' ? ['', ''] : ''))) { data[k] = v; prev[k] = t[k] ?? null; }
       }
@@ -206,7 +228,7 @@ export async function trainerAdmin(ctx, admin, route, body) {
       let mailed = null;
       if (b.invite && row.active) {
         const S = await site(env, request, ['T']); const t = (S.T || []).find((x) => x && x.s === slug);
-        mailed = await sendMail(env, { to: email, kind: 'trainer-invite', subject: 'دعوة إلى بوابة المدرب - مركز الربى للتدريب وبناء القدرات', full: true, text: `${t ? (t.n || [])[0] + '،' : 'مرحباً،'}\n\nأُنشئ لك حساب في «بوابة المدرب» بموقع مركز الربى للتدريب وبناء القدرات. من خلالها تستطيع:\n• تحديث ملفك التعريفي وسيرتك ووظيفتك الحالية\n• متابعة دوراتك المعلنة ومحتواها ومواعيدها وعدد المسجلين فيها\n• الاطلاع على تقييمات المتدربين ومستحقاتك واتفاقيتك\n• تحديد أوقاتك المتاحة واقتراح برامج جديدة ومراسلة الإدارة\n\nكل تعديل ترسله يُراجَع ويُعتمد من إدارة الموقع قبل نشره.\n\nللدخول افتح الرابط التالي واكتب بريدك هذا (${email})، وسيصلك رمز دخول:\n${PORTAL}` }).catch(() => null);
+        mailed = await sendMail(env, { to: email, kind: 'trainer-invite', subject: 'دعوة إلى بوابة المدرب - مركز الربى للتدريب وبناء القدرات', full: true, text: `${t ? (t.n || [])[0] + '،' : 'مرحباً،'}\n\nأُنشئ لك حساب في «بوابة المدرب» بموقع مركز الربى للتدريب وبناء القدرات. من خلالها تستطيع:\n• تحديث ملفك التعريفي وسيرتك ووظيفتك الحالية\n• متابعة دوراتك المعلنة ومحتواها ومواعيدها وعدد المسجلين فيها\n• الاطلاع على تقييمات المتدربين ومستحقاتك واتفاقيتك\n• تحديد أوقاتك المتاحة واقتراح برامج جديدة ومراسلة الإدارة\n\nكل تعديل ترسله يُراجَع ويُعتمد من إدارة الموقع قبل نشره.\n\nللدخول افتح الرابط التالي واكتب بريدك هذا (${email})، وسيصلك رمز دخول على البريد نفسه (لا توجد كلمة مرور):\n${PORTAL}?e=${encodeURIComponent(email)}` }).catch(() => null);
         await db(env, `ctcb_trainer_accounts?slug=eq.${enc(slug)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ invited_at: new Date().toISOString() }) });
       }
       return json({ ok: true, mailed });
@@ -227,7 +249,18 @@ export async function trainerAdmin(ctx, admin, route, body) {
           const S = await site(env, request, ['T']); const T = Array.isArray(S.T) ? S.T : [];
           const i = T.findIndex((x) => x && x.s === e.slug); if (i < 0) return json({ ok: false, error: 'notrainer' }, 404);
           const clean2 = {}; for (const k of Object.keys(data)) if (PROFILE[k]) clean2[k] = data[k];
-          T[i] = { ...T[i], ...clean2 }; await saveContent(env, 'T', T);
+          const old = T[i];
+          if (clean2.s !== undefined) {
+            const ns = String(clean2.s || '').toLowerCase();
+            if (ns === old.s) delete clean2.s;
+            else {
+              if (!SLUG_RE.test(ns)) return json({ ok: false, error: 'invalid', detail: 'اسم الرابط غير صالح' }, 400);
+              if (slugTaken(T, ns, old.s) && !(old.al || []).includes(ns)) return json({ ok: false, error: 'dup', detail: 'اسم الرابط صار مستخدماً لمدرب آخر' }, 409);
+              clean2.s = ns; clean2.al = [...new Set([...(old.al || []), old.s])].filter((x) => x !== ns); if (!old.img && !old.ps) clean2.ps = old.s;
+            }
+          }
+          T[i] = { ...old, ...clean2 }; await saveContent(env, 'T', T);
+          if (clean2.s) { await renameTrainerData(env, old.s, clean2.s); e.slug = clean2.s; }
         } else if (e.kind === 'program') {
           const S = await site(env, request, ['PD']); const PD = S.PD && typeof S.PD === 'object' ? S.PD : {};
           const k = e.target; PD[k] = { ...(PD[k] || {}), ax: pairs(data.ax, 25), out: pairs(data.out, 25) }; await saveContent(env, 'PD', PD);
@@ -235,12 +268,18 @@ export async function trainerAdmin(ctx, admin, route, body) {
           await db(env, `ctcb_trainer_accounts?slug=eq.${enc(e.slug)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ avail: { ...data, at: new Date().toISOString() } }) });
         }
       }
-      await db(env, `ctcb_trainer_edits?id=eq.${e.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: b.action === 'approve' ? 'approved' : 'rejected', note, decided_at: new Date().toISOString(), decided_by: admin.email, ...(b.action === 'approve' && b.data ? { data: b.data } : {}) }) });
+      await db(env, `ctcb_trainer_edits?id=eq.${e.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ slug: e.slug, status: b.action === 'approve' ? 'approved' : 'rejected', note, decided_at: new Date().toISOString(), decided_by: admin.email, ...(b.action === 'approve' && b.data ? { data: b.data } : {}) }) });
       const acc = await account(env, e.slug).catch(() => null);
       const KN = { profile: 'تعديل ملفك التعريفي', program: 'تعديل محتوى البرنامج', avail: 'تحديث أوقاتك المتاحة', proposal: 'اقتراحك لبرنامج جديد' };
       if (acc && acc.email) ctx.waitUntil(sendMail(env, { to: acc.email, kind: 'trainer-decision', subject: `${b.action === 'approve' ? 'اعتُمد' : 'لم يُعتمد'} ${KN[e.kind]} - مركز الربى`, text: b.action === 'approve' ? `مرحباً،\n\nاعتمدت إدارة الموقع ${KN[e.kind]}${e.kind === 'profile' || e.kind === 'program' ? ' وأصبح منشوراً في الموقع' : ''}.${note ? `\n\nملاحظة الإدارة: ${note}` : ''}\n\nبوابة المدرب: ${PORTAL}` : `مرحباً،\n\nلم تعتمد إدارة الموقع ${KN[e.kind]}.${note ? `\n\nالسبب: ${note}` : ''}\n\nيمكنك التعديل وإعادة الإرسال من بوابة المدرب: ${PORTAL}` }).catch(() => {}));
       return json({ ok: true });
     }
+  }
+  if (route === 'trainers/rename' && m === 'POST') {
+    const b = await body(), from = clean(b.from, 80), to = clean(b.to, 80);
+    if (!/^[a-z0-9-]+$/.test(from) || !/^[a-z0-9-]+$/.test(to)) return json({ ok: false, error: 'invalid' }, 400);
+    if (await account(env, to).catch(() => null)) return json({ ok: true, skipped: true });
+    await renameTrainerData(env, from, to); return json({ ok: true });
   }
   if (route === 'trainers/msgs') {
     if (m === 'GET') { try { return json({ ok: true, items: (await db(env, 'ctcb_trainer_msgs?select=*&order=created_at.asc&limit=2000')) || [] }); } catch (e) { return json({ ok: false, error: 'off' }, 503); } }
