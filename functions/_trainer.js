@@ -21,6 +21,13 @@ export async function renameTrainerData(env, from, to) {
   await db(env, `ctcb_trainer_msgs?slug=eq.${enc(from)}`, { ...H, body: JSON.stringify({ slug: to }) }).catch(() => {});
 }
 export const PROFILE_LABELS = { n: 'الاسم مع اللقب', r: 'الصفة / الوظيفة الحالية', y: 'سنوات الخبرة', sum: 'النبذة', sp: 'التخصصات', edu: 'المؤهلات العلمية', job: 'المناصب والخبرات العملية', ex: 'مجالات الخبرة', cert: 'الشهادات المهنية', li: 'رابط LinkedIn', s: 'رابط الصفحة' };
+// وثائق المدربين: تُقدَّم من داخل البوابة فقط (الرابط المباشر محجوب في functions/_middleware.js)
+const DOCS = { agreement: ['/assets/docs/trainer-agreement.pdf', 'اتفاقية تعاون تدريبي.pdf'], policy: ['/assets/docs/trainer-financial-policy.pdf', 'سياسة الحقوق المالية للمدربين.pdf'] };
+async function docResponse(env, request, k, attach) {
+  const r = await env.ASSETS.fetch(new URL(DOCS[k][0], request.url));
+  if (!r.ok) return json({ ok: false, error: 'notfound' }, 404);
+  return new Response(r.body, { headers: { 'content-type': 'application/pdf', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff', 'content-disposition': `${attach ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(DOCS[k][1])}` } });
+}
 const DAYS = ['sat', 'sun', 'mon', 'tue', 'wed', 'thu', 'fri'];
 
 // ===== بيانات الموقع (من لوحة التحكم، أو الافتراضية من ملفات الموقع) =====
@@ -138,7 +145,7 @@ export async function trainerApi(ctx, route) {
     const views = (stats || []).reduce((o, s) => { const d = Date.now() - Date.parse(s.day); if (d <= 30 * DAY) o.d30 += s.n; if (d <= 90 * DAY) o.d90 += s.n; o.all += s.n; return o; }, { d30: 0, d90: 0, all: 0 });
     return json({ ok: true, slug, email: a.email, agreed: a.agreed || {}, avail: a.avail || null, trainer: t,
       programs: prog, recorded: rcs, ratings: { trainer: trR.length ? { avg: Math.round((trR.reduce((s, r) => s + r.stars, 0) / trR.length) * 10) / 10, n: trR.length } : null, recent: mineR.filter((r) => r.comment).sort((x, y) => (x.created_at < y.created_at ? 1 : -1)).slice(0, 30).map((r) => ({ kind: r.kind, target: r.target, stars: r.stars, comment: r.comment, at: r.created_at })), monthly: Object.entries(mineR.reduce((o, r) => { const k = String(r.created_at).slice(0, 7); (o[k] = o[k] || [0, 0]); o[k][0] += r.stars; o[k][1]++; return o; }, {})).sort().slice(-12).map(([m, [s, n]]) => ({ m, avg: Math.round((s / n) * 10) / 10, n })) },
-      dues, views, edits: edits || [], msgs: msgs || [], docs: { policy: SITE + '/assets/docs/trainer-financial-policy.pdf', agreement: SITE + '/assets/docs/trainer-agreement.pdf' } });
+      dues, views, edits: edits || [], msgs: msgs || [], docs: { policy: 1, agreement: 1 } });
   }
 
   if (route === 'edit' && method === 'POST') {
@@ -192,6 +199,10 @@ export async function trainerApi(ctx, route) {
     await db(env, `ctcb_trainer_edits?id=eq.${id}&slug=eq.${enc(slug)}&status=eq.pending`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: 'withdrawn', decided_at: new Date().toISOString(), decided_by: 'trainer' }) });
     return json({ ok: true });
   }
+  if (route === 'doc' && method === 'GET') {
+    const k = u.searchParams.get('k'); if (!DOCS[k]) return json({ ok: false, error: 'invalid' }, 400);
+    return docResponse(env, request, k);
+  }
   if (route === 'agree' && method === 'POST') {
     const b = await body(); if (!['policy', 'agreement'].includes(b.doc)) return json({ ok: false, error: 'invalid' }, 400);
     const ag = { ...(a.agreed || {}), [b.doc]: new Date().toISOString() };
@@ -214,6 +225,7 @@ export async function trainerApi(ctx, route) {
 // ===== لوحة التحكم: الحسابات والاعتماد والرسائل =====
 export async function trainerAdmin(ctx, admin, route, body) {
   const { request, env } = ctx, m = request.method, u = new URL(request.url);
+  if (route === 'trainers/doc' && m === 'GET') { const k = u.searchParams.get('k'); if (!DOCS[k]) return json({ ok: false, error: 'invalid' }, 400); return docResponse(env, request, k, true); }
   if (route === 'trainers/accounts') {
     if (m === 'GET') { try { return json({ ok: true, items: (await db(env, 'ctcb_trainer_accounts?select=slug,email,active,created_at,invited_at,last_login,agreed,avail')) || [] }); } catch (e) { return json({ ok: false, error: 'off', detail: 'شغّل supabase/phase5.sql أولاً' }, 503); } }
     if (m === 'PUT') {

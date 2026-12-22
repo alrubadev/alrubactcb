@@ -27,6 +27,7 @@ const PAGES = {
   '/privacy': ['سياسة الخصوصية', 'سياسة الخصوصية لموقع مركز الربى للتدريب وبناء القدرات.'],
   '/terms': ['شروط الاستخدام', 'شروط استخدام موقع مركز الربى للتدريب وبناء القدرات.'],
 };
+export const TRAINER_DOCS = /^\/assets\/docs\/trainer-(agreement|financial-policy)\.pdf$/i;
 const PRIVATE = /^\/(account|certificate|course)(\/|$)/;
 
 function meta(p) {
@@ -42,8 +43,10 @@ function meta(p) {
 
 export async function onRequest(ctx) {
   const { request, env } = ctx;
-  if (request.method !== 'GET') return ctx.next();
   const u = new URL(request.url), p = u.pathname.replace(/\/+$/, '') || '/';
+  // اتفاقية المدربين وسياستهم المالية: للقراءة داخل بوابة المدرب فقط، لا تُفتح ولا تُنزَّل برابط مباشر
+  if (TRAINER_DOCS.test(p)) return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
+  if (request.method !== 'GET') return ctx.next();
   if (p === '/' || p.startsWith('/api/') || p.startsWith('/admin') || /\.[a-z0-9]{2,5}$/i.test(p)) return ctx.next();
   const mt = meta(p);
   if (!mt) return ctx.next();
