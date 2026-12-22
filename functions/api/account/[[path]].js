@@ -1,6 +1,7 @@
 // حسابات زوار الموقع: إنشاء حساب بالاسم والهاتف والبريد، والدخول برمز يصل إلى البريد (بلا كلمة مرور)
 // هذه الحسابات لمتابعة الأخبار والملف التدريبي فقط، وهي منفصلة عن التسجيل في الدورات وعن دخول لوحة التحكم
 import { json, db, clean, sendMail, hmac, signToken, readToken, page, upload } from '../../_lib.js';
+import { eligibility, isReg, loadCourse, state } from '../../_lms.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const DAY = 864e5;
@@ -91,12 +92,20 @@ export async function onRequest({ request, env, params }) {
 
     if (route === 'me' && method === 'GET') {
       const em = m.email;
-      const [rq, ce] = await Promise.all([
-        db(env, `ctcb_requests?email=ilike.${enc(em)}&select=id,kind,message,status,created_at&order=created_at.desc&limit=60`).catch(() => []),
-        db(env, `ctcb_certs?email=ilike.${enc(em)}&select=code,name,program,duration,issued,file&order=issued.desc`).catch(() => []),
+      const RQ = 'id,kind,message,status,created_at';
+      const [rq, ce, en, rt] = await Promise.all([
+        db(env, `ctcb_requests?email=ilike.${enc(em)}&select=${RQ},meta&order=created_at.desc&limit=60`).catch(() => db(env, `ctcb_requests?email=ilike.${enc(em)}&select=${RQ}&order=created_at.desc&limit=60`).catch(() => [])),
+        db(env, `ctcb_certs?email=ilike.${enc(em)}&select=code,name,program,duration,issued,file,note&order=issued.desc`).catch(() => []),
+        db(env, `ctcb_enrollments?email=eq.${enc(em)}&select=course_id,status,progress,cert_code,created_at,completed_at&order=created_at.desc`).catch(() => null),
+        db(env, `ctcb_ratings?email=eq.${enc(em)}&select=kind,target,stars,comment,created_at`).catch(() => []),
       ]);
       const mine = (x) => String(x.email || em).toLowerCase() === em;
-      return json({ ok: true, member: pub(m), requests: (rq || []).filter(mine).map((r) => ({ id: r.id, kind: r.kind, status: r.status || 'new', created_at: r.created_at, message: String(r.message || '').slice(0, 1500) })), certs: ce || [] });
+      // الكورسات المسجلة التي التحق بها بحسابه وتقدّمه فيها
+      const lms = [];
+      for (const e of en || []) { const c = await loadCourse(env, e.course_id, false).catch(() => null); if (!c) continue; const st = state(c, e); lms.push({ id: c.id, t: c.info.t || [c.id, c.id], tr: c.info.tr || '', pct: st.pct, n: c.lessons.length, nd: st.les.filter((x) => x.done).length, gate: c.cfg.on, complete: e.status === 'completed', cert: e.cert_code || null, enrolled: e.created_at, done: e.completed_at }); }
+      let rate = { courses: [], trainers: [] };
+      try { rate = await eligibility(env, m, u.origin, { req: rq || [], certs: ce || [], enr: en || [] }); } catch (e) {}
+      return json({ ok: true, member: pub(m), requests: (rq || []).filter(mine).map((r) => ({ id: r.id, kind: r.kind, reg: isReg(r.kind), p: r.meta && Number.isInteger(r.meta.p) ? r.meta.p : null, status: r.status || 'new', created_at: r.created_at, message: String(r.message || '').slice(0, 1500) })), certs: (ce || []).map(({ note, ...c }) => c), lms, lmsOn: en !== null, rate, ratings: rt || [] });
     }
 
     // إرفاق إيصال الدفع لطلب تسجيل يخص صاحب الحساب

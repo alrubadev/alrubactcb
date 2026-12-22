@@ -8,7 +8,11 @@ export async function onRequestPost({ request, env }) {
   const message = clean(f.get('message'), 4000), kind = clean(f.get('subject'), 80) || 'طلب تسجيل جديد من الموقع';
   if (!name || !phone || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !message) return json({ ok: false, error: 'invalid' }, 400);
 
-  try { await db(env, 'ctcb_requests', { method: 'POST', body: JSON.stringify({ kind, name, phone, email, message }) }); } catch (e) { /* البريد يكفي إن تعذّر الحفظ */ }
+  // رقم البرنامج المختار في نموذج التسجيل: يربط الحجز بالدورة ومدربها في حساب المتدرب
+  const pv = parseInt(f.get('prog'), 10), meta = Number.isInteger(pv) && pv >= 0 && pv < 1000 ? { p: pv } : null;
+  const row = { kind, name, phone, email, message };
+  try { await db(env, 'ctcb_requests', { method: 'POST', body: JSON.stringify(meta ? { ...row, meta } : row) }); }
+  catch (e) { if (meta) { try { await db(env, 'ctcb_requests', { method: 'POST', body: JSON.stringify(row) }); } catch (e2) {} } /* البريد يكفي إن تعذّر الحفظ */ }
   const sent = await sendMail(env, { subject: `${kind} - ${name}`, text: message, replyTo: email });
   return sent ? json({ ok: true }) : json({ ok: false, error: 'mail' }, 502);
 }

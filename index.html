@@ -784,8 +784,8 @@ html[dir=rtl] .achd{background:linear-gradient(240deg,#16362d,#2c5240 60%,#5c5a1
 .achd h1{color:#fff!important;font-size:clamp(20px,3vw,26px);margin:0}.achd p{margin:2px 0 0;color:#d9e6e2;font-size:14px}
 .achd .sp{flex:1}.achd .btn.ghost{color:#fff;border-color:#ffffff66}
 .acs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.acs a{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:var(--bg)}
-.acs a:hover{border-color:var(--gold2)}
+.acs a,.acs button{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:var(--bg);font:inherit;text-align:start;cursor:pointer;width:100%;min-height:64px}
+.acs a:hover,.acs button:hover{border-color:var(--gold2)}.acs button[aria-pressed=true]{border-color:var(--gold2);box-shadow:0 0 0 2px color-mix(in srgb,#f5ad48 45%,transparent)}
 .acs i{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:color-mix(in srgb,#f5ad48 18%,transparent);color:#a0700a;flex:none}
 .acs b{display:block;font:700 22px/1 "Readex Pro",sans-serif}.acs span{font-size:13px;color:var(--mut)}
 .acsec{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;background:var(--bg);scroll-margin-top:90px}
@@ -804,6 +804,33 @@ html[dir=rtl] .achd{background:linear-gradient(240deg,#16362d,#2c5240 60%,#5c5a1
 .acform[hidden]{display:none!important}.acform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}.acform .w{grid-column:1/-1}
 .acform label{display:flex;flex-direction:column;gap:4px;font-size:14px}.acform input,.acform select{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
 @media(max-width:700px){.acs{grid-template-columns:repeat(2,minmax(0,1fr))}.acform{grid-template-columns:1fr}.acrow{flex-wrap:wrap}.acrow .d{min-width:0;width:100%}}
+#ca-otherw[hidden]{display:none!important}
+.acsec.flash{animation:acfl 1.6s ease}@keyframes acfl{0%,100%{box-shadow:none}25%,60%{box-shadow:0 0 0 3px #f5ad48}}
+.pill2.x{background:#c0392b1f;color:#b03a2e}.pill2.info{background:color-mix(in srgb,#16362d 12%,transparent);color:var(--ink)}
+.acmeta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin:3px 0}
+.acrt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rtb{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:3px 11px;border-radius:20px;border:1px solid color-mix(in srgb,#f5ad48 70%,transparent);background:color-mix(in srgb,#f5ad48 14%,var(--bg));color:var(--ink);font-family:inherit;font-weight:600;font-size:12.5px;line-height:1.2;letter-spacing:0;cursor:pointer;vertical-align:middle;white-space:nowrap;text-decoration:none}
+.rtb svg{color:#e09a1c;flex:none}.rtb:hover{border-color:#e09a1c}
+.rtb.dim{opacity:.7;border-style:dashed;cursor:help}.rtb.mine{cursor:default;border-color:#2f7d5b66;background:#2f7d5b14}
+h1 .rtb,h2 .rtb,.prole .rtb{margin-inline-start:8px}.crp .prole{text-align:start}h1 .rtb{position:relative;top:-4px}
+.pbar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px 0}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#2f7d5b,#5aa77f);border-radius:8px}
+.rtd{border:0;border-radius:16px;padding:0;max-width:460px;width:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0005}
+.rtd::backdrop{background:#000a}.rtd form{padding:20px;display:grid;gap:12px}.rtd h2{margin:0;font-size:19px}.rtd textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.stars{display:flex;justify-content:center;gap:2px;direction:ltr}.stars button{background:none;border:0;font-size:38px;line-height:1;cursor:pointer;color:#cfd6d4;padding:2px 4px;min-width:44px;min-height:44px}.stars button.on{color:#f5ad48}
+.crp .clist .n.ok{background:#2f7d5b}.crp .clist .n.lk{background:#8a9894}
+.crp .clist .qb{font-size:11px;padding:1px 7px;border-radius:10px;background:color-mix(in srgb,#f5ad48 22%,transparent);color:#8a5a00;flex:none}
+.lmsbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px}
+.lmsbar .pbar{flex:1;min-width:140px;margin:0}
+.lmsact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.lmsact .note{color:var(--mut);font-size:13.5px}
+.quiz{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.quiz h3{margin:0 0 4px}.quiz>p{color:var(--mut);margin:0 0 8px;font-size:14px}
+.qq{border-top:1px solid var(--line);padding:12px 6px}.qq:first-of-type{border-top:0}
+.qq>p{font-weight:600;margin:0 0 8px}.qq label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px;cursor:pointer;min-height:44px}
+.qq label:has(input:checked){border-color:#f5ad48;background:color-mix(in srgb,#f5ad48 10%,var(--bg))}
+.qq.bad{background:#c0392b10;border-radius:8px}.qq.good{background:#2f7d5b10;border-radius:8px}.qq .qm{font-size:13px;font-weight:700}
+.qres{text-align:center;padding:14px}.qres b{display:block;font:700 44px/1.1 "Readex Pro",sans-serif}.qres.ok b{color:#2f7d5b}.qres.no b{color:#b03a2e}
+.lmsdone{border-radius:12px;padding:16px;background:linear-gradient(135deg,#16362d,#24483b);color:#fff;margin-top:12px}.lmsdone a:not(.btn){color:#f5ad48}
+.crc .lk.lms{background:#2f7d5b}
 /* فرص: شريط مضغوط */
 .opps{background:linear-gradient(90deg,#c3a338 0%,#8a8232 22%,#3c5532 60%,#16362d 100%);color:#fff;padding:12px max(5vw,16px)}
 html[dir=rtl] .opps{background:linear-gradient(270deg,#c3a338 0%,#8a8232 22%,#3c5532 60%,#16362d 100%)}
@@ -990,10 +1017,11 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
     <label><span><span class="ar">سنوات الخبرة</span><span class="en">Years of experience</span></span><select id="ca-exp"></select></label>
     <label class="w"><span><span class="ar">الوظيفة وجهة العمل الحالية</span><span class="en">Current position and organization</span></span><input id="ca-job" maxlength="200"></label>
     <fieldset class="w csck"><legend><span class="ar">مجالات الاستشارة التي تقدّمها</span><span class="en">Areas you can advise on</span> *</legend><div id="ca-topics"></div></fieldset>
+    <label class="w" id="ca-otherw" hidden><span><span class="ar">حدّد البرنامج أو التخصص الذي ترغب في تقديمه</span><span class="en">Specify the program or specialization you want to offer</span> *</span><input id="ca-other" maxlength="200"></label>
     <fieldset class="w csck"><legend><span class="ar">طرق تقديم الجلسات المتاحة لك</span><span class="en">Session formats you can offer</span></legend><div id="ca-modes"></div></fieldset>
     <label><span><span class="ar">الهاتف أو واتساب</span><span class="en">Phone or WhatsApp</span> *</span><input id="ca-phone" type="tel" dir="ltr" maxlength="40" required autocomplete="tel"></label>
     <label><span><span class="ar">البريد الإلكتروني</span><span class="en">Email</span> *</span><input id="ca-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
-    <label class="w"><span><span class="ar">رابط لينكدإن أو السيرة الذاتية (اختياري)</span><span class="en">LinkedIn or CV link (optional)</span></span><input id="ca-link" type="url" dir="ltr" maxlength="300" placeholder="https://"></label>
+    <label class="w"><span><span class="ar">رابط لينكدإن أو السيرة الذاتية (اختياري)</span><span class="en">LinkedIn or CV link (optional)</span></span><input id="ca-link" type="text" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" dir="ltr" maxlength="300" placeholder="linkedin.com/in/your-name"></label>
     <label class="w"><span><span class="ar">نبذة مختصرة عن خبرتك (اختياري)</span><span class="en">Short bio (optional)</span></span><textarea id="ca-bio" rows="3" maxlength="1500"></textarea></label>
     <input type="text" id="ca-hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="w rvfe"><button class="btn" type="submit"><span class="ar">إرسال طلب الانضمام</span><span class="en">Send application</span></button><p class="err" id="caerr" aria-live="polite"></p></div>
@@ -1507,7 +1535,7 @@ function prof(){
   const rc=CRS.filter(c=>c.info&&c.info.tr===r.s).map(crCard).join('');
   $('pbody').innerHTML=`<button class="back" type="button" data-back="#trainers">${BK}<span>${t('رجوع','Back')}</span></button>
   <div class="pgrid"><aside>${ph(r,'pphoto')}<dl class="facts">${r.y?`<dt>${t('الخبرة','Experience')}</dt><dd>${esc(r.y)} ${t('سنة','years')}</dd>`:''}<dt>${t('التخصص','Specialisation')}</dt><dd>${r.sp.map(x=>esc(t(...x))).join(t('، ',', ','、'))}</dd></dl><button class="btn" type="button" data-book="${i}">${t('احجز هذا المدرب لجهتك','Book this trainer')}</button></aside>
-  <div><h1>${esc(t(...r.n))}</h1><p class="prole">${esc(t(...r.r))}</p><p class="psum">${esc(t(...r.sum))}</p>
+  <div><h1>${esc(t(...r.n))}${rtBtn('trainer',r.s)}</h1><p class="prole">${esc(t(...r.r))}</p><p class="psum">${esc(t(...r.sum))}</p>
   ${list(t('المؤهلات العلمية','Education'),r.edu)}${list(t('المناصب والخبرات','Positions'),r.job)}${list(t('مجالات الخبرة','Areas of expertise'),r.ex)}${list(t('الشهادات المهنية','Professional certifications'),r.cert)}
   ${cs?`<section class="cv"><h3>${t('البرامج التي يقدّمها','Programs delivered')}</h3><div class="grid">${cs}</div></section>`:''}
   ${rc?`<section class="cv"><h3>${t('كورساته المسجلة','Recorded courses','录播课程')}</h3><div class="crsl">${rc}</div></section>`:''}</div></div>
@@ -1594,18 +1622,19 @@ function route(scroll){
   const el=h.length>1&&document.getElementById(h.slice(1));if(scroll&&el)el.scrollIntoView();
 }
 fetch('blog/posts.json').then(r=>r.json()).then(d=>{if(CPOSTS)return;POSTS=Array.isArray(d)?d:[];blogHome();ticker();route(/^#(blog|post-)/.test(location.hash))}).catch(()=>{$('blog-home').hidden=true});
-function openPD(i){
+let PMI=null;
+function openPD(i){PMI=+i;
   const p=P[i],d=PD[i],c=C[p[0]];
   const chk='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',dot='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12z"/></svg>';
   const tr=T.filter(r=>r.c.includes(+i));
   const hrs=d?`<span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${hw(d.h[1])} ${t('تدريبية','of training')} · ${d.h[2]===2?t('ساعتان يومياً','2 hours a day'):t(d.h[2]+' ساعات يومياً',d.h[2]+' hours a day')}</span>`:'';
   const msg=encodeURIComponent(t('أرغب في الاستفسار عن برنامج: ','I would like to ask about the program: ')+t(p[3],p[4]));
   const im=PIMG[i];
-  $('pmbody').innerHTML=`<div class="pmh${im?' hasimg':''}" style="--c:${c[2]}"><div><span class="tag">${esc(t(c[0],c[1]))}</span><h2 id="pmtitle">${esc(t(p[3],p[4]))}</h2><small>${esc(t(p[4],p[3]))}</small>${im?`<span class="pcode">${t('رمز البرنامج','Program Code','课程代码')}: ${im[1]}</span>`:''}<div><button class="btn hreg" type="button" data-reg="${i}" data-close>${t('سجّل الآن في البرنامج','Register now')}</button></div></div>${im?`<img class="pmi" src="${esc(pimg(i))}" alt="">`:''}<button class="pmx" type="button" data-close aria-label="${t('إغلاق','Close')}">×</button></div>
+  $('pmbody').innerHTML=`<div class="pmh${im?' hasimg':''}" style="--c:${c[2]}"><div><span class="tag">${esc(t(c[0],c[1]))}</span><h2 id="pmtitle">${esc(t(p[3],p[4]))}</h2>${rtBtn('course','p:'+i)?`<div style="margin:4px 0">${rtBtn('course','p:'+i)}</div>`:''}<small>${esc(t(p[4],p[3]))}</small>${im?`<span class="pcode">${t('رمز البرنامج','Program Code','课程代码')}: ${im[1]}</span>`:''}<div><button class="btn hreg" type="button" data-reg="${i}" data-close>${t('سجّل الآن في البرنامج','Register now')}</button></div></div>${im?`<img class="pmi" src="${esc(pimg(i))}" alt="">`:''}<button class="pmx" type="button" data-close aria-label="${t('إغلاق','Close')}">×</button></div>
   <div class="pmc"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${days(p[1])}</span>${hrs}<span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-5M12 20V9M19 20V4"/></svg>${esc(t(...LV[p[2]]))}</span><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21.5l5-2.5 5 2.5-1.5-7.5"/></svg>${t('شهادة معتمدة','Certificate')}</span><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>${t('حضوري، عن بُعد، أو في موقعكم','In person, online or on site')}</span></div>
   ${d?`<div class="pmb" style="--c:${c[2]}"><section class="ax"><h3>${t('محاور البرنامج','Program topics')}</h3><ul>${d.ax.map(x=>`<li>${dot}<span>${esc(t(...x))}</span></li>`).join('')}</ul></section><section class="out"><h3>${t('مخرجات البرنامج','Learning outcomes')}</h3><ul>${d.out.map(x=>`<li>${chk}<span>${esc(t(...x))}</span></li>`).join('')}</ul></section></div>`:`<div class="pmb"><p style="grid-column:1/-1;color:var(--mut)">${t('تُرسل التفاصيل الكاملة لهذا البرنامج عند الطلب. راسلنا وسنزودك بالمحاور والمخرجات.','Full details for this program are sent on request. Message us for topics and outcomes.')}</p></div>`}
   ${im?`<details class="poster"><summary>${t('عرض بطاقة البرنامج الكاملة','View the full program card')}</summary><img src="${esc(pimg(i,1))}" alt="${esc(t(p[3],p[4]))}" loading="lazy"></details>`:''}
-  ${tr.length?`<div class="pmt"><h3>${t('يقدّمه','Delivered by')}</h3><div>${tr.map(r=>`<a href="#trainer-${r.s}" data-close>${ph(r,'av2')}${esc(t(...r.n))}</a>`).join('')}</div></div>`:''}
+  ${tr.length?`<div class="pmt"><h3>${t('يقدّمه','Delivered by')}</h3><div>${tr.map(r=>`<a href="#trainer-${r.s}" data-close>${ph(r,'av2')}${esc(t(...r.n))}</a>${rtBtn('trainer',r.s,'p:'+i)}`).join('')}</div></div>`:''}
   ${(()=>{const td=new Date();td.setHours(0,0,0,0);const U=E.map((e,k)=>[e,k]).filter(([e])=>!e[5]&&+e[0]===+i&&new Date(e[1],e[2]-1,e[3])>=td).sort((a,b)=>(a[0][1]*1e4+a[0][2]*100+a[0][3])-(b[0][1]*1e4+b[0][2]*100+b[0][3]));return U.length?`<div class="pmdt"><h3>${t('المواعيد القادمة','Upcoming dates')}</h3>${U.map(([e,k])=>`<div><span>${e[3]} ${MO[lang][e[2]-1]} ${e[1]} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</span>${calBtn(k)}</div>`).join('')}</div>`:''})()}
   <div class="pmxl"><button class="lnk" type="button" data-broch="${i}">${t('تحميل ملف البرنامج (PDF)','Download program brochure (PDF)')}</button><button class="lnk" type="button" data-quote="${i}">${t('طلب عرض سعر لفريقكم','Request a quote for your team')}</button></div>
   <div class="pmf"><button class="btn" type="button" data-reg="${i}" data-close>${t('سجّل في البرنامج','Register for this program')} ${t('←','→')}</button><a class="btn ghost" href="https://wa.me/${WA}?text=${msg}">${t('استفسر عبر واتساب','Ask on WhatsApp')}</a></div>`;
@@ -1796,13 +1825,22 @@ const CSM=[['عن بُعد (اتصال مرئي)','Online (video call)','线上�
 function csSel(){const f=(id,a)=>{const e=$(id),v=e.value;e.innerHTML=a.map((x,i)=>`<option value="${i}">${t(...x)}</option>`).join('');if(v)e.value=v};f('cs-topic',CST);f('cs-time',CSTM);f('cs-mode',CSM);const d=new Date();d.setDate(d.getDate()+1);$('cs-date').min=d.toISOString().slice(0,10)}
 $('hcs').addEventListener('click',()=>$('csbook').click());
 const CADEG=[['بكالوريوس','Bachelor','学士'],['ماجستير','Master','硕士'],['دكتوراه','PhD','博士'],['دبلوم','Diploma','文凭'],['أخرى','Other','其他']];
-const CAEXP=[['أقل من 5 سنوات','Under 5 years','5年以下'],['5 – 10 سنوات','5–10 years','5–10年'],['10 – 20 سنة','10–20 years','10–20年'],['أكثر من 20 سنة','Over 20 years','20年以上']];
+const CAEXP=[['من 10 إلى 15 سنة','10 to 15 years','10–15年'],['من 15 إلى 20 سنة','15 to 20 years','15–20年'],['أكثر من 20 سنة','More than 20 years','20年以上']];
+// رابط لينكدإن أو السيرة: يقبل الرابط بأي صيغة (https:// أو www أو linkedin.com/in/...) ويضيف البروتوكول تلقائياً
+function normUrl(v){let s=String(v||'').trim().replace(/^[<\s"'(]+|[>\s"')]+$/g,'').replace(/\s+/g,'');if(!s)return '';
+  if(/^\/\//.test(s))s='https:'+s;s=s.replace(/^(https?):\/*/i,'$1://');if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s))s='https://'+s.replace(/^:?\/+/,'');
+  s=s.replace(/^http:\/\//i,'https://').replace(/^https:\/\/+/i,'https://');
+  try{const u=new URL(s);if(!/^https?:$/.test(u.protocol))return null;const h=u.hostname.toLowerCase();if(!/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(h)||h.startsWith('.')||h.includes('..'))return null;
+    if(/(^|\.)linkedin\.com$/.test(h)){u.hostname='www.linkedin.com';u.protocol='https:'}try{return decodeURI(u.href)}catch(x){return u.href}}catch(e){return null}}
 function csView(v){$('cspick').hidden=v!=='pick';$('csform').hidden=v!=='st';$('caform').hidden=v!=='ad';
   $('csdh').innerHTML=v==='st'?t('احجز جلسة استشارية','Book an advisory session','预约咨询'):v==='ad'?t('انضم إلى فريق المستشارين','Join our advisors','加入顾问团队'):t('اختر طريقة التسجيل','Choose how to register','选择注册方式');
   if(v==='st'&&$('cs-topic'))csSel();
   if(v==='ad'&&$('ca-deg')){const f=(id,a)=>{const e=$(id),x=e.value;e.innerHTML=a.map((y,i)=>`<option value="${i}">${t(...y)}</option>`).join('');if(x)e.value=x};f('ca-deg',CADEG);f('ca-exp',CAEXP);
-    const ck=(id,a,nm)=>{const box=$(id),on=[...box.querySelectorAll('input:checked')].map(i=>i.value);box.innerHTML=a.map((y,i)=>`<label><input type="checkbox" name="${nm}" value="${i}"${on.includes(String(i))?' checked':''}>${t(...y)}</label>`).join('')};ck('ca-topics',CST,'cat');ck('ca-modes',CSM,'cam')}
+    const ck=(id,a,nm)=>{const box=$(id),on=[...box.querySelectorAll('input:checked')].map(i=>i.value);box.innerHTML=a.map((y,i)=>`<label><input type="checkbox" name="${nm}" value="${i}"${on.includes(String(i))?' checked':''}>${t(...y)}</label>`).join('')};ck('ca-topics',CST,'cat');ck('ca-modes',CSM,'cam');caOther()}
   const d=$('csdlg');d.scrollTop=0;const ff=d.querySelector(v==='pick'?'.csopt':v==='st'?'#cs-name':'#ca-name');if(ff&&d.open)setTimeout(()=>ff.focus(),30)}
+const CAOTH=String(CST.length-1);function caOther(){const on=!!document.querySelector(`#ca-topics input[value="${CAOTH}"]:checked`);$('ca-otherw').hidden=!on;$('ca-other').required=on;if(on&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#ca-topics'))setTimeout(()=>$('ca-other').focus(),30)}
+$('ca-topics').addEventListener('change',caOther);
+$('ca-link').addEventListener('blur',()=>{const v=normUrl($('ca-link').value);if(v)$('ca-link').value=v});
 document.querySelectorAll('.csopt').forEach(b=>b.addEventListener('click',()=>csView(b.dataset.cs)));
 document.querySelectorAll('[data-csback]').forEach(b=>b.addEventListener('click',()=>csView('pick')));
 $('csbook').addEventListener('click',()=>{const d=$('csdlg');try{d.showModal()}catch(e){d.setAttribute('open','')}csView('pick')});
@@ -1811,9 +1849,13 @@ $('caform').addEventListener('submit',e=>{
   const tp=[...document.querySelectorAll('#ca-topics input:checked')].map(i=>CST[+i.value]),md=[...document.querySelectorAll('#ca-modes input:checked')].map(i=>CSM[+i.value]);
   if(!nm||!sp||ph.replace(/\D/g,'').length<7||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){$('caerr').textContent=t('أدخل الاسم والتخصص ورقم هاتف وبريداً إلكترونياً صحيحين.','Enter your name, specialization and a valid phone number and email.');return}
   if(!tp.length){$('caerr').textContent=t('اختر مجالاً واحداً على الأقل من مجالات الاستشارة.','Choose at least one advisory area.');return}
-  if(lk&&!/^https?:\/\/\S+$/i.test(lk)){$('caerr').textContent=t('الرابط يجب أن يبدأ بـ https://','The link must start with https://');return}
+  const oth=g('ca-other'),othOn=!$('ca-otherw').hidden;
+  if(othOn&&oth.length<2){$('caerr').textContent=t('حدّد البرنامج أو التخصص الذي ترغب في تقديمه في خانة «أخرى».','Specify the program or specialization you want to offer under “Other”.');$('ca-other').focus();return}
+  const lkN=lk?normUrl(lk):'';
+  if(lk&&!lkN){$('caerr').textContent=t('تحقّق من الرابط؛ مثال صحيح: linkedin.com/in/your-name','Please check the link; e.g. linkedin.com/in/your-name');$('ca-link').focus();return}
+  if(lkN)$('ca-link').value=lkN;
   $('caerr').textContent='';const A=(a,i)=>a[+i][0]+' / '+a[+i][1],J=a=>a.map(x=>x[0]).join('، ');
-  const msg=['طلب انضمام كمستشار مهني / Career advisor application','','الاسم / Name: '+nm,'التخصص / Specialization: '+sp,'المؤهل / Qualification: '+A(CADEG,g('ca-deg')),'الخبرة / Experience: '+A(CAEXP,g('ca-exp')),'الوظيفة وجهة العمل / Position: '+(g('ca-job')||'-'),'مجالات الاستشارة / Areas: '+J(tp),'طرق الجلسات / Formats: '+(md.length?J(md):'-'),'الهاتف / Phone: '+ph,'البريد / Email: '+em,'الرابط / Link: '+(lk||'-'),g('ca-bio')?'نبذة / Bio: '+g('ca-bio'):''].filter(Boolean).join('\n');
+  const msg=['طلب انضمام كمستشار مهني / Career advisor application','','الاسم / Name: '+nm,'التخصص / Specialization: '+sp,'المؤهل / Qualification: '+A(CADEG,g('ca-deg')),'الخبرة / Experience: '+A(CAEXP,g('ca-exp')),'الوظيفة وجهة العمل / Position: '+(g('ca-job')||'-'),'مجالات الاستشارة / Areas: '+J(tp)+(othOn&&oth?' ('+oth+')':''),othOn&&oth?'البرنامج أو التخصص المقترح / Proposed program: '+oth:'','طرق الجلسات / Formats: '+(md.length?J(md):'-'),'الهاتف / Phone: '+ph,'البريد / Email: '+em,'الرابط / Link: '+(lkN||'-'),g('ca-bio')?'نبذة / Bio: '+g('ca-bio'):''].filter(Boolean).join('\n');
   const f=$('caform');
   const done=()=>{f.innerHTML=`<p class="rvok">✓ ${t('شكراً لك! وصل طلب انضمامك إلى فريق المستشارين، وسيتواصل معك فريق المركز بعد مراجعته.','Thank you! Your application was received. The center team will contact you after reviewing it.','谢谢！我们已收到您的申请，中心团队审核后将与您联系。')}</p>`};
   const alt=()=>{f.innerHTML=`<p class="rvok">${t('أرسل طلبك بإحدى الطريقتين:','Send your request one of these ways:','请通过以下方式之一发送申请：')}</p><div class="w acts" style="justify-content:center;margin:0 0 8px"><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('إرسال عبر واتساب','Send via WhatsApp')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${encodeURIComponent('طلب انضمام كمستشار مهني')}&body=${encodeURIComponent(msg)}">${t('إرسال بالبريد','Send by email')}</a></div>`};
@@ -1912,7 +1954,7 @@ function wisdom(){const L=QUOTES.filter(x=>x&&x.q&&x.q[0]);if(!L.length||QSET.qu
 let CRS=[];const CRDEMO=!LIVE;
 const crImg=c=>c.info.img||(PIMG[c.info.p]?pimg(c.info.p):'assets/logo-full.png');
 const crTr=c=>T.find(x=>x.s===c.info.tr);
-function crCard(c){const tr=crTr(c),n=(c.lessons||[]).length;return `<a class="crc" href="#course-${esc(c.id)}"><span class="ci"><img src="${esc(crImg(c))}" alt="" loading="lazy">${c.demo?`<span class="demo">${t('نموذج','Sample','示例')}</span>`:''}<span class="lk">🔒 ${t('للمسجلين بكود','Code required','需访问码')}</span></span><span class="cb"><h3>${esc(t(...(c.info.t||['',''])))}</h3>${tr?`<span class="m">${esc(t(...tr.n))}</span>`:''}<span class="m">${n} ${t('درس','lessons','节课')}${c.info.dur?` · ${esc(t(...c.info.dur))}`:''}</span></span></a>`}
+function crCard(c){const tr=crTr(c),n=(c.lessons||[]).length;return `<a class="crc" href="#course-${esc(c.id)}"><span class="ci"><img src="${esc(crImg(c))}" alt="" loading="lazy">${c.demo?`<span class="demo">${t('نموذج','Sample','示例')}</span>`:''}${c.lms?`<span class="lk lms">🎓 ${t('اختبارات وشهادة','Quizzes & certificate','测验与证书')}</span>`:`<span class="lk">🔒 ${t('للمسجلين بكود','Code required','需访问码')}</span>`}</span><span class="cb"><h3>${esc(t(...(c.info.t||['',''])))}</h3>${tr?`<span class="m">${esc(t(...tr.n))}</span>`:''}<span class="m">${n} ${t('درس','lessons','节课')}${c.info.dur?` · ${esc(t(...c.info.dur))}`:''}</span></span></a>`}
 function crRender(){const sec=$('courses');if(!CRS.length){sec.hidden=true;return}sec.hidden=false;$('crsl').innerHTML=CRS.map(crCard).join('');if(typeof mobLimits==='function')mobLimits()}
 function crLoad(){if(CRDEMO){CRS=[{id:'sample',demo:1,info:{t:['كورس تجريبي: أساسيات معالجة الذهب بطريقة CIL','Sample course: CIL gold processing basics'],d:['هذا مثال لشكل الكورس المسجل. تضيف الكورسات الحقيقية ودروسها وأكواد الدخول من لوحة التحكم.','A sample of how a recorded course looks. Real courses, lessons and access codes are added from the admin panel.'],p:22,tr:'mohamed-alhadi'},lessons:[{t:['مقدمة الكورس','Course introduction'],dur:'08:12'},{t:['تحضير الخام والطحن','Ore preparation and grinding'],dur:'21:40'},{t:['ملف المحاضرة (PDF)','Lecture notes (PDF)'],kind:'file'}]}];crRender();return}
   fetch('/api/courses').then(r=>/json/.test(r.headers.get('content-type')||'')?r.json():null).then(d=>{CRS=(d&&d.courses)||[];crRender();if(/^#(course|trainer)-/.test(curHash))route(false)}).catch(()=>{})}
@@ -1927,23 +1969,123 @@ function crPlayer(l){if(!l||!l.url)return `<div class="lockbox"><p>${t('لا ي�
   if(/\.(mp4|webm)($|\?)/i.test(l.url))return `<video class="cplay" src="${esc(l.url)}" controls controlslist="nodownload" playsinline></video>`;
   const e=embedUrl(l.url);return e?`<iframe class="cplay" src="${esc(e)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="lockbox"><a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${t('فتح الدرس','Open lesson')} ↗</a></div>`}
 const crKey=id=>'ctcb-code-'+id;
-function coursePage(id){const c=CRS.find(x=>x.id===id);if(!c)return false;const tr=crTr(c),open=c.open;
-  const L=open||c.lessons||[];let cur=c.cur||0;
-  const list=L.map((l,k)=>`<button type="button" data-crl="${k}"${open?'':' disabled'}${open&&k===cur?' aria-current="true"':''}><span class="n">${open?k+1:'🔒'}</span><span>${esc(t(...l.t))}</span><span class="d">${l.kind==='file'?'PDF':esc(l.dur||'')}</span></button>`).join('');
-  const lock=`<div class="lockbox"><b style="font-size:18px">🔒 ${t('هذا الكورس للمسجلين فقط','This course is for enrolled trainees only','此课程仅限已报名学员')}</b><p style="margin:0">${t('أدخل كود الدخول الذي وصلك من المركز','Enter the access code you received from the center','请输入中心发送给您的访问码')}</p><form id="crf"><input id="crc" autocomplete="off" placeholder="XXXX-XXXX" dir="ltr" required><button class="btn" style="background:#f5ad48;color:#16362d">${t('فتح الكورس','Unlock','解锁')}</button></form><p class="err" id="cre"></p><a href="#register" style="color:#f5ad48">${t('لم تسجّل بعد؟ سجّل الآن','Not enrolled yet? Register now','尚未报名？立即报名')}</a></div>`;
+/* ---- منظومة التعلّم: الالتحاق بالحساب، تسلسل المحاضرات، الاختبارات، الشهادة ---- */
+const lmsApi=(path,o={})=>fetch('/api/lms/'+path,{method:o.method||'GET',headers:{'content-type':'application/json',...(MTOK?{authorization:'Bearer '+MTOK}:{})},body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'}).then(async r=>{let j={};try{j=await r.json()}catch(e){}return {status:r.status,...j}}).catch(()=>({ok:false,error:'net'}));
+const crHere=c=>curHash==='#course-'+c.id;
+const qnA=n=>n===1?'سؤال واحد':n===2?'سؤالان':n<=10?n+' أسئلة':n+' سؤالاً',qnE=n=>n===1?'1 question':n+' questions';
+const LMSE={code:()=>t('الكود غير صحيح لهذا الكورس.','This code is not valid for this course.','访问码无效。'),tries:()=>t('استنفدت عدد المحاولات المتاحة لهذا الاختبار. تواصل مع المركز لإعادة فتح المحاولات.','You have used all attempts for this quiz. Contact the center to reopen attempts.'),locked:()=>t('هذه الخطوة مقفلة: أكمل المحاضرات السابقة أولاً.','This step is locked: complete the previous lectures first.'),expired:()=>t('انتهت جلسة الاختبار، ابدأه من جديد.','The quiz session expired; start it again.'),nolms:()=>t('منظومة الاختبارات قيد التفعيل حالياً، حاول لاحقاً.','The learning system is being set up. Please try later.'),net:()=>t('تعذّر الاتصال، تحقّق من الإنترنت.','Connection failed. Check your internet.'),auth:()=>t('انتهت جلستك، سجّل الدخول مجدداً.','Your session ended; please sign in again.')};
+const lmsMsg=r=>(LMSE[r&&r.error]||(()=>t('حدث خطأ، حاول مجدداً.','Something went wrong. Please try again.')))();
+function lmsLoad(c){c.Lat=Date.now();return lmsApi('course?id='+encodeURIComponent(c.id)).then(r=>{
+  if(r.ok&&r.enrolled){c.L=r.course;if(c.cur===undefined||c.cur===null)c.cur=lmsFirst(c)}
+  else if(r.ok){c.L=null;const saved=(()=>{try{return localStorage.getItem(crKey(c.id))}catch(e){return null}})();if(saved&&!c.auto){c.auto=1;return lmsEnroll(c,saved,true)}}
+  if(crHere(c))coursePage(c.id)})}
+function lmsFirst(c){const L=c.L.lessons;const k=L.findIndex(l=>!l.done&&!l.locked);if(k>=0)return k;if(c.L.fin.on&&c.L.fin.open&&!c.L.fin.done)return 'F';return Math.max(0,L.length-1)}
+function lmsEnroll(c,code,silent){return lmsApi('enroll',{method:'POST',json:{id:c.id,code}}).then(r=>{
+  if(r.ok){c.L=r.course;c.cur=lmsFirst(c);try{localStorage.setItem(crKey(c.id),code)}catch(e){}if(ME)acLoad();if(crHere(c))coursePage(c.id);return}
+  if(r.error==='nolms'&&!c.lms)return crOpen(c,code,silent,true);
+  if(r.error==='code')try{localStorage.removeItem(crKey(c.id))}catch(e){}
+  if(!silent&&$('cre'))$('cre').textContent=lmsMsg(r)})}
+function crLessonList(c){const L=c.L.lessons;const it=L.map((l,k)=>{const ic=l.done?'✓':l.locked?'🔒':k+1;return `<button type="button" data-crl="${k}"${l.locked?' disabled':''}${c.cur===k?' aria-current="true"':''}><span class="n${l.done?' ok':l.locked?' lk':''}">${ic}</span><span>${esc(t(...l.t))}</span>${l.q?`<span class="qb">${t('اختبار','Quiz','测验')}</span>`:''}<span class="d">${l.kind==='file'?'PDF':esc(l.dur||'')}</span></button>`}).join('');
+  const f=c.L.fin;return it+(f.on?`<button type="button" data-crl="F"${f.open?'':' disabled'}${c.cur==='F'?' aria-current="true"':''}><span class="n${f.done?' ok':f.open?'':' lk'}">${f.done?'✓':f.open?'★':'🔒'}</span><span><b>${t('الاختبار النهائي الشامل','Final comprehensive exam','期末综合考试')}</b></span></button>`:'')}
+function crMain(c){const L=c.L.lessons,cfg=c.L.cfg;
+  if(c.Q)return crQuiz(c);
+  if(c.cur==='F'){const f=c.L.fin;return `<div class="quiz"><h3>${t('الاختبار النهائي الشامل','Final comprehensive exam')}</h3>${f.done?`<div class="qres ok"><b>${f.best}%</b>${t('اجتزت الاختبار النهائي','You passed the final exam')}</div>`:!f.open?`<p>${t('يُفتح بعد إكمال جميع المحاضرات واجتياز اختباراتها.','Opens after you complete all lectures and pass their quizzes.')}</p>`:`<p>${t(`${qnA(f.n)} من محتوى الكورس كاملاً. نسبة النجاح ${f.pass}%.`,`${qnE(f.n)} covering the whole course. Pass mark ${f.pass}%.`)} ${f.left===null?t('المحاولات غير محدودة.','Unlimited attempts.'):t(`المحاولات المتبقية: ${f.left}.`,`Attempts left: ${f.left}.`)}${f.best!==null?' '+t(`أفضل نتيجة سابقة: ${f.best}%.`,`Best previous score: ${f.best}%.`):''}</p>${f.left===0?`<p class="err">${LMSE.tries()}</p>`:`<div class="lmsact"><button class="btn" type="button" data-qzgo="F">${t('ابدأ الاختبار النهائي','Start the final exam')}</button></div>`}`}</div>`}
+  const l=L[c.cur];if(!l)return '';
+  let act='';
+  if(l.done)act=`<span class="pill2 ok">✓ ${l.q?t(`اجتزت اختبار المحاضرة (${l.best}%)`,`Quiz passed (${l.best}%)`):t('أنهيت هذه المحاضرة','Lecture completed')}</span>${crNextBtn(c)}`;
+  else if(l.q)act=l.left===0?`<p class="err">${LMSE.tries()}</p>`:`<button class="btn" type="button" data-qzgo="${esc(l.id)}">${t(`ابدأ اختبار المحاضرة (${qnA(l.nq)})`,`Start the lecture quiz (${qnE(l.nq)})`)}</button><span class="note">${t(`النجاح ${cfg.pass}%`,`Pass mark ${cfg.pass}%`)}${l.left!==null?' · '+t(`المحاولات المتبقية: ${l.left}`,`Attempts left: ${l.left}`):''}${l.best!==null?' · '+t(`أفضل نتيجة: ${l.best}%`,`Best: ${l.best}%`):''}</span>`;
+  else act=`<button class="btn" type="button" data-crdone="${esc(l.id)}">${t('أنهيت المحاضرة ✓','I finished this lecture ✓')}</button>${cfg.on?`<span class="note">${t('لا يوجد اختبار لهذه المحاضرة؛ أكّد إنهاءها للانتقال إلى التالية.','No quiz for this lecture; confirm to move to the next one.')}</span>`:''}`;
+  return `${crPlayer(l)}<div class="lmsact">${act}</div><p class="err" id="lmse"></p>`}
+function crNextBtn(c){const L=c.L.lessons;if(typeof c.cur!=='number')return '';const n=c.cur+1;
+  if(n<L.length&&!L[n].locked)return `<button class="btn ghost" type="button" data-crl="${n}">${t('المحاضرة التالية','Next lecture')} ${t('←','→')}</button>`;
+  if(n>=L.length&&c.L.fin.on&&c.L.fin.open&&!c.L.fin.done)return `<button class="btn ghost" type="button" data-crl="F">${t('إلى الاختبار النهائي','Go to the final exam')} ${t('←','→')}</button>`;return ''}
+function crQuiz(c){const Q=c.Q,R=c.R,isF=Q.key==='F',l=isF?null:c.L.lessons.find(x=>x.id===Q.key);
+  const head=`<h3>${isF?t('الاختبار النهائي الشامل','Final comprehensive exam'):t('اختبار المحاضرة: ','Lecture quiz: ')+esc(t(...l.t))}</h3>`;
+  let res='';if(R){res=`<div class="qres ${R.passed?'ok':'no'}"><b>${R.score}%</b>${R.passed?t(`ناجح ✓ (${R.right} من ${R.total})`,`Passed ✓ (${R.right} of ${R.total})`):t(`لم تبلغ نسبة النجاح ${R.pass}% (${R.right} من ${R.total})`,`Below the ${R.pass}% pass mark (${R.right} of ${R.total})`)}</div>
+    <div class="lmsact" style="justify-content:center">${R.passed?(c.L.complete?`<button class="btn" type="button" data-qzx>${t('عرض النتيجة والشهادة','See result & certificate')}</button>`:`<button class="btn" type="button" data-qzx="next">${isF?t('متابعة','Continue'):t('متابعة إلى التالي','Continue')} ${t('←','→')}</button>`):(R.left===0?`<p class="err">${LMSE.tries()}</p><button class="btn ghost" type="button" data-qzx>${t('العودة','Back')}</button>`:`<button class="btn" type="button" data-qzgo="${esc(Q.key)}">${t('إعادة المحاولة بأسئلة جديدة','Try again with new questions')}</button><button class="btn ghost" type="button" data-qzx>${t('مراجعة المحاضرة','Review the lecture')}</button><span class="note">${R.left===null?'':t(`المحاولات المتبقية: ${R.left}`,`Attempts left: ${R.left}`)}</span>`)}</div>`}
+  return `<div class="quiz">${head}<p>${t(`أجب عن جميع الأسئلة. نسبة النجاح ${Q.pass}%.`,`Answer all questions. Pass mark ${Q.pass}%.`)}${Q.left!==null&&!R?' '+t(`المحاولات المتبقية: ${Q.left}.`,`Attempts left: ${Q.left}.`):''}</p>${res}
+  <form id="qzf">${Q.qs.map((q,i)=>`<div class="qq${R?(R.res[q.id]?' good':' bad'):''}" data-q="${esc(q.id)}"><p>${i+1}. ${esc(t(...q.t))}${R?` <span class="qm" style="color:${R.res[q.id]?'#2f7d5b':'#b03a2e'}">${R.res[q.id]?t('✓ صحيحة','✓ Correct'):t('✗ خاطئة','✗ Wrong')}</span>`:''}</p>${q.type==='ms'?`<p class="qm" style="font-weight:400;color:var(--mut)">${t('اختر كل الإجابات الصحيحة','Select all correct answers')}</p>`:''}${q.o.map((o,j)=>`<label><input type="${q.type==='ms'?'checkbox':'radio'}" name="q_${esc(q.id)}" value="${j}"${R?' disabled':''}${(Q.ans&&[].concat(Q.ans[q.id]??[]).map(Number).includes(j))?' checked':''}><span>${esc(t(...o))}</span></label>`).join('')}</div>`).join('')}
+  ${R?'':`<div class="lmsact"><button class="btn" type="submit">${t('إرسال الإجابات','Submit answers')}</button><button class="btn ghost" type="button" data-qzx>${t('إلغاء','Cancel')}</button><span class="err" id="qze"></span></div>`}</form></div>`}
+function crProg(c){const L=c.L,nd=L.lessons.filter(x=>x.done).length;
+  return `<div class="lmsbar"><b>${t('تقدّمك','Your progress')}: ${L.pct}%</b><div class="pbar"><i style="width:${L.pct}%"></i></div><span>${t(`المحاضرات المكتملة: ${nd}/${L.lessons.length}`,`Lectures completed: ${nd}/${L.lessons.length}`)}${L.fin.on?' · '+(L.fin.done?t('الاختبار النهائي ✓','Final exam ✓'):t('الاختبار النهائي متبقٍ','Final exam pending')):''}</span></div>
+  ${L.complete?`<div class="lmsdone"><b style="font-size:17px">🎓 ${t('مبروك! أتممت هذا الكورس.','Congratulations! You completed this course.')}</b><p style="margin:6px 0 10px">${L.cert?t('صدرت شهادة الإتمام وتجدها أيضاً في «حسابي».','Your completion certificate is ready and also appears in «My account».'):t('سُجّل إتمامك للكورس في ملفك التدريبي.','Your completion is recorded in your training profile.')}</p><div class="lmsact" style="margin:0">${L.cert?`<a class="btn" href="#cert-${encodeURIComponent(L.cert)}">${t('عرض الشهادة وتنزيلها','View & download certificate')}</a>`:''}${rtBtn('course','rc:'+c.id)}${(()=>{const tr=crTr(c);return tr?rtBtn('trainer',tr.s,'rc:'+c.id):''})()}</div></div>`:''}`}
+function coursePage(id){const c=CRS.find(x=>x.id===id);if(!c)return false;const tr=crTr(c);
+  if(LIVE&&MTOK&&!c.demo&&(!c.Lat||Date.now()-c.Lat>30000))lmsLoad(c);
+  const lms=!!c.L,open=!lms&&c.open,gated=!!c.lms;
+  const L=lms?c.L.lessons:(open||c.lessons||[]);let cur=c.cur||0;
+  const list=lms?crLessonList(c):L.map((l,k)=>`<button type="button" data-crl="${k}"${open?'':' disabled'}${open&&k===cur?' aria-current="true"':''}><span class="n">${open?k+1:'🔒'}</span><span>${esc(t(...l.t))}</span>${l.q?`<span class="qb">${t('اختبار','Quiz','测验')}</span>`:''}<span class="d">${l.kind==='file'?'PDF':esc(l.dur||'')}</span></button>`).join('');
+  const login=`<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn" type="button" data-acopen="in" style="background:#f5ad48;color:#16362d">${t('الدخول إلى حسابي','Sign in')}</button><button class="btn ghost" type="button" data-acopen="up" style="color:#fff;border-color:#fff8">${t('إنشاء حساب مجاني','Create free account')}</button></div>`;
+  const form=`<form id="crf"><input id="crc" autocomplete="off" placeholder="XXXX-XXXX" dir="ltr" required><button class="btn" style="background:#f5ad48;color:#16362d">${t('فتح الكورس','Unlock','解锁')}</button></form><p class="err" id="cre"></p>`;
+  const lock=`<div class="lockbox"><b style="font-size:18px">🔒 ${t('هذا الكورس للمسجلين فقط','This course is for enrolled trainees only','此课程仅限已报名学员')}</b>${gated&&!ME?`<p style="margin:0">${t('يعمل هذا الكورس بنظام الاختبارات بعد كل محاضرة وينتهي بشهادة إتمام، لذلك يُفتح من حسابك. سجّل الدخول ثم أدخل كود الدخول مرة واحدة.','This course has a quiz after each lecture and ends with a completion certificate, so it opens from your account. Sign in, then enter your access code once.')}</p>${login}`:`<p style="margin:0">${t('أدخل كود الدخول الذي وصلك من المركز','Enter the access code you received from the center','请输入中心发送给您的访问码')}${ME?' '+t('(مرة واحدة؛ بعدها يُفتح من حسابك ويُحفظ تقدّمك)','(once; after that it opens from your account and saves your progress)'):''}</p>${form}${!ME?`<p style="margin:0;font-size:13px;opacity:.9">${t('لديك حساب؟ سجّل الدخول أولاً ليُحفظ تقدّمك وتصدر شهادتك.','Have an account? Sign in first to save progress and get your certificate.')} <button class="aclink" type="button" data-acopen="in" style="color:#f5ad48">${t('الدخول','Sign in')}</button></p>`:''}`}<a href="#register" style="color:#f5ad48">${t('لم تسجّل بعد؟ سجّل الآن','Not enrolled yet? Register now','尚未报名？立即报名')}</a></div>`;
   $('bbody').innerHTML=`<article class="art crp"><button class="back" type="button" data-back="#courses">${BK}<span>${t('رجوع','Back')}</span></button>
-  <div class="tag" style="color:var(--gold);font-weight:600;margin-top:8px">${t('كورس مسجل','Recorded course','录播课程')}${c.demo?` · <span class="dnbadge">${t('نموذج','Sample','示例')}</span>`:''}</div><h1>${esc(t(...(c.info.t||['',''])))}</h1>
-  ${tr?`<p class="prole"><a href="#trainer-${esc(tr.s)}">${esc(t(...tr.n))}</a>${P[c.info.p]?` · <a href="#programs" data-pd="${c.info.p}">${esc(t(P[c.info.p][3],P[c.info.p][4]))}</a>`:''}</p>`:''}
-  ${c.info.d?`<p>${esc(t(...c.info.d))}</p>`:''}
-  <div class="cgrid"><div id="crview">${open?crPlayer(L[cur]):lock}</div><div class="clist">${list||`<p style="padding:12px">${t('لا توجد دروس بعد.','No lessons yet.')}</p>`}</div></div></article>`;
-  if(!open){const saved=(()=>{try{return localStorage.getItem(crKey(id))}catch(e){return null}})();if(saved&&!c.tried){c.tried=1;crOpen(c,saved,true)}}
+  <div class="tag" style="color:var(--gold);font-weight:600;margin-top:8px">${t('كورس مسجل','Recorded course','录播课程')}${gated?` · ${t('اختبارات وشهادة إتمام','Quizzes & certificate')}`:''}${c.demo?` · <span class="dnbadge">${t('نموذج','Sample','示例')}</span>`:''}</div><h1>${esc(t(...(c.info.t||['',''])))}${rtBtn('course','rc:'+c.id)}</h1>
+  ${tr?`<p class="prole"><a href="#trainer-${esc(tr.s)}">${esc(t(...tr.n))}</a>${rtBtn('trainer',tr.s,'rc:'+c.id)}${P[c.info.p]?` · <a href="#programs" data-pd="${c.info.p}">${esc(t(P[c.info.p][3],P[c.info.p][4]))}</a>`:''}</p>`:''}
+  ${c.info.d?`<p>${esc(t(...c.info.d))}</p>`:''}${lms?crProg(c):''}
+  <div class="cgrid"><div id="crview">${lms?crMain(c):open?crPlayer(L[cur]):lock}</div><div class="clist">${list||`<p style="padding:12px">${t('لا توجد دروس بعد.','No lessons yet.')}</p>`}</div></div></article>`;
+  if(!lms&&!open&&!gated&&!MTOK){const saved=(()=>{try{return localStorage.getItem(crKey(id))}catch(e){return null}})();if(saved&&!c.tried){c.tried=1;crOpen(c,saved,true)}}
   return true}
-function crOpen(c,code,silent){if(c.demo){if(!silent)$('cre').textContent=t('هذه معاينة: تُفتح الكورسات الحقيقية بأكوادها بعد إضافتها من لوحة التحكم.','Preview only: real courses unlock with their codes once added from the admin panel.');return}
+function crOpen(c,code,silent,legacy){if(c.demo){if(!silent)$('cre').textContent=t('هذه معاينة: تُفتح الكورسات الحقيقية بأكوادها بعد إضافتها من لوحة التحكم.','Preview only: real courses unlock with their codes once added from the admin panel.');return}
+  if(MTOK&&ME&&!legacy)return lmsEnroll(c,code,silent);
   fetch('/api/courses',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:c.id,code})}).then(r=>r.json()).then(d=>{
-    if(d&&d.ok){c.open=d.lessons;c.cur=0;try{localStorage.setItem(crKey(c.id),code)}catch(e){}if(curHash==='#course-'+c.id)coursePage(c.id)}
+    if(d&&d.ok){c.open=d.lessons;c.cur=0;try{localStorage.setItem(crKey(c.id),code)}catch(e){}if(crHere(c))coursePage(c.id)}
+    else if(d&&d.error==='login'){c.lms=c.lms||{};try{localStorage.setItem(crKey(c.id),code)}catch(e){}if(crHere(c))coursePage(c.id)}
     else{try{localStorage.removeItem(crKey(c.id))}catch(e){}if(!silent&&$('cre'))$('cre').textContent=t('الكود غير صحيح لهذا الكورس.','This code is not valid for this course.','访问码无效。')}}).catch(()=>{if(!silent&&$('cre'))$('cre').textContent=t('تعذّر التحقق، حاول مجدداً.','Could not verify, try again.')})}
-document.addEventListener('submit',e=>{if(e.target.id!=='crf')return;e.preventDefault();const m=curHash.match(/^#course-([a-z0-9-]+)$/);const c=m&&CRS.find(x=>x.id===m[1]);if(c)crOpen(c,$('crc').value.trim().toUpperCase())});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-crl]');if(!b||b.disabled)return;const m=curHash.match(/^#course-([a-z0-9-]+)$/);const c=m&&CRS.find(x=>x.id===m[1]);if(!c||!c.open)return;c.cur=+b.dataset.crl;$('crview').innerHTML=crPlayer(c.open[c.cur]);document.querySelectorAll('[data-crl]').forEach(x=>x.setAttribute('aria-current',x===b))});
+const crNow=()=>{const m=curHash.match(/^#course-([a-z0-9-]+)$/);return m&&CRS.find(x=>x.id===m[1])};
+document.addEventListener('submit',e=>{
+  if(e.target.id==='crf'){e.preventDefault();const c=crNow();if(c)crOpen(c,$('crc').value.trim().toUpperCase());return}
+  if(e.target.id==='qzf'){e.preventDefault();const c=crNow();if(!c||!c.Q||c.R)return;const Q=c.Q,ans={};let miss=0;
+    for(const q of Q.qs){const ch=[...e.target.querySelectorAll(`[name="q_${CSS.escape(q.id)}"]:checked`)].map(i=>+i.value);if(!ch.length)miss++;ans[q.id]=q.type==='ms'?ch:ch[0]}
+    if(miss){$('qze').textContent=t(`أجب عن جميع الأسئلة (بقي ${miss}).`,`Answer all questions (${miss} left).`);return}
+    const b=e.target.querySelector('[type=submit]');b.disabled=true;Q.ans=ans;
+    lmsApi('quiz',{method:'POST',json:{id:c.id,lesson:Q.key,answers:ans}}).then(r=>{b.disabled=false;
+      if(!r.ok){$('qze').textContent=lmsMsg(r);if(r.error==='expired'||r.error==='tries'){c.Q=null;lmsLoad(c)}return}
+      c.R=r;c.L=r.course;if(r.passed&&ME)acLoad();coursePage(c.id);$('crview').scrollIntoView({block:'start',behavior:'smooth'})})}
+});
+document.addEventListener('click',e=>{
+  const c0=crNow();if(!c0)return;
+  const g=e.target.closest('[data-qzgo]');if(g){const c=c0,key=g.dataset.qzgo;g.disabled=true;
+    lmsApi('quiz?id='+encodeURIComponent(c.id)+'&lesson='+encodeURIComponent(key)).then(r=>{g.disabled=false;
+      if(!r.ok){const er=$('lmse')||$('qze');if(er)er.textContent=lmsMsg(r);else alert(lmsMsg(r));if(r.error==='passed'||r.error==='locked')lmsLoad(c);return}
+      c.Q=r;c.R=null;coursePage(c.id);$('crview').scrollIntoView({block:'start',behavior:'smooth'})});return}
+  const x=e.target.closest('[data-qzx]');if(x){const c=c0;const nx=x.dataset.qzx==='next';c.Q=null;c.R=null;if(nx||c.L.complete)c.cur=lmsFirst(c);coursePage(c.id);return}
+  const d=e.target.closest('[data-crdone]');if(d){const c=c0;d.disabled=true;lmsApi('done',{method:'POST',json:{id:c.id,lesson:d.dataset.crdone}}).then(r=>{d.disabled=false;if(!r.ok){$('lmse').textContent=lmsMsg(r);return}c.L=r.course;const n=c.cur+1;if(n<c.L.lessons.length&&!c.L.lessons[n].locked)c.cur=n;else c.cur=lmsFirst(c);if(c.L.complete&&ME)acLoad();coursePage(c.id)});return}
+  const b=e.target.closest('[data-crl]');if(!b||b.disabled)return;const c=c0;
+  if(c.L){if(c.Q&&!c.R&&!confirm(t('مغادرة الاختبار؟ لن تُحتسب هذه المحاولة.','Leave the quiz? This attempt will not count.')))return;c.Q=null;c.R=null;c.cur=b.dataset.crl==='F'?'F':+b.dataset.crl;coursePage(c.id);if(matchMedia('(max-width:860px)').matches)$('crview').scrollIntoView({block:'start',behavior:'smooth'});return}
+  if(!c.open)return;c.cur=+b.dataset.crl;$('crview').innerHTML=crPlayer(c.open[c.cur]);document.querySelectorAll('[data-crl]').forEach(y=>y.setAttribute('aria-current',y===b))});
+
+/* ---- تقييم الدورات والمدربين: للمتدربين المسجلين فعلياً، مرة واحدة لكل حساب ---- */
+const STAR='<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
+const myRt=(kind,target)=>MRTS.find(r=>r.kind===kind&&r.target===target);
+function rtBtn(kind,target,ctx){if(!ME||!target)return '';const mine=myRt(kind,target);
+  if(kind==='course'){const x=(MRATE.courses||[]).find(y=>y.k===target);if(!x)return '';
+    if(mine)return `<span class="rtb mine" title="${t('قيّمت هذه الدورة','You rated this course')}">${STAR} ${mine.stars}/5 · ${t('قيّمتَ الدورة','Course rated')}</span>`;
+    if(!x.done)return `<button type="button" class="rtb dim" data-rtwait title="${t('يتاح تقييم الدورة بعد إتمامها','Rating opens once you complete the course')}">${STAR} ${t('قيّم الدورة','Rate course')}</button>`;
+    return `<button type="button" class="rtb" data-rate="course" data-rtk="${esc(target)}" data-rtn="${esc(t(...x.t))}">${STAR} ${t('قيّم الدورة','Rate course')}</button>`}
+  if(!(MRATE.trainers||[]).includes(target))return '';const r=T.find(y=>y.s===target);if(!r)return '';
+  if(mine)return `<span class="rtb mine" title="${t('قيّمت هذا المدرب','You rated this trainer')}">${STAR} ${mine.stars}/5 · ${t('قيّمتَ المدرب','Trainer rated')}</span>`;
+  return `<button type="button" class="rtb" data-rate="trainer" data-rtk="${esc(target)}" data-rtn="${esc(t(...r.n))}"${ctx?` data-rtc="${esc(ctx)}"`:''}>${STAR} ${t('قيّم المدرب','Rate trainer')}</button>`}
+function siteToast(m){let d=$('stoast');if(!d){d=document.createElement('div');d.id='stoast';d.setAttribute('role','status');d.style.cssText='position:fixed;bottom:18px;inset-inline:16px;margin:auto;max-width:460px;z-index:9999;background:#16362d;color:#fff;padding:12px 16px;border-radius:10px;box-shadow:0 10px 30px #0004;text-align:center;font-size:14.5px;transition:opacity .3s';document.body.appendChild(d)}d.textContent=m;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.opacity=0,3800)}
+const RTL=[['',''],['ضعيف','Poor'],['مقبول','Fair'],['جيد','Good'],['جيد جداً','Very good'],['ممتاز','Excellent']];
+function rtOpen(b){let d=$('rtdlg');if(!d){d=document.createElement('dialog');d.id='rtdlg';d.className='rtd';document.body.appendChild(d)}
+  const kind=b.dataset.rate,k=b.dataset.rtk,ctx=b.dataset.rtc||'';let st=0;
+  d.innerHTML=`<form method="dialog" id="rtf"><h2>${kind==='course'?t('تقييم الدورة','Rate the course'):t('تقييم المدرب','Rate the trainer')}</h2><p style="margin:0;color:var(--mut)">${esc(b.dataset.rtn||'')}</p>
+  <div class="stars" role="radiogroup" aria-label="${t('عدد النجوم','Stars')}">${[1,2,3,4,5].map(n=>`<button type="button" data-st="${n}" role="radio" aria-checked="false" aria-label="${n} ${RTL[n][lang==='ar'?0:1]}">★</button>`).join('')}</div><p id="rtl" style="text-align:center;margin:-6px 0 0;min-height:1.3em;font-weight:600;color:#a0700a"></p>
+  <label style="display:grid;gap:4px;font-size:14px">${kind==='course'?t('ملاحظاتك على الدورة (اختياري)','Your feedback on the course (optional)'):t('ملاحظاتك على المدرب (اختياري)','Your feedback on the trainer (optional)')}<textarea id="rtc" rows="4" maxlength="1200" placeholder="${kind==='course'?t('المحتوى، التنظيم، الفائدة العملية…','Content, organisation, practical value…'):t('الشرح، التفاعل، الإلمام بالمادة…','Explanation, engagement, subject mastery…')}"></textarea></label>
+  <p style="margin:0;font-size:12.5px;color:var(--mut)">${t('يُقبل تقييم واحد لكل حساب، ويصل إلى إدارة المركز لتحسين الجودة.','One rating per account; it goes to the center management to improve quality.')}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit" value="send">${t('إرسال التقييم','Submit rating')}</button><button class="btn ghost" type="button" data-rtx>${t('إلغاء','Cancel')}</button></div><p class="err" id="rte" aria-live="polite"></p></form>`;
+  const paint=()=>{d.querySelectorAll('[data-st]').forEach(x=>{const on=+x.dataset.st<=st;x.classList.toggle('on',on);x.setAttribute('aria-checked',+x.dataset.st===st)});d.querySelector('#rtl').textContent=st?t(...RTL[st]):''};
+  d.querySelectorAll('[data-st]').forEach(x=>{x.onclick=()=>{st=+x.dataset.st;paint()};x.onmouseenter=()=>{d.querySelectorAll('[data-st]').forEach(y=>y.classList.toggle('on',+y.dataset.st<=+x.dataset.st))};x.onmouseleave=paint});
+  d.querySelector('[data-rtx]').onclick=()=>d.close();
+  d.querySelector('#rtf').onsubmit=async ev=>{ev.preventDefault();if(!st){d.querySelector('#rte').textContent=t('اختر عدد النجوم أولاً.','Choose a star rating first.');return}
+    const sb=d.querySelector('[type=submit]');sb.disabled=true;const comment=d.querySelector('#rtc').value.trim();
+    const r=await lmsApi('rate',{method:'POST',json:{kind,target:k,stars:st,comment,ctx}});sb.disabled=false;
+    if(!r.ok){d.querySelector('#rte').textContent=r.error==='dup'?t('قيّمت هذا من قبل؛ يُقبل تقييم واحد فقط.','You already rated this; only one rating is allowed.'):r.error==='notdone'?t('يتاح تقييم الدورة بعد إتمامها.','You can rate the course once you complete it.'):r.error==='notenrolled'?t('التقييم متاح للمتدربين المسجلين في الدورة فقط.','Rating is available to enrolled trainees only.'):lmsMsg(r);if(r.error!=='dup')return}
+    MRTS.push({kind,target:k,stars:st,comment});d.close();
+    document.querySelectorAll(`[data-rate="${kind}"][data-rtk="${CSS.escape(k)}"]`).forEach(x=>x.outerHTML=rtBtn(kind,k));
+    if(r.ok)siteToast(t('شكراً لك! وصل تقييمك إلى إدارة المركز.','Thank you! Your rating reached the center.'))};
+  paint();try{d.showModal()}catch(e){d.setAttribute('open','')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rate]');if(b){e.preventDefault();e.stopPropagation();rtOpen(b);return}
+  if(e.target.closest('[data-rtwait]')){e.preventDefault();e.stopPropagation();siteToast(t('يتاح تقييم الدورة بعد إتمامها. يمكنك تقييم المدرب الآن.','You can rate the course once you complete it. You can rate the trainer now.'))}},true);
 document.addEventListener('keydown',e=>{const pc=e.target.closest&&e.target.closest('.pcl');if(pc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pc.click()}});
 
 /* ---- الروابط الخارجية في نافذة جديدة ---- */
@@ -2107,13 +2249,13 @@ $('rform').addEventListener('submit',e=>{
   $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);$('cp').textContent=t('تم النسخ','Copied')}catch(err){$('cp').textContent=t('حدّد النص وانسخه','Select and copy the text')}};
   $('edit').onclick=()=>{d.hidden=true;$('rform').hidden=false};
   };
-  const ok=()=>{
+  const ok=()=>{if(ME)setTimeout(acLoad,600);
   d.innerHTML=`<h3>✓ ${t('تم إرسال طلبك بنجاح','Your request has been sent')}</h3><p class="note">${t('وصل طلبك إلى بريد المركز ','Your request reached the center at ')}<b>${MAIL}</b>${t('، وسيتواصل معك فريقنا خلال يوم عمل واحد.',', and our team will contact you within one business day.')}<br>${t('بعد تحويل الرسوم يمكنك إرفاق الإيصال من «حسابي» في أعلى الموقع (بنفس بريدك).','After paying, you can attach the receipt from «My account» at the top of the site (same email).')}</p><div class="acts" style="margin:0"><a class="btn ghost" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('متابعة عبر واتساب','Follow up on WhatsApp')}</a><button class="lnk" type="button" id="again">${t('إرسال طلب آخر','Send another request')}</button></div>`;
   $('rform').hidden=true;d.hidden=false;
   $('again').onclick=()=>{$('rform').reset();ftype();d.hidden=true;$('rform').hidden=false};
   };
   if(!/^https?:$/.test(location.protocol)||/claude|localhost|127\.0/.test(location.hostname)){alt(false);return}
-  const fd=new FormData();fd.append('name',f.name.value.trim());fd.append('phone',f.phone.value.trim());fd.append('email',f.email.value.trim());fd.append('message',msg);fd.append('website',$('f-hp').value);if(isOrg)fd.append('subject','طلب عرض سعر للشركات');
+  const fd=new FormData();fd.append('name',f.name.value.trim());fd.append('phone',f.phone.value.trim());fd.append('email',f.email.value.trim());fd.append('message',msg);fd.append('website',$('f-hp').value);if(isOrg)fd.append('subject','طلب عرض سعر للشركات');if(pv!=='custom')fd.append('prog',pv);
   const old=sb.innerHTML;sb.disabled=true;sb.textContent=t('جارٍ الإرسال…','Sending…');
   api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>j&&j.ok?ok():alt(true)).catch(()=>alt(true)).finally(()=>{sb.disabled=false;sb.innerHTML=old});
 });
@@ -2156,7 +2298,7 @@ const digits=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
 const EMRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /* ---- حسابات الزوار ---- */
-let ME=null,MREQ=[],MCERT=[],MTOK='';try{MTOK=localStorage.getItem('ctcb-mtok')||''}catch(e){}
+let ME=null,MREQ=[],MCERT=[],MTOK='',MLMS=[],MRATE={courses:[],trainers:[]},MRTS=[],ACT=0;try{MTOK=localStorage.getItem('ctcb-mtok')||''}catch(e){}
 const AC={v:'up',email:'',until:0,msg:''};
 const acApi=(path,o={})=>fetch('/api/account/'+path,{method:o.method||'GET',headers:{'content-type':'application/json',...(MTOK?{authorization:'Bearer '+MTOK}:{})},body:o.json?JSON.stringify(o.json):undefined}).then(async r=>{let j={};try{j=await r.json()}catch(e){}return {status:r.status,...j}}).catch(()=>({ok:false,error:'net'}));
 const USER_SVG=$('acav').innerHTML;
@@ -2171,9 +2313,10 @@ function acDemo(){try{const d=JSON.parse(sessionStorage.getItem('ctcb-demo-me')|
 async function acLoad(){
   if(!LIVE){acDemo();acNav();acPrefill();return}
   if(!MTOK){acNav();return}
-  const r=await acApi('me');
-  if(r.ok){ME=r.member;MREQ=r.requests||[];MCERT=r.certs||[]}else if(r.status===401){MTOK='';ME=null;try{localStorage.removeItem('ctcb-mtok')}catch(e){}}
-  acNav();acPrefill();if(curHash==='#account')route(false);
+  ACT=Date.now();const r=await acApi('me');
+  if(r.ok){ME=r.member;MREQ=r.requests||[];MCERT=r.certs||[];MLMS=r.lms||[];MRATE=r.rate||{courses:[],trainers:[]};MRTS=r.ratings||[]}else if(r.status===401){MTOK='';ME=null;try{localStorage.removeItem('ctcb-mtok')}catch(e){}}
+  acNav();acPrefill();if(curHash==='#account'||/^#(course|trainer)-/.test(curHash))route(false);
+  if($('pm')&&$('pm').open&&PMI!==null)openPD(PMI);
 }
 function acOpen(v){if(ME){go('#account');return}if(v)AC.v=v;if(AC.v==='code'&&!AC.email)AC.v='up';AC.msg='';acDraw();try{$('acdlg').showModal()}catch(e){$('acdlg').setAttribute('open','')}}
 function acDraw(){const v=AC.v;
@@ -2229,24 +2372,57 @@ $('acdlg').addEventListener('click',e=>{const v=e.target.closest('[data-acv]');i
 $('acdlg').addEventListener('submit',e=>{e.preventDefault();acSubmit(e.target.id,e.target.querySelector('[type=submit]'))});
 
 function acDate(d){if(!d)return '';const x=new Date(d);if(isNaN(x))return esc(d);return `${x.getDate()} ${MO[lang][x.getMonth()]} ${x.getFullYear()}`}
+const nrm=s=>String(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[^\p{L}\p{N}]+/gu,'');
+function pIdx(name){const n=nrm(name);if(n.length<4)return -1;let i=P.findIndex(p=>p&&(nrm(p[3])===n||nrm(p[4])===n));if(i>=0)return i;return P.findIndex(p=>p&&[nrm(p[3]),nrm(p[4])].some(x=>x.length>6&&(x.includes(n)||n.includes(x))))}
+const reqProg=r=>{const m=String(r.message||'').match(/^(?:البرنامج|Program)\s*:\s*(.+)$/m);return m?m[1].trim():''};
+// مفتاح الدورة كما يحسبه الخادم: p:رقم البرنامج، أو c:الاسم، أو rc:الكورس المسجل
+const crsKey=(name,pi)=>{const i=pi!=null&&P[pi]?+pi:pIdx(name);return i>=0?'p:'+i:(nrm(name).length>=4?'c:'+nrm(name).slice(0,60):'')};
+const crsTitle=(name,pi)=>{const i=pi!=null&&P[pi]?+pi:pIdx(name);return i>=0?t(P[i][3],P[i][4]):name};
+function rtRow(key){if(!key)return '';const x=(MRATE.courses||[]).find(y=>y.k===key);if(!x)return '';const b=[rtBtn('course',key),...(x.tr||[]).map(s=>{const r=T.find(y=>y.s===s);return r?rtBtn('trainer',s,key).replace(`${t('قيّم المدرب','Rate trainer')}</button>`,`${t('قيّم المدرب','Rate trainer')}: ${esc(t(...r.n).split(/\s+/).slice(0,3).join(' '))}</button>`):''})].filter(Boolean);return b.length?`<div class="acrt">${b.join('')}</div>`:''}
+const RST={new:[['قيد المراجعة','Under review'],''],ok:[['مؤكد','Confirmed'],' ok'],comp:[['مكتملة','Completed'],' ok'],done:[['تمت المتابعة','Followed up'],' info'],x:[['ملغى','Cancelled'],' x']};
+const rstPill=s=>{const x=RST[s]||RST.new;return `<span class="pill2${x[1]}">${t(...x[0])}</span>`};
 function acPage(){
   const back=`<button class="back" type="button" data-back="#top">${BK}<span>${t('رجوع','Back')}</span></button>`;
   if(!ME){$('bbody').innerHTML=`<article class="art acp">${back}<h1>${t('حسابي','My account')}</h1><p>${t('سجّل الدخول لترى دوراتك المحجوزة والمكتملة وشهاداتك، ويصلك جديد المركز.','Sign in to see your booked and completed courses and certificates, and get the center\'s news.')}</p><div class="acts"><button class="btn" type="button" data-acopen="in">${t('الدخول','Sign in')}</button><button class="btn ghost" type="button" data-acopen="up">${t('إنشاء حساب','Create account')}</button></div></article>`;return true}
+  // تحديث تلقائي للبيانات عند فتح الصفحة (حالة الحجز، الإكمال، الشهادات)
+  if(LIVE&&MTOK&&Date.now()-ACT>15000)setTimeout(acLoad,0);
   const D=ME.data||{},ic=(p)=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-  const I={bk:ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>'),dn:ic('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),ce:ic('<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>'),nw:ic('<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>')};
-  const booked=[...MREQ.map(r=>({id:r.id,t:r.kind,date:r.created_at,st:r.status,msg:r.message})),...(D.booked||[]).map(x=>({t:x.t,date:x.date,st:'ok',msg:x.note}))];
-  const done=[...MCERT.map(c=>({t:c.program,date:c.issued,note:c.duration,code:c.code})),...(D.done||[]).map(x=>({t:x.t,date:x.date,note:x.note}))];
+  const I={bk:ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>'),dn:ic('<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>'),ce:ic('<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>'),nw:ic('<path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2"/><path d="M8 8h5M8 12h5M8 16h3"/>'),rc:ic('<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="m10 8.5 4.5 2.5-4.5 2.5z"/><path d="M8 21h8"/>'),rq:ic('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')};
+  const sm=(h)=>`<span class="acmeta">${h}</span>`;
+  // الحجوزات: طلبات التسجيل في الدورات + ما أكدته الإدارة + الكورسات المسجلة الجارية
+  const regs=MREQ.filter(r=>r.reg!==undefined?r.reg:/تسجيل|registration/i.test(r.kind||'')&&!/عرض سعر/.test(r.kind||''));
+  const others=MREQ.filter(r=>!regs.includes(r));
+  const booked=[
+    ...regs.map(r=>{const nm=reqProg(r)||r.kind,key=crsKey(nm,r.p);return {kind:'req',r,t:crsTitle(nm,r.p),date:r.created_at,st:r.status||'new',key}}),
+    ...(D.booked||[]).map(x=>({kind:'adm',t:crsTitle(x.t),date:x.date,st:'ok',note:x.note,key:crsKey(x.t)})),
+    ...MLMS.filter(x=>!x.complete).map(x=>({kind:'lms',x,t:t(...x.t),date:x.enrolled,st:'ok',key:'rc:'+x.id}))];
+  // المكتملة: الشهادات + الطلبات المكتملة + ما أضافته الإدارة + الكورسات المسجلة المكتملة (دون تكرار)
+  const done=[],seen=new Map();
+  const addDone=o=>{const k=o.key||nrm(o.t);if(o.code&&done.some(d=>d.code===o.code))return;if(k&&seen.has(k)){const p=seen.get(k);if(!p.code&&o.code)Object.assign(p,{code:o.code,date:o.date||p.date});return}done.push(o);if(k)seen.set(k,o)};
+  MLMS.filter(x=>x.complete).forEach(x=>addDone({t:t(...x.t),date:x.done||x.enrolled,key:'rc:'+x.id,code:x.cert,lms:x}));
+  MCERT.filter(c=>!/^ARC-TR-/.test(c.code||'')).forEach(c=>addDone({t:crsTitle(c.program),date:c.issued,note:c.duration,code:c.code,key:crsKey(c.program)}));
+  regs.filter(r=>r.status==='comp').forEach(r=>{const nm=reqProg(r)||r.kind;addDone({t:crsTitle(nm,r.p),date:r.created_at,key:crsKey(nm,r.p)})});
+  (D.done||[]).forEach(x=>addDone({t:crsTitle(x.t),date:x.date,note:x.note,key:crsKey(x.t)}));
+  const doneKeys=new Set(done.map(d=>d.key).filter(Boolean));
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const up=E.filter(e=>!e[5]&&P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).slice(0,4);
   const row=(d,x,pill)=>`<div class="acrow"><span class="d">${d}</span><div class="x">${x}</div>${pill||''}</div>`;
   const empty=m=>`<p class="acempty">${m}</p>`;
+  const rcpt=r=>r.id?(/إيصال الدفع/.test(r.message||'')?`<span class="acrc ok">✓ ${t('أُرفق إيصال الدفع','Payment receipt attached')}</span>`:r.status==='x'?'':`<label class="acrc">${t('إرفاق إيصال الدفع','Attach payment receipt')}<input type="file" data-rcpt="${esc(r.id)}" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></label>`):'';
+  const bkRow=b=>{
+    if(b.kind==='lms'){const x=b.x;return row(acDate(b.date),`<b>${esc(b.t)}</b>${sm(`<span>${t('كورس مسجل','Recorded course')}</span><span>${t('تاريخ الالتحاق','Enrolled')}: ${acDate(x.enrolled)}</span><span>${t('حالة الإكمال','Completion')}: ${t(`قيد الدراسة (المحاضرات المكتملة ${x.nd}/${x.n})`,`In progress (${x.nd}/${x.n} lectures)`)}</span>`)}<div class="pbar" style="max-width:320px"><i style="width:${x.pct}%"></i></div><a class="aclink" href="#course-${esc(x.id)}">${t('متابعة الكورس','Continue the course')} ${t('←','→')}</a>${rtRow(b.key)}`,`<span class="pill2 ok">${x.pct}%</span>`)}
+    const comp=b.st==='comp'||doneKeys.has(b.key);
+    return row(acDate(b.date),`<b>${esc(b.t)}</b>${sm(`<span>${t('تاريخ الحجز','Booked on')}: ${b.date?acDate(b.date):'—'}</span><span>${t('حالة التسجيل','Registration')}: ${t(...(RST[b.st]||RST.new)[0])}</span><span>${t('حالة الإكمال','Completion')}: ${comp?t('مكتملة ✓','Completed ✓'):b.st==='x'?'—':t('لم تكتمل بعد','Not completed yet')}</span>`)}${b.note?`<span class="acempty">${esc(b.note)}</span>`:''}${b.r&&b.r.message?`<details><summary>${t('تفاصيل الطلب','Request details')}</summary>${esc(b.r.message)}</details>`:''}${b.r?rcpt(b.r):''}${b.st==='x'?'':rtRow(b.key)}`,rstPill(comp&&b.st!=='x'?'comp':b.st))};
+  const dnRow=d=>row(acDate(d.date),`<b>${esc(d.t)}</b>${sm(`<span>${t('حالة الإكمال','Completion')}: ${t('مكتملة ✓','Completed ✓')}</span>${d.lms?`<span>${t('كورس مسجل','Recorded course')}</span>`:''}${d.code?`<span dir="ltr">${esc(d.code)}</span>`:''}`)}${d.note?`<div class="acempty">${esc(d.note)}</div>`:''}${d.code?`<a class="aclink" href="#cert-${encodeURIComponent(d.code)}">${t('عرض الشهادة','View certificate')}</a>`:''}${rtRow(d.key)}`,d.code?`<span class="pill2 ok">${t('بشهادة','Certified')}</span>`:`<span class="pill2 ok">${t('مكتملة','Completed')}</span>`);
+  const card=(id,i,n,l)=>`<button type="button" data-acgo="${id}"><i>${i}</i><div><b>${n}</b><span>${l}</span></div></button>`;
   $('bbody').innerHTML=`<article class="acp">${back}
   <div class="achd"><span class="big">${esc(ME.name.trim().charAt(0))}</span><div><h1>${esc(ME.name)}</h1><p dir="ltr" style="text-align:start">${esc(ME.email)} · ${esc((ME.cc||'')+' '+(ME.phone||''))}</p></div><span class="sp"></span><button class="btn ghost" type="button" id="acedb">${t('تعديل بياناتي','Edit my details')}</button><button class="btn ghost" type="button" id="aclogout">${t('تسجيل الخروج','Sign out')}</button></div>
   <form class="acsec acform" id="acedit" hidden><label>${t('الاسم الكامل','Full name')}<input id="ae-name" value="${esc(ME.name)}" maxlength="120" required></label><label>${t('رقم الهاتف','Phone')}<span class="ph"><select id="ae-cc">${ccOpts(ME.cc||'+249')}</select><input id="ae-phone" dir="ltr" inputmode="tel" value="${esc(ME.phone||'')}" maxlength="16"></span></label><div class="w" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn" type="submit">${t('حفظ','Save')}</button><span class="acempty">${t('لتغيير البريد أنشئ حساباً جديداً بالبريد الجديد.','To change your email, create a new account with the new email.')}</span><span class="err" id="aeerr"></span></div></form>
-  <div class="acs"><a href="#acbooked"><i>${I.bk}</i><div><b>${booked.length}</b><span>${t('حجوزاتي وطلباتي','My bookings')}</span></div></a><a href="#acdone"><i>${I.dn}</i><div><b>${done.length}</b><span>${t('دورات أتممتها','Completed')}</span></div></a><a href="#accerts"><i>${I.ce}</i><div><b>${MCERT.length}</b><span>${t('شهاداتي','Certificates')}</span></div></a><a href="#acnews"><i>${I.nw}</i><div><b>${NEWS.length+up.length}</b><span>${t('جديد المركز','News')}</span></div></a></div>
-  <section class="acsec" id="acbooked"><h2>${I.bk} ${t('الدورات المحجوزة وطلباتي','Booked courses & requests')}</h2>${booked.length?booked.map(b=>row(acDate(b.date),`<b>${esc(b.t||'')}</b>${b.msg?`<details><summary>${t('التفاصيل','Details')}</summary>${esc(b.msg)}</details>`:''}${b.id&&/تسجيل|registration/i.test(b.t||'')?(/إيصال الدفع/.test(b.msg||'')?`<span class="acrc ok">✓ ${t('أُرفق إيصال الدفع','Payment receipt attached')}</span>`:`<label class="acrc">${t('إرفاق إيصال الدفع','Attach payment receipt')}<input type="file" data-rcpt="${esc(b.id)}" accept="image/jpeg,image/png,image/webp,application/pdf" hidden></label>`):''}`,`<span class="pill2${b.st==='done'||b.st==='ok'?' ok':''}">${b.st==='ok'?t('مؤكد','Confirmed'):b.st==='done'?t('تمت المتابعة','Followed up'):t('قيد المراجعة','Under review')}</span>`)).join(''):empty(t('لا توجد حجوزات بعد. الطلبات التي ترسلها من الموقع ببريدك هذا تظهر هنا تلقائياً.','No bookings yet. Requests you send from the site with this email appear here automatically.'))}<div class="acts" style="margin-top:10px"><a class="btn" href="#register">${t('سجّل في دورة','Enrol in a course')}</a></div></section>
-  <section class="acsec" id="acdone"><h2>${I.dn} ${t('الدورات التي أتممتها','Completed courses')}</h2>${done.length?done.map(d=>row(acDate(d.date),`<b>${esc(d.t||'')}</b>${d.note?`<span class="acempty">${esc(d.note)}</span>`:''}`,d.code?`<span class="pill2 ok">${t('بشهادة','Certified')}</span>`:'')).join(''):empty(t('تظهر هنا الدورات التي تُتمّها مع المركز.','Courses you complete with the center appear here.'))}</section>
+  <div class="acs">${card('acbooked',I.bk,booked.length,t('الدورات المحجوزة','Booked courses'))}${card('acdone',I.dn,done.length,t('دورات أتممتها','Completed'))}${card('accerts',I.ce,MCERT.length,t('شهاداتي','Certificates'))}${card('acnews',I.nw,NEWS.length+up.length,t('جديد المركز','News'))}</div>
+  <section class="acsec" id="acbooked"><h2>${I.bk} ${t('الدورات المحجوزة والمؤكدة','Booked & confirmed courses')}</h2>${booked.length?booked.map(bkRow).join(''):empty(t('لا توجد حجوزات بعد. طلبات التسجيل التي ترسلها من الموقع ببريدك هذا تظهر هنا تلقائياً، وتتحدث حالتها عند تأكيدها من المركز.','No bookings yet. Registration requests you send from the site with this email appear here automatically, and their status updates when the center confirms them.'))}<div class="acts" style="margin-top:10px"><a class="btn" href="#register">${t('سجّل في دورة','Enrol in a course')}</a>${CRS.length?`<a class="btn ghost" href="#courses">${t('الكورسات المسجلة','Recorded courses')}</a>`:''}</div></section>
+  <section class="acsec" id="acdone"><h2>${I.dn} ${t('الدورات التي أتممتها','Completed courses')}</h2>${done.length?done.map(dnRow).join(''):empty(t('تظهر هنا الدورات التي تُتمّها مع المركز، والكورسات المسجلة بعد اجتياز اختبارها النهائي.','Courses you complete with the center appear here, and recorded courses once you pass their final exam.'))}</section>
   <section class="acsec" id="accerts"><h2>${I.ce} ${t('شهاداتي','My certificates')}</h2>${MCERT.length?MCERT.map(c=>row(acDate(c.issued),`<b>${esc(c.program||'')}</b><span class="acempty" dir="ltr">${esc(c.code)}</span>`,`<span style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" href="#cert-${encodeURIComponent(c.code)}">${c.file?t('التحقق','Verify'):t('عرض وتنزيل','View & download')}</a>${/^https:/.test(c.file||'')?`<a class="btn" style="min-height:36px;padding:4px 12px;font-size:13px" href="${esc(c.file)}" target="_blank" rel="noopener">${t('تحميل','Download')}</a>`:''}</span>`)).join(''):empty(t('تظهر هنا شهاداتك الصادرة من المركز متى سُجّلت ببريدك.','Your certificates appear here once issued with your email.'))}</section>
+  ${others.length?`<section class="acsec" id="acreq"><h2>${I.rq} ${t('طلباتي الأخرى','My other requests')}</h2>${others.map(r=>row(acDate(r.created_at),`<b>${esc(r.kind||'')}</b>${r.message?`<details><summary>${t('التفاصيل','Details')}</summary>${esc(r.message)}</details>`:''}`,rstPill(r.status||'new'))).join('')}</section>`:''}
   <section class="acsec" id="acnews"><h2>${I.nw} ${t('جديد المركز','Center news')}</h2>
   <div class="acsub"><label class="sw"><input type="checkbox" id="acsubsw"${ME.subscribed?' checked':''}><span></span></label><div><b>${t('يصلني جديد الموقع على بريدي','Email me the site\'s news')}</b><div class="acempty" id="acsubst">${ME.subscribed?t('مشترك في النشرة البريدية','Subscribed to the newsletter'):t('غير مشترك','Not subscribed')}</div></div></div>
   ${up.map(e=>{const p=P[e[0]];return row(`${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`,`<b>${esc(t(p[3],p[4]))}</b><span class="acempty">${esc(t(...(MODES[e[4]]||MODES.h)))}</span>`,`<button class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" type="button" data-reg="${e[0]}">${t('احجز','Book')}</button>`)}).join('')}
@@ -2254,10 +2430,17 @@ function acPage(){
   <p style="text-align:center"><button class="aclink" type="button" id="acdel" style="color:#c0392b">${t('حذف حسابي نهائياً','Delete my account')}</button></p></article>`;
   return true;
 }
+// بطاقات الملخص: تنقل إلى القسم المطلوب داخل الصفحة نفسها وتبرزه (بدل تغيير رابط الصفحة)
+document.addEventListener('click',e=>{const b=e.target.closest('[data-acgo]');if(!b)return;e.preventDefault();const s=$(b.dataset.acgo);if(!s)return;
+  document.querySelectorAll('[data-acgo]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});s.classList.remove('flash');void s.offsetWidth;s.classList.add('flash');
+  const h=s.querySelector('h2');if(h){h.tabIndex=-1;setTimeout(()=>h.focus({preventScroll:true}),400)}});
+// تحديث الحساب عند العودة إلى الصفحة (مثلاً بعد أن يؤكد المركز الحجز)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIVE&&MTOK&&(curHash==='#account'||/^#course-/.test(curHash))&&Date.now()-ACT>15000)acLoad()});
 document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-acopen]');if(o){acOpen(o.dataset.acopen);return}
   if(e.target.closest('#acedb')){$('acedit').hidden=!$('acedit').hidden;return}
-  if(e.target.closest('#aclogout')){MTOK='';ME=null;MREQ=[];MCERT=[];try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top');return}
+  if(e.target.closest('#aclogout')){MTOK='';ME=null;MREQ=[];MCERT=[];MLMS=[];MRATE={courses:[],trainers:[]};MRTS=[];CRS.forEach(c=>{c.L=null;c.Lat=0;c.Q=null;c.R=null});try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top');return}
   if(e.target.closest('#acdel')){if(!confirm(t('حذف حسابك نهائياً؟ لن يؤثر ذلك على طلباتك أو شهاداتك المسجّلة لدى المركز.','Delete your account permanently? Your requests and certificates held by the center are not affected.')))return;if(LIVE){const r=await acApi('me',{method:'DELETE'});if(!r.ok){alert(acMsg(r));return}}MTOK='';ME=null;try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top')}
 });
 document.addEventListener('change',async e=>{if(e.target.id!=='acsubsw')return;const on=e.target.checked;

@@ -1,6 +1,7 @@
 // واجهة لوحة التحكم: كل الطلبات تتطلب دخول المدير
 import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac, certMeta, cleanMeta } from '../../_lib.js';
 import { plan as remPlan, run as remRun } from '../../_remind.js';
+import { cleanQs, cleanExam, lessonId, loadCourse, state, issueCert } from '../../_lms.js';
 
 const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS'];
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
@@ -20,7 +21,7 @@ export async function onRequest({ request, env, params }) {
         db(env, 'ctcb_requests?select=id,status'), db(env, 'ctcb_reviews?select=id,status'), db(env, 'ctcb_certs?select=code'),
       ]);
       const mem = await db(env, 'ctcb_members?select=id,subscribed,verified').catch(() => []);
-      return json({ ok: true, requests: rq.length, newRequests: rq.filter((r) => r.status !== 'done').length,
+      return json({ ok: true, requests: rq.length, newRequests: rq.filter((r) => (r.status || 'new') === 'new').length,
         reviews: rv.length, pendingReviews: rv.filter((r) => r.status === 'pending').length, certs: ce.length, members: (mem || []).filter((x) => x.verified).length, subscribers: (mem || []).filter((x) => x.verified && x.subscribed).length });
     }
 
@@ -47,7 +48,8 @@ export async function onRequest({ request, env, params }) {
       if (!uuid(id)) return json({ ok: false, error: 'id' }, 400);
       if (m === 'DELETE') { await db(env, `${tb}?id=eq.${id}`, { method: 'DELETE' }); return json({ ok: true }); }
       if (m === 'PATCH') {
-        const ok = route === 'requests' ? ['new', 'done'] : ['pending', 'approved'];
+        // حالات الطلب: جديد، مؤكد (حجز مؤكد)، أتمّ الدورة، تمت المتابعة، ملغى
+        const ok = route === 'requests' ? ['new', 'ok', 'comp', 'done', 'x'] : ['pending', 'approved'];
         if (!ok.includes(b.status)) return json({ ok: false, error: 'status' }, 400);
         await db(env, `${tb}?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: b.status }) });
         return json({ ok: true });
@@ -80,14 +82,23 @@ export async function onRequest({ request, env, params }) {
         const b = await body();
         const id = String(b.id || '').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
         if (!id || !b.info || !Array.isArray(b.lessons)) return json({ ok: false, error: 'invalid' }, 400);
-        const lessons = b.lessons.slice(0, 300).map((l) => ({ t: [clean(l.t?.[0], 200), clean(l.t?.[1], 200)], url: /^https:\/\/[^\s"'<>]+$/.test(l.url || '') ? String(l.url).slice(0, 600) : '', kind: ['video', 'file', 'link'].includes(l.kind) ? l.kind : 'video', dur: clean(l.dur, 20) }));
+        // معرّف ثابت لكل درس: الدروس القديمة بلا معرّف تأخذ k+ترتيبها (كما يقرؤها نظام التقدّم) حتى لا يضيع تقدّم المتدربين
+        const okLid = (v) => /^[a-z0-9]{4,12}$/.test(v || '') || /^k\d{1,3}$/.test(v || '');
+        const used = new Set(b.lessons.map((l) => (l && okLid(l.id) ? l.id : null)).filter(Boolean));
+        const lid = (l, k) => { if (l && okLid(l.id)) return l.id; let v = 'k' + k; if (used.has(v)) v = lessonId({}); used.add(v); return v; };
+        const lessons = b.lessons.slice(0, 300).map((l, k) => { const qz = cleanQs(l.quiz); return { id: lid(l, k), t: [clean(l.t?.[0], 200), clean(l.t?.[1], 200)], url: /^https:\/\/[^\s"'<>]+$/.test(l.url || '') ? String(l.url).slice(0, 600) : '', kind: ['video', 'file', 'link'].includes(l.kind) ? l.kind : 'video', dur: clean(l.dur, 20), ...(qz.length ? { quiz: qz } : {}) }; });
         const row = { id, info: b.info, lessons, published: !!b.published, sort: parseInt(b.sort, 10) || 0, updated_at: new Date().toISOString() };
+        if (b.exam !== undefined) row.exam = cleanExam(b.exam);
+        // إن لم يُشغَّل ملف lms.sql بعد: نحفظ الكورس بدون إعدادات الاختبارات حتى لا يتعطل الحفظ
+        const put = async (r) => { try { await db(env, 'ctcb_courses', { method: 'POST', body: JSON.stringify(r), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); return false; } catch (e) { if (r.exam === undefined) throw e; const { exam, ...r2 } = r; await db(env, 'ctcb_courses', { method: 'POST', body: JSON.stringify(r2), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); return true; } };
+        let nolms = false;
         if (b.old && b.old !== id) {
-          await db(env, 'ctcb_courses', { method: 'POST', body: JSON.stringify(row), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+          nolms = await put(row);
           await db(env, `ctcb_course_codes?course_id=eq.${encodeURIComponent(b.old)}`, { method: 'PATCH', body: JSON.stringify({ course_id: id }), headers: { Prefer: 'return=minimal' } });
+          await db(env, `ctcb_enrollments?course_id=eq.${encodeURIComponent(b.old)}`, { method: 'PATCH', body: JSON.stringify({ course_id: id }), headers: { Prefer: 'return=minimal' } }).catch(() => {});
           await db(env, `ctcb_courses?id=eq.${encodeURIComponent(b.old)}`, { method: 'DELETE' });
-        } else await db(env, 'ctcb_courses', { method: 'POST', body: JSON.stringify(row), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
-        return json({ ok: true, id });
+        } else nolms = await put(row);
+        return json({ ok: true, id, nolms });
       }
       if (m === 'DELETE') { await db(env, `ctcb_courses?id=eq.${encodeURIComponent(q('id') || '')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
@@ -104,6 +115,42 @@ export async function onRequest({ request, env, params }) {
         return json({ ok: true, items: rows });
       }
       if (m === 'DELETE') { await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(q('code') || '')}`, { method: 'DELETE' }); return json({ ok: true }); }
+    }
+
+    // تقدّم المتدربين في الكورسات المسجلة ونتائج اختباراتهم
+    if (route === 'enrollments') {
+      if (m === 'GET') {
+        let items;
+        try { items = await db(env, `ctcb_enrollments?select=*${q('course') ? `&course_id=eq.${encodeURIComponent(q('course'))}` : ''}&order=updated_at.desc&limit=5000`); }
+        catch (e) { return json({ ok: false, error: 'nolms' }, 503); }
+        const cache = {}, out = [];
+        for (const e of items || []) {
+          const c = cache[e.course_id] || (cache[e.course_id] = await loadCourse(env, e.course_id, false));
+          if (!c) continue; const st = state(c, e);
+          out.push({ ...e, st: { pct: st.pct, complete: st.complete, les: st.les.map((x, k) => ({ ...x, t: c.lessons[k].t })), fin: st.fin } });
+        }
+        return json({ ok: true, items: out });
+      }
+      if (m === 'PATCH') {
+        const b = await body(); if (!uuid(b.id)) return json({ ok: false, error: 'id' }, 400);
+        const [e] = (await db(env, `ctcb_enrollments?id=eq.${b.id}&select=*`)) || []; if (!e) return json({ ok: false, error: 'not found' }, 404);
+        const P = e.progress || {}, up = {};
+        // إعادة المحاولات: لاختبار محاضرة أو النهائي، دون حذف ما اجتازه
+        if (b.reset === 'F') { if (P.F && !P.F.p) P.F = { ...P.F, n: 0 }; up.progress = P; }
+        else if (typeof b.reset === 'string' && /^[a-z0-9]{1,12}$/.test(b.reset)) { P.L = P.L || {}; if (P.L[b.reset] && !P.L[b.reset].p) P.L[b.reset] = { ...P.L[b.reset], n: 0 }; up.progress = P; }
+        if (b.cert) { const c = await loadCourse(env, e.course_id, false); if (c && e.status === 'completed' && !e.cert_code) { const code = await issueCert(env, e, c); if (code) up.cert_code = code; } }
+        if (!Object.keys(up).length) return json({ ok: false, error: 'invalid' }, 400);
+        await db(env, `ctcb_enrollments?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ...up, updated_at: new Date().toISOString() }) });
+        return json({ ok: true, ...up });
+      }
+      if (m === 'DELETE' && uuid(q('id'))) { await db(env, `ctcb_enrollments?id=eq.${q('id')}`, { method: 'DELETE' }); return json({ ok: true }); }
+    }
+
+    // تقييمات الدورات والمدربين من المتدربين المسجلين
+    if (route === 'ratings') {
+      if (m === 'GET') { try { return json({ ok: true, items: await db(env, 'ctcb_ratings?select=*&order=created_at.desc&limit=10000') }); } catch (e) { return json({ ok: false, error: 'nolms' }, 503); } }
+      if (m === 'PATCH') { const b = await body(); if (!uuid(b.id) || !['visible', 'hidden'].includes(b.status)) return json({ ok: false, error: 'invalid' }, 400); await db(env, `ctcb_ratings?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ status: b.status }) }); return json({ ok: true }); }
+      if (m === 'DELETE' && uuid(q('id'))) { await db(env, `ctcb_ratings?id=eq.${q('id')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
 
     if (route === 'members') {
