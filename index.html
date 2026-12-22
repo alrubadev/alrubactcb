@@ -1542,6 +1542,10 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
 .ct .ci2{font-size:14.5px;gap:10px}.ct .ci2 i{width:34px;height:34px}.ct .ci2 b{white-space:nowrap}
 .ct .fol{flex-direction:row!important;align-items:center!important;gap:10px 14px;flex-wrap:wrap}.ct .fol .wch{margin-top:0!important}
 .ct .fol .soc a{width:34px!important;height:34px!important}
+/* الكمبيوتر: وسائل المتابعة بعد أوقات العمل مباشرة في السطر نفسه، وآخرها عند نهاية الخط الأبيض */
+@media(min-width:1100px){.ct .wrap{flex-wrap:nowrap!important;gap:12px 22px!important}.ct .cinfo{flex-wrap:nowrap;gap:10px 20px!important}.ct .ci2{font-size:14px;gap:8px}.ct .ci2 i{width:30px;height:30px}.ct .ci2 i svg{width:16px;height:16px}
+ .ct .fol{flex-wrap:nowrap;gap:8px;margin-inline-start:auto}.ct .fol .soc{gap:6px}.ct .fol .soc a{width:32px!important;height:32px!important}.ct .fol .wch{padding:6px 12px;font-size:13px;white-space:nowrap;height:32px}}
+@media(min-width:1100px) and (max-width:1279px){.ct .fol .wch span{display:none}.ct .fol .wch{padding:0;width:32px;justify-content:center}}
 @media(max-width:760px){.ct .wrap{flex-direction:column;align-items:flex-start;gap:14px!important;padding:14px 0 18px!important}.ct .cinfo{display:grid!important;grid-template-columns:1fr;gap:10px!important}.ct .ci2 b{white-space:normal}}
 </style>
 <section class="ct" id="contact" aria-label="contact">
