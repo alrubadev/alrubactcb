@@ -76,6 +76,7 @@ td.ck,th.ck{width:42px;text-align:center;padding-inline:6px!important}.ck input{
 tr.on td{background:#f6efd9!important}.selbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#16362d;color:#fff}.selbar b{color:#f5c76a}.selbar .btn{margin:0}.selbar .del{background:#b3261e;border-color:#b3261e;color:#fff}.selbar .sp{margin-inline-start:auto}
 .bgprev{margin-top:8px;padding:22px;border-radius:14px;color:#fff;background-size:cover;background-position:center;display:flex;flex-direction:column;gap:4px;min-height:120px;justify-content:center}.bgprev span{color:#f5ad48;font-weight:700;font-size:12px}.bgprev b{font-size:20px}.bgprev small{color:#dbe7e3!important}
 .p3tabs .btn{border-radius:999px}.qcard{display:block}.qcard>div:first-child select{width:auto;min-width:240px}.qcard [data-f=pts]{width:70px}.qcard .img img{width:90px;height:64px}
+.mvb{display:inline-flex;gap:3px;margin-inline-end:6px}.mvb .btn{min-width:32px;padding:4px 6px}tr.moved td{background:#f5ad4826;transition:background 1.5s}
 </style>
 </head>
 <body>
@@ -348,15 +349,16 @@ V.reviews=async()=>{const {items}=await api('reviews');
   draw()};
 
 /* قوائم عامة */
-function listView({title,key,note,cols,fields,toObj,fromObj,blank,newTitle,keys,afterDelete,sort,hideIdx,rowDel}){
+function listView({title,key,note,cols,fields,toObj,fromObj,blank,newTitle,keys,afterDelete,sort,hideIdx,rowDel,move}){
   const arr=()=>DATA[key];
   const draw=()=>{const L=arr().map((x,i)=>[x,i]);if(sort)L.sort(sort);
-    $('lv').innerHTML=L.length?`<div class="tw"><table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(([x,i])=>`<tr>${cols.map(c=>`<td>${c[1](x,i)}</td>`).join('')}<td><div class="acts">${hideIdx!==undefined?`<button class="btn sm gh eye${x[hideIdx]?' off':''}" data-eye="${i}" title="${x[hideIdx]?'مخفية من الموقع: اضغط لإظهارها':'ظاهرة في الموقع: اضغط لإخفائها'}" aria-label="${x[hideIdx]?'إظهار':'إخفاء'}">${x[hideIdx]?EYE0:EYE1}</button>`:''}<button class="btn sm" data-ed="${i}">تعديل</button>${rowDel?`<button class="btn sm gh" data-del="${i}" title="حذف" aria-label="حذف">${TRASH}</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عناصر بعد.</p>'};
+    $('lv').innerHTML=L.length?`<div class="tw"><table><thead><tr>${move?'<th>#</th>':''}${cols.map(c=>`<th>${esc(c[0])}</th>`).join('')}<th></th></tr></thead><tbody>${L.map(([x,i])=>`<tr>${move?`<td><b>${i+1}</b></td>`:''}${cols.map(c=>`<td>${c[1](x,i)}</td>`).join('')}<td><div class="acts">${move?`<span class="mvb"><button class="btn sm gh" data-mt="${i}" title="إلى أول القائمة" aria-label="إلى أول القائمة" ${i?'':'disabled'}>⤒</button><button class="btn sm gh" data-mu="${i}" title="رفع" aria-label="رفع" ${i?'':'disabled'}>↑</button><button class="btn sm gh" data-md="${i}" title="تنزيل" aria-label="تنزيل" ${i<arr().length-1?'':'disabled'}>↓</button></span>`:''}${hideIdx!==undefined?`<button class="btn sm gh eye${x[hideIdx]?' off':''}" data-eye="${i}" title="${x[hideIdx]?'مخفية من الموقع: اضغط لإظهارها':'ظاهرة في الموقع: اضغط لإخفائها'}" aria-label="${x[hideIdx]?'إظهار':'إخفاء'}">${x[hideIdx]?EYE0:EYE1}</button>`:''}<button class="btn sm" data-ed="${i}">تعديل</button>${rowDel?`<button class="btn sm gh" data-del="${i}" title="حذف" aria-label="حذف">${TRASH}</button>`:''}</div></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد عناصر بعد.</p>'};
   const open=i=>{const isNew=i===undefined;const val=isNew?blank():toObj(arr()[i],i);
     editor(isNew?newTitle:'تعديل',fields,val,async o=>{const raw=fromObj(o,isNew?undefined:i);if(raw===false)throw new Error('راجع الحقول المطلوبة');if(isNew)arr().push(raw);else arr()[i]=raw;await save(keys||key);draw()},
       isNew?null:{label:'حذف',fn:async()=>{arr().splice(i,1);if(afterDelete)afterDelete(i);await save(keys||key,'تم الحذف ✓');draw()}})};
   $('main').innerHTML=head(title,`<button class="btn o" id="add">+ إضافة</button><button class="btn gh" id="rst" title="الرجوع إلى المحتوى الأصلي للموقع">استعادة الأصل</button>`)+(note?`<p class="note">${note}</p>`:'')+`<div id="lv"></div>`;
   $('add').onclick=()=>open();$('lv').onclick=async e=>{const el=e.target.closest('button');if(!el)return;const d=el.dataset;if(d.ed!==undefined)return open(+d.ed);
+    if(d.mu!==undefined||d.md!==undefined||d.mt!==undefined){const A=arr(),i=+(d.mu??d.md??d.mt),j=d.mt!==undefined?0:d.mu!==undefined?i-1:i+1;if(j<0||j>=A.length||i===j)return;const [x]=A.splice(i,1);A.splice(j,0,x);await save(keys||key,'تم تغيير الترتيب ✓');draw();const b=$('lv').querySelectorAll('tbody tr')[j];if(b)b.classList.add('moved');return}
     if(d.eye!==undefined){const r=arr()[+d.eye];if(!Array.isArray(r)){if(r[hideIdx])delete r[hideIdx];else r[hideIdx]=1}else if(r[hideIdx])r.length=hideIdx;else{while(r.length<hideIdx)r.push('');r[hideIdx]=1}await save(keys||key,r[hideIdx]?'أُخفيت من الموقع ✓':'ظاهرة في الموقع ✓');draw()}
     if(d.del!==undefined){if(!confirm('حذف هذا العنصر نهائياً؟'))return;const i=+d.del;arr().splice(i,1);if(afterDelete)afterDelete(i);await save(keys||key,'تم الحذف ✓');draw()}};
   $('rst').onclick=async()=>{if(!confirm('إرجاع هذا القسم إلى المحتوى الأصلي للموقع؟ ستُفقد تعديلاته.'))return;for(const k of [].concat(keys||key)){await api('content?key='+k,{method:'DELETE'});DATA[k]=JSON.parse(JSON.stringify(DEF[k]))}toast('تمت الاستعادة');draw()};
@@ -368,10 +370,10 @@ const TRASH='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke=
 const MODES=()=>Object.entries(META.MODES).map(([k,v])=>[k,v[0]]);
 V.events=async()=>listView({title:'الدورات القادمة',key:'E',note:'يظهر في الموقع أقرب 3 دورات قادمة ظاهرة (يمكن تغيير العدد من الإعدادات). أيقونة العين تُخفي الدورة من الموقع أو تُظهرها دون حذفها، وأيقونة السلة تحذفها نهائياً.',newTitle:'دورة جديدة',hideIdx:5,rowDel:1,
   sort:([a],[b])=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]),
-  cols:[['التاريخ',x=>`<span dir="ltr"${x[5]?' style="opacity:.45"':''}>${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}</span>`],['الحالة',x=>x[5]?'<span class="pill" style="background:#eee;color:#777">مخفية</span>':(new Date(x[1],x[2]-1,x[3])<today0()?'<span class="pill" style="background:#fdecea;color:#a33">انتهت</span>':'<span class="pill" style="background:#e6f4ec;color:#1f6b45">ظاهرة</span>')],['البرنامج',x=>esc(progName(x[0]))],['الطريقة',x=>esc((META.MODES[x[4]]||[''])[0])]],
-  fields:[{k:'p',l:'البرنامج',t:'select',o:()=>progOpts(),w:1},{k:'date',l:'تاريخ البدء',t:'date'},{k:'mode',l:'طريقة التنفيذ',t:'select',o:MODES}],
-  blank:()=>({p:'',date:'',mode:'h'}),toObj:x=>({p:String(x[0]),date:`${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}`,mode:x[4]}),
-  fromObj:(o,i)=>{if(o.p===''||!o.date)return false;const [y,m,d]=o.date.split('-').map(Number);const r=[+o.p,y,m,d,o.mode];if(i!==undefined&&DATA.E[i]&&DATA.E[i][5])r[5]=1;return r}});
+  cols:[['التاريخ',x=>+x[1]>=9999?`<b style="color:#b3412e${x[5]?';opacity:.45':''}">قريباً</b>`:`<span dir="ltr"${x[5]?' style="opacity:.45"':''}>${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}</span>`],['الحالة',x=>x[5]?'<span class="pill" style="background:#eee;color:#777">مخفية</span>':+x[1]>=9999?'<span class="pill" style="background:#fdf0e6;color:#b3412e">ظاهرة: قريباً</span>':(new Date(x[1],x[2]-1,x[3])<today0()?'<span class="pill" style="background:#fdecea;color:#a33">انتهت</span>':'<span class="pill" style="background:#e6f4ec;color:#1f6b45">ظاهرة</span>')],['البرنامج',x=>esc(progName(x[0]))],['الطريقة',x=>esc((META.MODES[x[4]]||[''])[0])]],
+  fields:[{k:'p',l:'البرنامج',t:'select',o:()=>progOpts(),w:1},{k:'when',l:'موعد الدورة',t:'select',o:()=>[['date','تاريخ محدد'],['soon','قريباً (لم يُحدَّد التاريخ بعد)']],h:'«قريباً» تظهر في الموقع مكان التاريخ وتومض للفت الانتباه، وتأتي بعد الدورات المؤرخة. عند تحديد الموعد غيّرها إلى «تاريخ محدد»'},{k:'date',l:'تاريخ البدء',t:'date',h:'مطلوب عند اختيار «تاريخ محدد»'},{k:'mode',l:'طريقة التنفيذ',t:'select',o:MODES}],
+  blank:()=>({p:'',when:'date',date:'',mode:'h'}),toObj:x=>+x[1]>=9999?{p:String(x[0]),when:'soon',date:'',mode:x[4]}:({p:String(x[0]),when:'date',date:`${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}`,mode:x[4]}),
+  fromObj:(o,i)=>{if(o.p==='')return false;if(o.when!=='soon'&&!o.date)throw new Error('أدخل تاريخ البدء، أو اختر «قريباً»');const [y,m,d]=o.when==='soon'?[9999,12,31]:o.date.split('-').map(Number);const r=[+o.p,y,m,d,o.mode];if(i!==undefined&&DATA.E[i]&&DATA.E[i][5])r[5]=1;return r}});
 const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 
 V.news=async()=>listView({title:'شريط الأخبار',key:'NEWS',note:'أخبار الشريط المتحرك أعلى الموقع (تُعرض مع الدورات القادمة).',newTitle:'خبر جديد',
@@ -1928,7 +1930,7 @@ V.programs=async()=>{const P=DATA.P;
   draw()};
 
 /* المدربون */
-V.trainers=async()=>listView({title:'المدربون',key:'T',newTitle:'مدرب جديد',
+V.trainers=async()=>listView({title:'المدربون',key:'T',newTitle:'مدرب جديد',move:1,note:'ترتيب هذه القائمة هو ترتيب ظهور المدربين في الموقع: المدربون في أعلاها يظهرون أولاً في قسم المدربين بالواجهة دون أن يحتاج الزائر إلى التحريك. استخدم ⤒ لنقل المدرب إلى أول القائمة، و↑ ↓ لرفعه أو تنزيله درجة.',
   cols:[['',x=>{const s=x.img||(META.PH.includes(x.s)?`/assets/trainers/${x.s}.jpg`:'');return s?`<img class="thumb" style="width:40px;height:40px;border-radius:50%;object-fit:cover" src="${esc(s)}" alt="">`:''}],['الاسم',x=>`<b>${esc(x.n[0])}</b><br><span class="note">${esc(x.r?.[0]||'')}</span>`],['القسم',x=>esc((META.TD[x.d]||[''])[0])]],
   fields:[{k:'n',l:'الاسم مع اللقب',t:'pair'},{k:'r',l:'الصفة / الوظيفة',t:'pair'},{k:'d',l:'القسم',t:'select',o:()=>Object.entries(META.TD).filter(([k])=>k!=='all').map(([k,v])=>[k,v[0]])},{k:'y',l:'سنوات الخبرة',t:'text',h:'مثل 15+'},
     {k:'img',l:'الصورة',t:'image',folder:'trainers',h:'صورة مربعة يُفضَّل. اتركه فارغاً لاستخدام الصورة الحالية'},{k:'sum',l:'نبذة مختصرة',t:'pairarea',r:3},

@@ -235,6 +235,13 @@ body.pg .ctfab{display:none}
 html[dir=ltr] .lbsts{flex-direction:row-reverse}
 .lbrate form{display:grid;gap:8px;max-width:520px}.lbrate textarea{padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--bg);color:var(--ink)}
 .lbcp{display:flex;gap:8px}.lbcp input{flex:1}.lbcp .btn{min-height:42px;padding:6px 14px}.lbcpok{color:light-dark(#13723a,#6fd39a);font-weight:600}
+
+/* «قريباً» للدورات التي لم يُحدَّد موعدها: تومض بهدوء لتلفت الانتباه */
+.soonb{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#b3412e;animation:soonblink 1.4s ease-in-out infinite}
+.soonb::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #b3412e33}
+.evw .calb.calsoon,.calb.calsoon{width:auto;min-width:64px;padding:6px 6px 7px;display:flex;flex-direction:column;justify-content:center;gap:3px;background:linear-gradient(160deg,#b3412e,#d4602a)!important;color:#fff}.calb.calsoon b{font-size:19px;animation:soonblink 1.4s ease-in-out infinite;color:#fff}.calb.calsoon .y{font-size:11px;opacity:.9;color:#fff}
+@keyframes soonblink{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.soonb,.calb.calsoon b{animation:none}}
 </style>
 <style>
 .hero .wis{display:none!important}
@@ -1728,7 +1735,7 @@ function postPage(slug){
 function ticker(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const it=[];
-  E.filter(e=>!e[5]&&new Date(e[1],e[2]-1,e[3])>=today).forEach(e=>{const p=P[e[0]];it.push([t('برنامج','Program'),'#c98f05',`${t(p[3],p[4])} · ${lang==='zh'?`${e[1]}年${e[2]}月${e[3]}日开课`:`${t('يبدأ','starts')} ${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`}`,'#calendar',e[0]])});
+  E.filter(e=>!e[5]&&new Date(e[1],e[2]-1,e[3])>=today).forEach(e=>{const p=P[e[0]];it.push([t('برنامج','Program'),'#c98f05',`${t(p[3],p[4])} · ${evSoon(e)?t('قريباً','coming soon','即将开课'):lang==='zh'?`${e[1]}年${e[2]}月${e[3]}日开课`:`${t('يبدأ','starts')} ${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`}`,'#calendar',e[0]])});
   sorted().slice(0,3).forEach(p=>it.push([t('مقال','Article'),'#2f6f8f',t(...p.t),'#post-'+p.s]));
   NEWS.forEach(n=>it.push([t('خبر','News'),'#16362d',t(n[0],n[1]),n[2]]));
   const one=(hid)=>it.map(x=>`<a class="ti" href="${esc(x[3])}"${x[4]!=null?` data-pd="${x[4]}"`:''} style="--k:${x[1]}"${hid?' tabindex="-1"':''}><b>${esc(x[0])}</b><span>${esc(x[2])}</span></a>`).join('');
@@ -1818,7 +1825,7 @@ function openPD(i){PMI=+i;
   ${d?`<div class="pmb" style="--c:${c[2]}"><section class="ax"><h3>${t('محاور البرنامج','Program topics')}</h3><ul>${d.ax.map(x=>`<li>${dot}<span>${esc(t(...x))}</span></li>`).join('')}</ul></section><section class="out"><h3>${t('مخرجات البرنامج','Learning outcomes')}</h3><ul>${d.out.map(x=>`<li>${chk}<span>${esc(t(...x))}</span></li>`).join('')}</ul></section></div>`:`<div class="pmb"><p style="grid-column:1/-1;color:var(--mut)">${t('تُرسل التفاصيل الكاملة لهذا البرنامج عند الطلب. راسلنا وسنزودك بالمحاور والمخرجات.','Full details for this program are sent on request. Message us for topics and outcomes.')}</p></div>`}
   ${im?`<details class="poster"><summary>${t('عرض بطاقة البرنامج الكاملة','View the full program card')}</summary><img src="${esc(pimg(i,1))}" alt="${esc(t(p[3],p[4]))}" loading="lazy"></details>`:''}
   ${tr.length?`<div class="pmt"><h3>${t('يقدّمه','Delivered by')}</h3><div>${tr.map(r=>`<a href="#trainer-${r.s}" data-close>${ph(r,'av2')}${esc(t(...r.n))}</a>${rtBtn('trainer',r.s,'p:'+i)}`).join('')}</div></div>`:''}
-  ${(()=>{const td=new Date();td.setHours(0,0,0,0);const U=E.map((e,k)=>[e,k]).filter(([e])=>!e[5]&&+e[0]===+i&&new Date(e[1],e[2]-1,e[3])>=td).sort((a,b)=>(a[0][1]*1e4+a[0][2]*100+a[0][3])-(b[0][1]*1e4+b[0][2]*100+b[0][3]));return U.length?`<div class="pmdt"><h3>${t('المواعيد القادمة','Upcoming dates')}</h3>${U.map(([e,k])=>`<div><span>${e[3]} ${MO[lang][e[2]-1]} ${e[1]} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</span>${calBtn(k)}</div>`).join('')}</div>`:''})()}
+  ${(()=>{const td=new Date();td.setHours(0,0,0,0);const U=E.map((e,k)=>[e,k]).filter(([e])=>!e[5]&&+e[0]===+i&&new Date(e[1],e[2]-1,e[3])>=td).sort((a,b)=>(a[0][1]*1e4+a[0][2]*100+a[0][3])-(b[0][1]*1e4+b[0][2]*100+b[0][3]));return U.length?`<div class="pmdt"><h3>${t('المواعيد القادمة','Upcoming dates')}</h3>${U.map(([e,k])=>`<div><span>${evDate(e)} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</span>${calBtn(k)}</div>`).join('')}</div>`:''})()}
   <div class="pmxl"><button class="lnk" type="button" data-broch="${i}">${t('تحميل ملف البرنامج (PDF)','Download program brochure (PDF)')}</button><button class="lnk" type="button" data-quote="${i}">${t('طلب عرض سعر لفريقكم','Request a quote for your team')}</button></div>
   <div class="pmf"><button class="btn" type="button" data-reg="${i}" data-close>${t('سجّل في البرنامج','Register for this program')} ${t('←','→')}</button><a class="btn ghost" href="https://wa.me/${WA}?text=${msg}">${t('استفسر عبر واتساب','Ask on WhatsApp')}</a></div>`;
   const dl=$('pm');try{if(!dl.open)dl.showModal()}catch(e){dl.setAttribute('open','')}
@@ -2314,7 +2321,11 @@ function legalPage(k){const S=(typeof STS==='object'&&STS)||{},v=S[k==='priv'?'l
   $('bbody').innerHTML=`<article class="art legal"><button class="back" type="button" data-back="#top">${BK}<span>${t('رجوع','Back')}</span></button><h1>${k==='priv'?t('سياسة الخصوصية','Privacy policy','隐私政策'):t('شروط الاستخدام','Terms of use','使用条款')}</h1>${h}<p class="lgx"><a href="#${k==='priv'?'terms':'privacy'}">${k==='priv'?t('شروط الاستخدام','Terms of use','使用条款'):t('سياسة الخصوصية','Privacy policy','隐私政策')} ←</a></p></article>`;return true}
 /* ---- إضافة الدورة إلى التقويم ---- */
 const CALI='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5v5M9.5 16h5"/></svg>';
-const calBtn=k=>`<button class="calbtn" type="button" data-cal="${k}" aria-label="${t('أضف إلى التقويم','Add to calendar','添加到日历')}" title="${t('أضف إلى التقويم','Add to calendar','添加到日历')}">${CALI}<span>${t('أضف للتقويم','Add to calendar','添加到日历')}</span></button>`;
+/* دورة «قريباً»: موعدها لم يُحدَّد بعد (تُحفظ بسنة 9999 فتبقى ضمن القادمة وتأتي بعد المؤرخة) */
+const evSoon=e=>+e[1]>=9999;
+const soonTag=()=>`<span class="soonb">${t('قريباً','Coming soon','即将开课')}</span>`;
+const evDate=e=>evSoon(e)?soonTag():`${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`;
+const calBtn=k=>E[k]&&evSoon(E[k])?'':`<button class="calbtn" type="button" data-cal="${k}" aria-label="${t('أضف إلى التقويم','Add to calendar','添加到日历')}" title="${t('أضف إلى التقويم','Add to calendar','添加到日历')}">${CALI}<span>${t('أضف للتقويم','Add to calendar','添加到日历')}</span></button>`;
 const calEv=k=>{const e=E[k];if(!e||!P[e[0]])return null;const p=P[e[0]],st=new Date(Date.UTC(e[1],e[2]-1,e[3])),en=new Date(st.getTime()+Math.max(1,+p[1]||1)*864e5);const f=d=>d.toISOString().slice(0,10).replace(/-/g,'');
   const slug=PIMG[e[0]]&&PIMG[e[0]][0],url=location.origin+(slug?'/program/'+slug:'/#programs');
   return {title:t(p[3],p[4])+' — '+t('مركز الربى','Al-Ruba Center'),s:f(st),e:f(en),loc:t(...(MODES[e[4]]||MODES.h)),desc:t('برنامج تدريبي من مركز الربى للتدريب وبناء القدرات','A training program by Al-Ruba Center for Training & Capacity Building')+'. '+days(p[1])+'. '+url,slug:slug||'course'}};
@@ -2360,7 +2371,7 @@ footer{position:absolute;bottom:0;left:0;right:0;padding:3mm 14mm;background:#f6
 <div class="chips"><span>${days(p[1])}</span>${d&&d.h?`<span>${hw(d.h[1])}</span>`:''}<span>${esc(t(...LV[p[2]]))}</span><span>${t('شهادة معتمدة قابلة للتحقق','Verifiable certificate')}</span><span>${t('حضوري أو عن بُعد أو في موقع جهتكم','In person, online or at your site')}</span></div>
 ${d?`<div class="grid"><section><h2>${t('محاور البرنامج','Program topics')}</h2><ul>${li(d.ax||[])}</ul></section><section><h2>${t('مخرجات البرنامج','Learning outcomes')}</h2><ul>${li(d.out||[])}</ul></section></div>`:''}
 ${tr.length?`<div class="full"><section><h2>${t('يقدّمه','Delivered by')}</h2><ul>${tr.map(r=>`<li><b>${esc(t(...r.n))}</b> — ${esc(t(...r.r))}</li>`).join('')}</ul></section></div>`:''}
-${up.length?`<div class="full"><section><h2>${t('المواعيد القادمة','Upcoming dates')}</h2><div class="dates">${up.map(e=>`<span>${e[3]} ${MO[lang][e[2]-1]} ${e[1]} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</span>`).join('')}</div></section></div>`:''}
+${up.length?`<div class="full"><section><h2>${t('المواعيد القادمة','Upcoming dates')}</h2><div class="dates">${up.map(e=>`<span>${evSoon(e)?t('قريباً','Coming soon'):`${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</span>`).join('')}</div></section></div>`:''}
 <div class="cta"><div><b>${t('سجّل الآن أو اطلب البرنامج لفريقك','Register now or request it for your team')}</b>${t('نصمم البرنامج حسب احتياج جهتكم، مع تقييم قبلي وبعدي.','We tailor the program to your organisation, with pre and post assessment.')}</div><div>${esc(url.replace(/^https?:\/\//,''))}<br>WhatsApp: +${WA}<br>${MAIL}</div></div>
 <footer><span>${t('مركز الربى للتدريب وبناء القدرات','Al-Ruba Center for Training & Capacity Building')}</span><span>${t('رخصة تدريب 11012 · سجل تجاري 9244','Training licence 11012 · CR 9244')}</span></footer></div>
 <script>window.onload=()=>setTimeout(()=>print(),700)<\/script></body></html>`;
@@ -2466,9 +2477,10 @@ let evAll=false;let EVN=3;
 function evs(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const up=E.filter(e=>!e[5]&&P[e[0]]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]));
-  const L=evAll?up:up.slice(0,EVN);
-  $('evs').innerHTML=L.length?L.map(e=>{const p=P[e[0]],c=C[p[0]],n=Math.round((new Date(e[1],e[2]-1,e[3])-today)/864e5);
-    return `<article class="evw" data-pd="${e[0]}" role="button" tabindex="0" style="--c:${c[2]}"><div class="calb"><span class="m">${MO[lang][e[2]-1]}</span><b>${e[3]}</b><span class="y">${e[1]}</span></div>${PIMG[e[0]]?`<img class="evimg" src="${esc(pimg(e[0]))}" alt="" loading="lazy">`:''}<div class="evx"><div class="r1"><span class="evtag">${esc(t(c[0],c[1]))}</span><span class="soon">${dleft(n)}</span></div><h3>${esc(t(p[3],p[4]))}</h3><p>${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</p></div><div class="evact"><button class="btn ghost" type="button" data-reg="${e[0]}">${t('احجز مقعدك','Book a seat')}</button>${calBtn(E.indexOf(e))}</div></article>`}).join(''):`<p class="empty" style="grid-column:1/-1">${t('لا توجد مواعيد معلنة حالياً، راسلنا لمعرفة الدفعة القادمة.','No dates announced right now. Message us about the next intake.')}</p>`;
+  // الدورات «قريباً» تظهر دائماً بعد أقرب الدورات المؤرخة حتى لا تختفي خلف زر «عرض الكل»
+  const L=evAll?up:[...up.filter(e=>!evSoon(e)).slice(0,EVN),...up.filter(evSoon).slice(0,3)];
+  $('evs').innerHTML=L.length?L.map(e=>{const p=P[e[0]],c=C[p[0]],n=Math.round((new Date(e[1],e[2]-1,e[3])-today)/864e5),sn=evSoon(e);
+    return `<article class="evw${sn?' issoon':''}" data-pd="${e[0]}" role="button" tabindex="0" style="--c:${c[2]}">${sn?`<div class="calb calsoon"><b>${t('قريباً','Soon','即将')}</b><span class="y">${t('الموعد يُعلن','Date TBA','日期待定')}</span></div>`:`<div class="calb"><span class="m">${MO[lang][e[2]-1]}</span><b>${e[3]}</b><span class="y">${e[1]}</span></div>`}${PIMG[e[0]]?`<img class="evimg" src="${esc(pimg(e[0]))}" alt="" loading="lazy">`:''}<div class="evx"><div class="r1"><span class="evtag">${esc(t(c[0],c[1]))}</span>${sn?soonTag():`<span class="soon">${dleft(n)}</span>`}</div><h3>${esc(t(p[3],p[4]))}</h3><p>${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${esc(t(...(MODES[e[4]]||MODES.h)))}</p></div><div class="evact"><button class="btn ghost" type="button" data-reg="${e[0]}">${t('احجز مقعدك','Book a seat')}</button>${calBtn(E.indexOf(e))}</div></article>`}).join(''):`<p class="empty" style="grid-column:1/-1">${t('لا توجد مواعيد معلنة حالياً، راسلنا لمعرفة الدفعة القادمة.','No dates announced right now. Message us about the next intake.')}</p>`;
   $('evmore').hidden=true;const b=$('evmorebtn');b.setAttribute('aria-expanded',evAll);
   b.innerHTML=evAll?`${t('عرض أقل','Show less')} <b>↑</b>`:`${t('عرض كل الدورات القادمة','See all upcoming courses')} (${up.length}) <b>↓</b>`;
 }
@@ -2647,7 +2659,7 @@ function acPage(){
   <div class="acs">${card('#account-bookings',I.bk,A.booked.length+A.others.length,t('حجوزاتي وطلباتي','My bookings & requests'),act?t(`${act} بانتظارك`,`${act} need you`):'')}${card('#account-done',I.dn,A.done.length,t('الدورات التي أتممتها','Completed courses'))}${card('#account-certs',I.ce,MCERT.length,t('شهاداتي','My certificates'))}${card('#account-feedback',I.fb,MFB.length,t('مقترحات وملاحظات','Suggestions & feedback'))}${card('#account-books',libIc('bk',22),LIBO.filter(o=>o.status==='paid').length,t('مكتبتي','My library'),LIBO.some(o=>o.status==='pending')?t('طلب قيد المراجعة','Under review'):'')}</div>
   <section class="acsec" id="acnews"><h2>${I.nw} ${t('جديد المركز','Center news')}</h2>
   <div class="acsub"><label class="sw"><input type="checkbox" id="acsubsw"${ME.subscribed?' checked':''}><span></span></label><div><b>${t('يصلني جديد الموقع على بريدي','Email me the site\'s news')}</b><div class="acempty" id="acsubst">${ME.subscribed?t('مشترك في النشرة البريدية','Subscribed to the newsletter'):t('غير مشترك','Not subscribed')}</div></div></div>
-  ${up.map(e=>{const p=P[e[0]];return row(`${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`,`<b>${esc(t(p[3],p[4]))}</b><span class="acempty">${esc(t(...(MODES[e[4]]||MODES.h)))}</span>`,`<button class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" type="button" data-reg="${e[0]}">${t('احجز','Book')}</button>`)}).join('')}
+  ${up.map(e=>{const p=P[e[0]];return row(evDate(e),`<b>${esc(t(p[3],p[4]))}</b><span class="acempty">${esc(t(...(MODES[e[4]]||MODES.h)))}</span>`,`<button class="btn ghost" style="min-height:36px;padding:4px 12px;font-size:13px" type="button" data-reg="${e[0]}">${t('احجز','Book')}</button>`)}).join('')}
   ${NEWS.slice(0,5).map(n=>row('',`<b>${esc(t(n[0],n[1]))}</b>`,n[2]?`<a class="aclink" href="${esc(n[2])}">${t('المزيد','More')}</a>`:'')).join('')}</section>
   <p style="text-align:center"><button class="aclink" type="button" id="acdel" style="color:#c0392b">${t('حذف حسابي نهائياً','Delete my account')}</button></p></article>`;
   return true;
@@ -3112,7 +3124,7 @@ let FEAT=null,FEATD=2600;
 function featData(){const F=FEAT||{mode:'auto'};if(F.mode==='off')return null;
   if(F.mode==='custom'&&F.t&&F.t[0])return {img:F.img||'assets/hero-1024.jpg',t:t(...F.t),d:F.d&&F.d[0]?t(...F.d):'',date:F.date||'',btn:F.btn&&F.btn[0]?t(...F.btn):t('التفاصيل','Details'),link:F.link||'#register',key:'c:'+(F.ver||'')+F.t[0]};
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const e=E.filter(e=>!e[5]&&P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]))[0];if(!e)return null;const p=P[e[0]];
+  const e=E.filter(e=>!e[5]&&!evSoon(e)&&P[e[0]]&&!P[e[0]][5]&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]))[0];if(!e)return null;const p=P[e[0]];
   return {img:pimg(e[0],1)||'assets/hero-1024.jpg',t:t(p[3],p[4]),d:`${days(p[1])}${PD[e[0]]?' · '+hw(PD[e[0]].h[1]):''} · ${t(...(MODES[e[4]]||MODES.h))}`,date:`${e[1]}-${String(e[2]).padStart(2,'0')}-${String(e[3]).padStart(2,'0')}`,btn:t('احجز مقعدك','Book your seat'),reg:e[0],key:'a:'+e.join('-')}}
 (function(){const mo=document.querySelector('.links .more');if(mo){const b=mo.querySelector('.mbtn');b.addEventListener('click',e=>{e.stopPropagation();const o=mo.classList.toggle('open');b.setAttribute('aria-expanded',o)});document.addEventListener('click',e=>{if(!e.target.closest('.links .more')){mo.classList.remove('open');b.setAttribute('aria-expanded','false')}});mo.querySelectorAll('.sub a').forEach(a=>a.addEventListener('click',()=>{mo.classList.remove('open');b.setAttribute('aria-expanded','false')}))}
  const td=$('tdate'),ft=document.querySelector('body>footer');if(td&&ft)ft.append(td)})();
@@ -3134,7 +3146,7 @@ let SRX=[];
 function srBuild(){const L=[],now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const add=(g,title,sub,kw,act,img)=>L.push({g,title,sub,act,img,k:NRM(title+' '+sub+' '+kw)});
   P.forEach((p,i)=>{if(!vis(i))return;const d=PD[i]||{};add('pr',t(p[3],p[4]),`${t(...C[p[0]].slice(0,2))} · ${days(p[1])} · ${t(...LV[p[2]])}`,[p[3],p[4],...(C[p[0]]||[]),...((d.ax||[]).flat()),...((d.out||[]).flat())].join(' '),{pd:i},PIMG[i]?pimg(i):'')});
-  E.filter(e=>!e[5]&&P[e[0]]&&vis(e[0])&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).forEach(e=>{const p=P[e[0]];add('ev',t(p[3],p[4]),`${e[3]} ${MO[lang][e[2]-1]} ${e[1]} · ${t(...(MODES[e[4]]||MODES.h))}`,`${p[3]} ${p[4]} ${MO.ar[e[2]-1]} ${MO.en[e[2]-1]} ${e[1]}`,{pd:e[0]})});
+  E.filter(e=>!e[5]&&P[e[0]]&&vis(e[0])&&new Date(e[1],e[2]-1,e[3])>=today).sort((a,b)=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3])).forEach(e=>{const p=P[e[0]];add('ev',t(p[3],p[4]),`${evSoon(e)?t('قريباً','Coming soon'):`${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`} · ${t(...(MODES[e[4]]||MODES.h))}`,`${p[3]} ${p[4]} ${MO.ar[e[2]-1]} ${MO.en[e[2]-1]} ${e[1]}`,{pd:e[0]})});
   T.forEach(r=>add('tr',t(...r.n),t(...r.r),[...r.n,...r.r,...(r.sp||[]).flat(),...(r.sum||[])].join(' '),{h:'#trainer-'+r.s},tphoto(r)||''));
   (POSTS||[]).forEach(x=>add('po',t(...x.t),x.date||'',[...(x.t||[]),...(x.x||[])].join(' '),{h:'#post-'+x.s}));
   SV.forEach((v,i)=>add('sv',t(...v.t),t(...v.s),[...v.t,...v.s,...(v.b||[])].join(' '),{sv:i}));
