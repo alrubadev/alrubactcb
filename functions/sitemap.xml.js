@@ -16,6 +16,8 @@ export async function onRequestGet({ request, env }) {
   try { for (const r of (await db(env, 'ctcb_content?select=key,data&key=in.(SCH,LIB,WORKS)')) || []) C[r.key] = r.data; } catch (e) {}
   if (!(C.SCH && Array.isArray(C.SCH.sc))) { try { const r = await env.ASSETS.fetch(new URL('/data/defaults.json', request.url)); if (r.ok) C.SCH = { ...((await r.json()).SCH || {}), ...(C.SCH || {}) }; } catch (e) {} }
   const ok = (s) => /^[a-z0-9-]+$/.test(s || '');
+  for (const [pth, pr] of [['/programs', '0.9'], ['/trainers', '0.8'], ['/calendar', '0.8'], ['/services', '0.7'], ['/opportunities', '0.7'], ['/about', '0.6'], ['/courses', '0.7'], ['/verify', '0.5'], ['/register', '0.6'], ['/blog', '0.7'], ['/contact', '0.5']]) urls.push(u(pth, '', pr));
+  for (const c of ['mining', 'processing', 'safety', 'management', 'design-labs', 'research']) urls.push(u('/programs/' + c, '', '0.7'));
   urls.push(u('/scholarships', '', '0.8'), u('/study-abroad', '', '0.8'), u('/library', '', '0.8'), u('/works', '', '0.7'), u('/contest', '', '0.5'));
   for (const [k, base] of [['sc', '/scholarships/'], ['pv', '/study-abroad/']]) for (const b of (C.SCH && C.SCH[k]) || []) { const sl = b && (b.slug || SLUG[k][b.id] || b.id); if (b && b.on !== false && ok(sl)) urls.push(u(base + sl, '', '0.7')); }
   const LB = C.LIB || {};

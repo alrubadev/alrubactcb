@@ -1666,6 +1666,7 @@ function cats(){
   $('cats').innerHTML=`<button class="cat" style="--c:#16362d" data-c="all" aria-pressed="${cat==='all'}">${svgI('all')}<b>${t('كل المجالات','All fields')}</b><em>${pl(P.filter((p,i)=>vis(i)).length)}</em></button>`+Object.entries(C).map(([k,c])=>{const n=P.filter((p,i)=>vis(i)&&p[0]===k).length;return `<button class="cat" style="--c:${c[2]}" data-c="${k}" aria-pressed="${cat===k}">${svgI(k)}<b style="font-weight:600">${t(c[0],c[1])}</b><em>${pl(n)}</em></button>`}).join('');
 }
 let pAll=false;
+$('pm').addEventListener('close',()=>{if(/^#program-/.test(curHash)){setLoc(PMPREV||'#programs');PMPREV=null}});
 function limitProgs(){
   const g=$('progs'),cards=[...g.querySelectorAll('.pc')];if(!cards.length){$('pmore').hidden=true;return}
   const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length),max=cols*2;
@@ -1745,24 +1746,44 @@ function ticker(){
 const BK='<i><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i>';
 /* روابط حقيقية لمحركات البحث: /blog/x و /program/x و /trainer/x تُفتح داخل الموقع */
 const PATHH={blog:'#post-',program:'#program-',trainer:'#trainer-'};
-(()=>{const m=location.pathname.match(/^\/(blog|program|trainer)\/([a-z0-9-]+)\/?$/);if(m){try{history.replaceState(null,'','/'+location.search+PATHH[m[1]]+m[2])}catch(e){}}const pr=document.getElementById('seoprer');if(pr)pr.remove()})();
+(()=>{const pr=document.getElementById('seoprer');if(pr)pr.remove()})();
 /* عناوين نظيفة للبوابات: /scholarships و/study-abroad و/library و/works و/contest، تعمل مباشرة وبالرجوع والتحديث والمشاركة، ويبقى التوجيه الداخلي بالرموز كما هو */
 const SCHSLUG={sc:{in:'india',cn:'china',tr:'turkey',sa:'saudi-arabia',isdb:'isdb'},pv:{cn:'china',in:'india',tr:'turkey'}};
 const schSlug=(k,b)=>b?(b.slug||(SCHSLUG[k]||{})[b.id]||b.id):'';
+/* كل أقسام الموقع وفروعه لها روابط نظيفة تُنسخ وتُرسل فتفتح المكان نفسه: /programs/processing و/trainers/safety و/about/gm-word ... */
+const SECP={'#top':'/','#programs':'/programs','#trainers':'/trainers','#calendar':'/calendar','#contact':'/contact','#services':'/services','#org':'/services','#opps':'/opportunities','#advisor':'/opportunities/career-advisor','#about-us':'/about','#about':'/about/why-us','#gm-word':'/about/gm-word','#delivered':'/about/delivered','#stories':'/about/success-stories','#reviews':'/about/reviews','#partners':'/partners','#register':'/register','#verify':'/verify','#courses':'/courses','#blog':'/blog','#feedback':'/feedback','#privacy':'/privacy','#terms':'/terms','#account':'/account'};
+const PSEC=Object.fromEntries(Object.entries(SECP).filter(([h])=>h!=='#org').map(([h,p])=>[p,h]));
+const CSL={mine:'mining',proc:'processing',safe:'safety',mgmt:'management',lab:'design-labs',res:'research'};
+const CSLR=Object.fromEntries(Object.entries(CSL).map(([k,v])=>[v,k]));
+const ckey=s=>CSLR[s]||s,cslug=k=>CSL[k]||k;
 function H2P(h){let m;h=h||'';
+  if(SECP[h])return SECP[h];
+  if((m=h.match(/^#programs-c-([a-z0-9-]+)$/)))return '/programs/'+cslug(m[1]);if((m=h.match(/^#trainers-d-([a-z0-9-]+)$/)))return '/trainers/'+cslug(m[1]);if((m=h.match(/^#blog-c-([a-z0-9-]+)$/)))return '/blog/category/'+cslug(m[1]);
+  if((m=h.match(/^#post-([a-z0-9-]+)$/)))return '/blog/'+m[1];if((m=h.match(/^#program-([a-z0-9-]+)$/)))return '/program/'+m[1];if((m=h.match(/^#trainer-([a-z0-9-]+)$/)))return '/trainer/'+m[1];
+  if((m=h.match(/^#course-([a-z0-9-]+)$/)))return '/course/'+m[1];if((m=h.match(/^#done-([a-z0-9-]+)$/)))return '/about/delivered/'+m[1];if((m=h.match(/^#cert-([A-Za-z0-9-]{3,40})$/)))return '/certificate/'+m[1].toUpperCase();
+  if((m=h.match(/^#account-([a-z0-9-]+)$/)))return '/account/'+m[1];
   if(h==='#scholarships'||h==='#scholarships-sc')return '/scholarships';if(h==='#scholarships-pv')return '/study-abroad';
   if((m=h.match(/^#scholarships-(sc|pv)-([a-z0-9-]+)$/)))return (m[1]==='sc'?'/scholarships/':'/study-abroad/')+m[2];
   if(h==='#library')return '/library';if((m=h.match(/^#library-c-([a-z0-9-]+)$/)))return '/library/'+m[1];if((m=h.match(/^#book-([a-z0-9-]+)$/)))return '/library/book/'+m[1];
   if(h==='#works')return '/works';if((m=h.match(/^#works-c-([a-z0-9-]+)$/)))return '/works/'+m[1];if((m=h.match(/^#work-([a-z0-9-]+)$/)))return '/works/item/'+m[1];
   if(h==='#contest')return '/contest';return null}
 function P2H(p){let m;p=(p||'/').replace(/\/+$/,'')||'/';
+  if(p!=='/'&&PSEC[p])return PSEC[p];
+  if((m=p.match(/^\/programs\/([a-z0-9-]+)$/)))return '#programs-c-'+ckey(m[1]);if((m=p.match(/^\/trainers\/([a-z0-9-]+)$/)))return '#trainers-d-'+ckey(m[1]);if((m=p.match(/^\/blog\/category\/([a-z0-9-]+)$/)))return '#blog-c-'+ckey(m[1]);
+  if((m=p.match(/^\/blog\/([a-z0-9-]+)$/)))return '#post-'+m[1];if((m=p.match(/^\/program\/([a-z0-9-]+)$/)))return '#program-'+m[1];if((m=p.match(/^\/trainer\/([a-z0-9-]+)$/)))return '#trainer-'+m[1];
+  if((m=p.match(/^\/course\/([a-z0-9-]+)$/)))return '#course-'+m[1];if((m=p.match(/^\/about\/delivered\/([a-z0-9-]+)$/)))return '#done-'+m[1];if((m=p.match(/^\/certificate\/([A-Za-z0-9-]{3,40})$/)))return '#cert-'+m[1].toUpperCase();
+  if((m=p.match(/^\/account\/([a-z0-9-]+)$/)))return '#account-'+m[1];
   if(p==='/scholarships')return '#scholarships';if(p==='/study-abroad')return '#scholarships-pv';
   if((m=p.match(/^\/(scholarships|study-abroad)\/([a-z0-9-]+)$/)))return '#scholarships-'+(m[1]==='scholarships'?'sc':'pv')+'-'+m[2];
   if(p==='/library')return '#library';if((m=p.match(/^\/library\/book\/([a-z0-9-]+)$/)))return '#book-'+m[1];if((m=p.match(/^\/library\/([a-z0-9-]+)$/)))return '#library-c-'+m[1];
   if(p==='/works')return '#works';if((m=p.match(/^\/works\/item\/([a-z0-9-]+)$/)))return '#work-'+m[1];if((m=p.match(/^\/works\/([a-z0-9-]+)$/)))return '#works-c-'+m[1];
   if(p==='/contest')return '#contest';return null}
-const locHash=()=>{const ph=P2H(location.pathname);return ph&&(!location.hash||location.hash==='#'||location.hash==='#top')?ph:location.hash};
+const locHash=()=>{const ph=P2H(location.pathname);if(location.hash&&location.hash!=='#'&&location.hash!=='#top'&&!/^#(access_token|error)/.test(location.hash))return location.hash;return ph||''};
 let curHash=locHash();const STK=[];
+// الروابط القديمة بعلامة # تتحول إلى الرابط النظيف نفسه دون إعادة تحميل
+{const cp=H2P(curHash);if(cp&&cp!=='/'&&(location.pathname!==cp||location.hash)){try{history.replaceState(null,'',cp+location.search)}catch(e){}}}
+/* تحديث الرابط عند تغيير تبويب فرعي (مجال البرامج، قسم المدربين، تصنيف المدونة) دون إعادة رسم الصفحة أو تحريكها */
+function setLoc(h){curHash=h;const cp=H2P(h)||('/'+location.search+h);try{if(location.pathname+location.hash!==cp)history.replaceState(null,'',cp+(cp.startsWith('/')&&!cp.includes('?')?location.search:''))}catch(e){}setTimeout(trkPV,0)}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button||a.target==='_blank')return;const hh=a.getAttribute('href');if(hh==='/'){if(document.body.classList.contains('pg')||location.pathname!=='/'){e.preventDefault();go('#top')}return}const ph=P2H(hh.split(/[?#]/)[0]);if(!ph)return;e.preventDefault();{const mo=a.closest('.links');if(mo){$('links').classList.remove('open');const m2=document.querySelector('.links .more.open');if(m2)m2.classList.remove('open')}}go(ph)},true);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="/blog/"],a[href^="/program/"],a[href^="/trainer/"]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;const m=a.getAttribute('href').match(/^\/(blog|program|trainer)\/([a-z0-9-]+)\/?$/);if(!m)return;e.preventDefault();if(a.hasAttribute('data-close')){const d=a.closest('dialog');if(d&&d.open){try{d.close()}catch(x){}}}go(PATHH[m[1]]+m[2])},true);
 function go(h,nostack){if(!nostack&&h!==curHash)STK.push(curHash);curHash=h;const cp=H2P(h);try{if(cp){if(location.pathname!==cp||location.hash)history.pushState(null,'',cp+location.search)}else if(location.pathname!=='/'||location.hash!==h)history.pushState(null,'','/'+location.search+h)}catch(e){}route(true)}
@@ -1787,8 +1808,11 @@ window.addEventListener('unhandledrejection',e=>{const r=e&&e.reason;if(r&&!/abo
 function route(scroll){
   setTimeout(trkPV,0);
   const h=curHash;let on=null,m;
+  let sec=null;
+  if((m=h.match(/^#programs(?:-c-([a-z0-9-]+))?$/))){const k=m[1]&&C[m[1]]?m[1]:'all';if(cat!==k){cat=k;cats();progs()}sec='programs'}
+  else if((m=h.match(/^#trainers(?:-d-([a-z0-9-]+))?$/))){const k=m[1]&&TD[m[1]]?m[1]:'all';if(tdep!==k){tdep=k;trs()}sec='trainers'}
   if(prof())on='profile';
-  else if(h==='#blog'){blogPage();wisBlog();on='blogpage'}
+  else if((m=h.match(/^#blog(?:-c-([a-z0-9-]+))?$/))){bcat=m[1]||'all';blogPage();wisBlog();on='blogpage'}
   else if((m=h.match(/^#post-([a-z0-9-]+)$/))&&postPage(m[1]))on='blogpage';
   else if((m=h.match(/^#done-([a-z0-9-]+)$/))&&donePage(m[1]))on='blogpage';
   else if((m=h.match(/^#course-([a-z0-9-]+)$/))&&coursePage(m[1]))on='blogpage';
@@ -1809,11 +1833,14 @@ function route(scroll){
    if(v==='home'&&typeof deskPlace==='function')requestAnimationFrame(deskPlace);
    if(v&&v!=='home'){vHead(v);if(scroll&&VPRIM.includes(h)){window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));return}}}
   if(on){if(scroll)window.scrollTo(0,0);return}
-  const el=h.length>1&&document.getElementById(h.slice(1));if(scroll&&el)el.scrollIntoView();
+  const el=sec?document.getElementById(sec):h.length>1&&/^#[\w-]+$/.test(h)&&document.getElementById(h.slice(1));if(scroll&&el){el.scrollIntoView();
+    // عند فتح رابط قسم مباشرة: نعيد ضبط الموضع بعد اكتمال تحميل الصور والمحتوى الذي قد يزيح الصفحة
+    if(!route.anch){route.anch=1;let usr=0;['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,()=>{usr=1},{once:true,passive:true}));const fix=()=>{if(!usr&&curHash===h&&!document.body.classList.contains('pg'))el.scrollIntoView()};if(document.readyState==='complete')setTimeout(fix,400);else window.addEventListener('load',()=>setTimeout(fix,150),{once:true});setTimeout(fix,1600)}}
 }
 fetch('blog/posts.json').then(r=>r.json()).then(d=>{if(CPOSTS)return;POSTS=Array.isArray(d)?d:[];blogHome();ticker();route(/^#(blog|post-)/.test(location.hash))}).catch(()=>{$('blog-home').hidden=true});
 let PMI=null;
-function openPD(i){PMI=+i;
+let PMPREV=null;
+function openPD(i){PMI=+i;{const sl=PIMG[i]&&PIMG[i][0];if(sl&&/^[a-z0-9-]+$/.test(sl)){if(!/^#program-/.test(curHash))PMPREV=curHash;else if(PMPREV===null)PMPREV='#programs';setLoc('#program-'+sl)}}
   const p=P[i],d=PD[i],c=C[p[0]];
   const chk='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',dot='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12z"/></svg>';
   const tr=T.filter(r=>r.c.includes(+i));
@@ -1899,14 +1926,14 @@ document.addEventListener('click',e=>{
   const bk=e.target.closest('[data-back]');if(bk){let prev=STK.pop();if(prev===undefined||prev===curHash||prev===''||prev==='#top')prev=bk.dataset.back;go(prev||'#top',true);return}
   const ln=e.target.closest('a[href^="#"]');
   if(ln&&!e.target.closest('[data-close]')&&!ln.hasAttribute('data-reg')&&!ln.hasAttribute('data-pd')){const h=ln.getAttribute('href');if(h.length>1){e.preventDefault();$('links').classList.remove('open');go(h);return}}
-  const s=e.target.closest('.cat');if(s){cat=s.dataset.c;cats();progs();return}
+  const s=e.target.closest('.cat');if(s){cat=s.dataset.c;cats();progs();setLoc(cat==='all'?'#programs':'#programs-c-'+cat);return}
   const r=e.target.closest('[data-reg]');if(r){{const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}}$('f-prog').value=r.dataset.reg;$('done').hidden=true;$('rform').hidden=false;if(document.body.classList.contains('pg')||document.body.dataset.v!=='register'){go('#register')}else $('register').scrollIntoView();$('f-name').focus({preventScroll:true});return}
   const sq=e.target.closest('[data-svreq]');if(sq){const v=SV[sq.dataset.svreq];try{$('pm').close()}catch(x){}$('f-prog').value='custom';$('f-type').value='o';ftype();$('f-note').value=t('طلب خدمة: ','Service request: ')+t(...v.t);$('done').hidden=true;$('rform').hidden=false;go('#register');return}
   const svc=e.target.closest('[data-sv]');if(svc){openSV(svc.dataset.sv);return}
   const cl=e.target.closest('[data-close]');if(cl){const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}if(cl.tagName==='A'){e.preventDefault();go(cl.getAttribute('href'));return}}
   const pd=e.target.closest('[data-pd]');if(pd&&!e.target.closest('[data-reg],.calmenu,[data-cal]')){e.preventDefault();openPD(pd.dataset.pd);return}
-  const td=e.target.closest('[data-td]');if(td){tdep=td.dataset.td;trs();return}
-  const bc=e.target.closest('[data-bc]');if(bc){bcat=bc.dataset.bc;blogPage();return}
+  const td=e.target.closest('[data-td]');if(td){tdep=td.dataset.td;trs();setLoc(tdep==='all'?'#trainers':'#trainers-d-'+tdep);return}
+  const bc=e.target.closest('[data-bc]');if(bc){bcat=bc.dataset.bc;blogPage();setLoc(bcat==='all'?'#blog':'#blog-c-'+bcat);return}
   const b=e.target.closest('[data-book]');if(b){const r=T[b.dataset.book];$('f-prog').value='custom';$('f-type').value='o';ftype();$('f-note').value=t('نرغب في حجز المدرب: ','We would like to book trainer: ')+t(...r.n);go('#register');return}
   if(e.target.closest('.links a'))$('links').classList.remove('open');
 });
