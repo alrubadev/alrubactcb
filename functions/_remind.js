@@ -1,6 +1,8 @@
 // التذكيرات التلقائية: قبل بدء الدورة بثلاثة أيام وبيوم واحد، وطلب تقييم بعد انتهائها
 // المصدر: طلبات التسجيل المحفوظة (ctcb_requests) ومواعيد الدورات القادمة (E)
 import { db, sendBatch } from './_lib.js';
+import { weekly } from './_backup.js';
+import { hourly } from './_p4.js';
 
 const DAY = 864e5;
 const esc = (v) => String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -72,6 +74,9 @@ function mail(origin, j) {
 
 // يرسل الرسائل المستحقة ويسجّلها حتى لا تتكرر
 export async function run(env, request) {
+  // النسخة الاحتياطية الأسبوعية تعمل مع التذكيرات اليومية
+  try { await weekly(env); } catch (e) {}
+  try { await hourly(env); } catch (e) {}
   const { d, jobs, off } = await plan(env, request);
   if (off || !jobs.length) return { sent: 0, total: 0, off: !!off };
   const origin = new URL(request.url).origin;

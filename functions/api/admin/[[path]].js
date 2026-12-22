@@ -4,16 +4,18 @@ import { plan as remPlan, run as remRun } from '../../_remind.js';
 import { cleanQs, cleanExam, lessonId, loadCourse, state, issueCert } from '../../_lms.js';
 import { ordersAdmin, contestsAdmin } from '../../_p3.js';
 import { uploadPrivate } from '../../_lib.js';
+import { list as bkList, make as bkMake, weekly as bkWeekly, fetchOne as bkOne } from '../../_backup.js';
+import { statsRoutes, hourly } from '../../_p4.js';
 import { reqReply, staffRoutes, mailRoutes, translate, notifs, feedbackRoutes, REQ_STATUS } from '../../_admin2.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS', 'COUPONS'];
 // صلاحية تعديل كل مفتاح من محتوى الموقع
-const KEYPERM = { SET: ['settings'], CERTTPL: ['certs', 'finance'], DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], LIB: ['library'] };
+const KEYPERM = { SET: ['settings'], CERTTPL: ['certs', 'finance'], DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], LIB: ['library'], COUPONS: ['library'] };
 const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
-const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'] };
+const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -40,13 +42,22 @@ export async function onRequest(ctx) {
   return res;
 }
 
-async function handle({ request, env }, admin, route, body) {
+async function handle(ctx, admin, route, body) {
+  const { request, env } = ctx;
   const m = request.method, u = new URL(request.url), q = (k) => u.searchParams.get(k);
   try {
     if (route === 'me' && !admin.owner) await db(env, `ctcb_staff?email=eq.${encodeURIComponent(admin.email)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ last_login: new Date().toISOString() }) }).catch(() => {});
     if (route === 'me') return json({ ok: true, email: admin.email, name: admin.name, role: admin.role, roleName: (ROLES[admin.role] || {}).n, owner: !!admin.owner, perms: [...admin.perms], PERMS, ROLES: Object.fromEntries(Object.entries(ROLES).map(([k, v]) => [k, { n: v.n, p: v.p }])) });
 
+    if (route === 'backups') {
+      if (m === 'GET') { const L = await bkList(env); return L ? json({ ok: true, items: L }) : json({ ok: false, error: 'nobucket', detail: 'مخزن النسخ الاحتياطية غير موجود بعد: شغّل supabase/phase4.sql' }, 503); }
+      if (m === 'POST') return json({ ok: true, ...(await bkMake(env, admin.email)) });
+    }
+    if (route === 'backups/file' && m === 'GET') { const d = await bkOne(env, q('name')); return d ? json({ ok: true, doc: d }) : json({ ok: false, error: 'not found' }, 404); }
+    if (route === 'analytics' || route === 'errors' || route === 'watch') return await statsRoutes(env, admin, route, request, body);
     if (route === 'stats' && m === 'GET') {
+      ctx.waitUntil(bkWeekly(env).catch(() => {}));
+      ctx.waitUntil(hourly(env).catch(() => {}));
       const [rq, rv, ce] = await Promise.all([
         db(env, 'ctcb_requests?select=id,status'), db(env, 'ctcb_reviews?select=id,status'), db(env, 'ctcb_certs?select=code'),
       ]);

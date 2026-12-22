@@ -1,5 +1,6 @@
 // المرحلة الثالثة: المكتبة الإلكترونية (الوصول والطلبات) والمسابقة الشهرية — أدوات مشتركة للموقع ولوحة التحكم
 import { json, db, clean, sendMail, readToken, uploadPrivate, signedUrl } from './_lib.js';
+import { applyCoupon, winnerCerts, bookRate } from './_p4.js';
 
 const enc = encodeURIComponent;
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
@@ -30,11 +31,20 @@ export async function libraryPublic(env, request, route) {
     const mode = u.searchParams.get('mode') === 'download' ? 'download' : 'read';
     if (mode === 'download' && b.dl === false) return json({ ok: false, error: 'nodownload' }, 403);
     const m = await member(env, request);
-    if (!b.free) { if (!m) return json({ ok: false, error: 'login' }, 401); if (!(await owns(env, m.email, b.id))) return json({ ok: false, error: 'buy' }, 402); }
+    let wm = null;
+    if (!b.free) {
+      if (!m) return json({ ok: false, error: 'login' }, 401);
+      let o = null; try { [o] = (await db(env, `ctcb_orders?email=eq.${enc(m.email)}&item_type=eq.book&item_id=eq.${enc(b.id)}&status=eq.paid&select=id,log`)) || []; } catch (e) {}
+      if (!o) return json({ ok: false, error: 'buy' }, 402);
+      // سجل الوصول للكتاب المدفوع (آخر 60 عملية) وعلامة مائية باسم المشتري
+      const log = [...(Array.isArray(o.log) ? o.log : []), { at: new Date().toISOString(), by: 'member', act: mode }].slice(-60);
+      db(env, `ctcb_orders?id=eq.${o.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ log }) }).catch(() => {});
+      wm = { name: m.name || '', email: m.email, no: String(o.id).slice(0, 8).toUpperCase() };
+    }
     else if ((b.access || (L.cfg && L.cfg.access) || 'public') === 'members' && !m) return json({ ok: false, error: 'login' }, 401);
-    const url = await signedUrl(env, b.file, mode === 'download' ? 300 : 3600, mode === 'download' ? fileName(b) : null);
+    const url = await signedUrl(env, b.file, mode === 'download' ? 300 : 900, mode === 'download' && !wm ? fileName(b) : null);
     if (!url) return json({ ok: false, error: 'server' }, 502);
-    return json({ ok: true, url });
+    return json({ ok: true, url, wm, name: fileName(b) });
   }
   // طلب شراء بالتحويل البنكي: رقم العملية + صورة الإيصال، ثم تعتمده الإدارة
   if (route === 'order' && method === 'POST') {
@@ -54,10 +64,22 @@ export async function libraryPublic(env, request, route) {
       receipt = await uploadPrivate(env, `orders/${new Date().toISOString().slice(0, 7)}/${rnd}.${ext}`, await file.arrayBuffer(), file.type);
     }
     const cur = (L.cfg && L.cfg.cur) || 'USD', now = new Date().toISOString();
-    const [o] = await db(env, 'ctcb_orders', { method: 'POST', body: JSON.stringify({ member_id: m.id, email: m.email, name: m.name, item_type: 'book', item_id: b.id, title: (b.t || [])[0] || b.id, amount: +b.price || 0, currency: cur, method: 'bank', status: 'pending', receipt, ref, note: clean(f.get('note'), 500), log: [{ at: now, by: 'member', act: 'created' }] }) });
-    await sendMail(env, { kind: 'order-in', subject: `طلب شراء كتاب بانتظار الاعتماد - ${m.name}`, text: `طلب ${m.name} (${m.email}) شراء الكتاب «${(b.t || [])[0]}» بمبلغ ${b.price} ${cur} عبر التحويل البنكي.\nرقم العملية: ${ref || '-'}\n${receipt ? 'أُرفق الإيصال.' : ''}\n\nللاعتماد: لوحة التحكم ← المكتبة الإلكترونية ← الطلبات والمدفوعات` });
-    await sendMail(env, { to: m.email, kind: 'order-ack', subject: `استلمنا طلبك لكتاب «${(b.t || [])[0]}» - مركز الربى`, text: `${m.name}،\n\nاستلمنا طلب شراء الكتاب «${(b.t || [])[0]}» وإثبات التحويل. سنراجع التحويل ونفعّل الكتاب في حسابك خلال يوم عمل، ويصلك بريد عند التفعيل.\n\nرقم الطلب: ${String(o.id).slice(0, 8).toUpperCase()}\nالمبلغ: ${b.price} ${cur}` });
+    const cp = await applyCoupon(env, f.get('coupon'), b);
+    if (!cp.ok) return json({ ok: false, error: cp.error }, 400);
+    const row = { member_id: m.id, email: m.email, name: m.name, item_type: 'book', item_id: b.id, title: (b.t || [])[0] || b.id, amount: cp.price, currency: cur, method: 'bank', status: 'pending', receipt, ref, note: clean(f.get('note'), 500), log: [{ at: now, by: 'member', act: 'created' }] };
+    if (cp.code) Object.assign(row, { coupon: cp.code, discount: cp.discount, list_price: +b.price || 0 });
+    let o; try { [o] = await db(env, 'ctcb_orders', { method: 'POST', body: JSON.stringify(row) }); }
+    catch (e) { if (!cp.code) throw e; delete row.coupon; delete row.discount; delete row.list_price; row.note = `[كوبون ${cp.code}: خصم ${cp.discount}] ` + (row.note || ''); [o] = await db(env, 'ctcb_orders', { method: 'POST', body: JSON.stringify(row) }); }
+    await sendMail(env, { kind: 'order-in', subject: `طلب شراء كتاب بانتظار الاعتماد - ${m.name}`, text: `طلب ${m.name} (${m.email}) شراء الكتاب «${(b.t || [])[0]}» بمبلغ ${cp.price} ${cur} عبر التحويل البنكي.${cp.code ? ` (كوبون ${cp.code}، خصم ${cp.discount})` : ''}\nرقم العملية: ${ref || '-'}\n${receipt ? 'أُرفق الإيصال.' : ''}\n\nللاعتماد: لوحة التحكم ← المكتبة الإلكترونية ← الطلبات والمدفوعات` });
+    await sendMail(env, { to: m.email, kind: 'order-ack', subject: `استلمنا طلبك لكتاب «${(b.t || [])[0]}» - مركز الربى`, text: `${m.name}،\n\nاستلمنا طلب شراء الكتاب «${(b.t || [])[0]}» وإثبات التحويل. سنراجع التحويل ونفعّل الكتاب في حسابك خلال يوم عمل، ويصلك بريد عند التفعيل.\n\nرقم الطلب: ${String(o.id).slice(0, 8).toUpperCase()}\nالمبلغ: ${cp.price} ${cur}` });
     return json({ ok: true, id: o.id });
+  }
+  if (route === 'rate') return bookRate(env, request);
+  if (route === 'coupon' && method === 'GET') {
+    const L = await libData(env), b = bookOf(L, clean(u.searchParams.get('id'), 80));
+    if (!b || b.free) return json({ ok: false, error: 'invalid' }, 400);
+    const cp = await applyCoupon(env, u.searchParams.get('code'), b);
+    return json(cp.ok ? { ok: true, price: cp.price, discount: cp.discount } : cp, cp.ok ? 200 : 400);
   }
   if (route === 'my' && method === 'GET') {
     const m = await member(env, request); if (!m) return json({ ok: false, error: 'login' }, 401);
@@ -223,9 +245,11 @@ export async function contestsAdmin(env, admin, request, route, body) {
       const entries = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(c.id)}&select=*`)) || [];
       const rk = rankEntries(c, entries);
       const pick = Array.isArray(b.emails) && b.emails.length ? b.emails.map((e) => rk.find((x) => x.email === e)).filter(Boolean) : rk.slice(0, (c.settings || {}).winners || 1);
-      const winners = pick.map((x, i) => ({ rank: i + 1, name: x.name, email: x.email, score: x.score, total: x.total, duration_ms: x.duration_ms }));
+      const prev = Array.isArray(c.winners) ? c.winners : [];
+      let winners = pick.map((x, i) => { const p = prev.find((w) => w.email === x.email && w.rank === i + 1); return { rank: i + 1, name: x.name, email: x.email, score: x.score, total: x.total, duration_ms: x.duration_ms, ...(p && p.cert ? { cert: p.cert } : {}) }; });
+      if (b.certs !== false) winners = await winnerCerts(env, c, winners).catch(() => winners);
       await db(env, `ctcb_contests?id=eq.${enc(c.id)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ winners, updated_at: nowIso() }) });
-      if (b.notify) for (const w of winners) await sendMail(env, { to: w.email, kind: 'contest', subject: `مبروك! فزت في ${(c.title || [])[0] || 'المسابقة الشهرية'} - مركز الربى`, text: `${w.name}،\n\nيسعدنا إبلاغك بفوزك بالمركز ${w.rank} في «${(c.title || [])[0]}» بدرجة ${w.score} من ${w.total}.${(c.prize || [])[0] ? `\nالجائزة: ${c.prize[0]}` : ''}\n\nسيتواصل معك فريق المركز لترتيب استلام الجائزة.` }).catch(() => {});
+      if (b.notify) for (const w of winners) await sendMail(env, { to: w.email, kind: 'contest', subject: `مبروك! فزت في ${(c.title || [])[0] || 'المسابقة الشهرية'} - مركز الربى`, text: `${w.name}،\n\nيسعدنا إبلاغك بفوزك بالمركز ${w.rank} في «${(c.title || [])[0]}» بدرجة ${w.score} من ${w.total}.${(c.prize || [])[0] ? `\nالجائزة: ${c.prize[0]}` : ''}${w.cert ? `\n\nشهادة الشكر والتقدير الخاصة بفوزك (رقم التحقق ${w.cert}):\nhttps://alrubactcb.com/c/${w.cert}` : ''}\n\nسيتواصل معك فريق المركز لترتيب استلام الجائزة.` }).catch(() => {});
       return json({ ok: true, winners });
     }
   }
