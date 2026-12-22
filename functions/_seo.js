@@ -42,13 +42,12 @@ export async function loadData(env, request) {
 const absImg = (src) => !src ? SITE + '/assets/og-home.jpg' : /^https?:\/\//.test(src) ? src : SITE + '/' + String(src).replace(/^\/+/, '');
 
 // يبني الصفحة: يستبدل كتلة <!--seo--> في index.html ويضيف المحتوى المقروء
-export async function render(env, request, { path, title, desc, img, ld, body, type = 'article' }) {
+export async function render(env, request, { path, title, desc, img, ld, body, type = 'article', status = 200 }) {
   const r = await asset(env, request, '/');
   if (!r) return Response.redirect(new URL('/', request.url).toString(), 302);
   let html = await r.text();
   const url = SITE + path, image = absImg(img);
   const head = `<!--seo-->
-<base href="/">
 <title>${esc(title)} | مركز الربى للتدريب وبناء القدرات</title>
 <link rel="canonical" href="${esc(url)}">
 <meta property="og:type" content="${type}">
@@ -67,7 +66,7 @@ export async function render(env, request, { path, title, desc, img, ld, body, t
   html = html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, head)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`)
     .replace(/<body([^>]*)>/, `<body$1><div id="seoprer" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:normal">${body}</div>`);
-  return new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300' } });
+  return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': status === 200 ? 'public, max-age=300' : 'no-store' } });
 }
 
 export const pair = (v, i = 0) => (Array.isArray(v) ? (v[i] || v[0] || '') : (v || ''));

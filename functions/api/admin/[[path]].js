@@ -2,16 +2,18 @@
 import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac, certMeta, cleanMeta, PERMS, ROLES, permsOf, audit } from '../../_lib.js';
 import { plan as remPlan, run as remRun } from '../../_remind.js';
 import { cleanQs, cleanExam, lessonId, loadCourse, state, issueCert } from '../../_lms.js';
+import { ordersAdmin, contestsAdmin } from '../../_p3.js';
+import { uploadPrivate } from '../../_lib.js';
 import { reqReply, staffRoutes, mailRoutes, translate, notifs, feedbackRoutes, REQ_STATUS } from '../../_admin2.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS'];
 // صلاحية تعديل كل مفتاح من محتوى الموقع
-const KEYPERM = { SET: ['settings'], CERTTPL: ['certs', 'finance'], DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'] };
+const KEYPERM = { SET: ['settings'], CERTTPL: ['certs', 'finance'], DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], LIB: ['library'] };
 const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
 const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -50,7 +52,8 @@ async function handle({ request, env }, admin, route, body) {
       ]);
       const mem = await db(env, 'ctcb_members?select=id,subscribed,verified').catch(() => []);
       const fb = admin.perms.has('feedback') ? await db(env, 'ctcb_feedback?select=id,status').catch(() => []) : [];
-      return json({ ok: true, feedback: (fb || []).length, newFeedback: (fb || []).filter((x) => x.status === 'new').length, openRequests: rq.filter((r) => ['new', 'review', 'resp', 'info', 'docs'].includes(r.status || 'new')).length, requests: rq.length, newRequests: rq.filter((r) => ['new', 'resp'].includes(r.status || 'new')).length,
+      const po = admin.perms.has('library') ? await db(env, 'ctcb_orders?status=eq.pending&select=id').catch(() => []) : [];
+      return json({ ok: true, pendingOrders: (po || []).length, feedback: (fb || []).length, newFeedback: (fb || []).filter((x) => x.status === 'new').length, openRequests: rq.filter((r) => ['new', 'review', 'resp', 'info', 'docs'].includes(r.status || 'new')).length, requests: rq.length, newRequests: rq.filter((r) => ['new', 'resp'].includes(r.status || 'new')).length,
         reviews: rv.length, pendingReviews: rv.filter((r) => r.status === 'pending').length, certs: ce.length, members: (mem || []).filter((x) => x.verified).length, subscribers: (mem || []).filter((x) => x.verified && x.subscribed).length });
     }
 
@@ -163,6 +166,17 @@ async function handle({ request, env }, admin, route, body) {
     if (route === 'translate' && m === 'POST') return await translate(env, await body());
     if (route === 'notifs' && m === 'GET') return await notifs(env, admin, u);
     if (route === 'feedback') return await feedbackRoutes(env, admin, m, u, body);
+    if (route === 'lib/orders') return await ordersAdmin(env, admin, request, body);
+    if (route === 'contests' || route === 'contest-entries') return await contestsAdmin(env, admin, request, route, body);
+    if (route === 'lib/upload' && m === 'POST') {
+      // ملف الكتاب يُرفع إلى المخزن الخاص ولا يملك رابطاً عاماً
+      const f = (await request.formData()).get('file');
+      if (!f || typeof f === 'string') return json({ ok: false, error: 'file' }, 400);
+      if (f.type !== 'application/pdf') return json({ ok: false, error: 'type', detail: 'ملف الكتاب يجب أن يكون PDF' }, 400);
+      if (f.size > 100 * 1024 * 1024) return json({ ok: false, error: 'size', detail: 'الحد 100MB' }, 400);
+      const rnd = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(16).padStart(2, '0')).join('');
+      return json({ ok: true, path: await uploadPrivate(env, `books/${rnd}.pdf`, await f.arrayBuffer(), 'application/pdf'), size: f.size });
+    }
 
     // تقدّم المتدربين في الكورسات المسجلة ونتائج اختباراتهم
     if (route === 'enrollments') {

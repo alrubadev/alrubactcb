@@ -203,6 +203,10 @@ export async function notifs(env, admin, u) {
     const fb = (await db(env, `ctcb_feedback?created_at=gt.${enc(since)}&select=id,name,subject,kind,created_at&order=created_at.desc&limit=20`).catch(() => [])) || [];
     for (const f of fb) items.push({ t: 'fb', id: f.id, at: f.created_at, title: `مقترح/ملاحظة جديدة: ${f.subject || ''}`, sub: f.name });
   }
+  if (admin.perms.has('library')) {
+    const od = (await db(env, `ctcb_orders?created_at=gt.${enc(since)}&select=id,name,title,amount,currency,created_at&order=created_at.desc&limit=20`).catch(() => [])) || [];
+    for (const o of od) items.push({ t: 'ord', id: o.id, at: o.created_at, title: `طلب شراء كتاب بانتظار الاعتماد: ${o.title || ''}`, sub: `${o.name || ''} · ${o.amount} ${o.currency}` });
+  }
   items.sort((a, b) => (a.at < b.at ? 1 : -1));
   return json({ ok: true, items: items.slice(0, 40), now: new Date().toISOString() });
 }

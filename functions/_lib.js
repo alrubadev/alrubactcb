@@ -146,6 +146,23 @@ export const page = (msg) =>
 const sbBase = (env) => String(env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const sbHeaders = (key) => ({ apikey: key, ...(key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` }) });
 
+// المخزن الخاص لملفات الكتب (غير عام): رفع، ورابط مؤقت موقّع بعد التحقق من الحق
+export async function uploadPrivate(env, path, body, type) {
+  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const r = await fetch(`${sbBase(env)}/storage/v1/object/ctcb-lib/${path}`, { method: 'POST', body, headers: { ...sbHeaders(key), 'content-type': type, 'x-upsert': 'true' } });
+  if (!r.ok) throw new Error('upload ' + r.status + ' ' + (await r.text()).slice(0, 200));
+  return path;
+}
+export async function signedUrl(env, path, seconds, download) {
+  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const r = await fetch(`${sbBase(env)}/storage/v1/object/sign/ctcb-lib/${path}`, { method: 'POST', headers: { ...sbHeaders(key), 'content-type': 'application/json' }, body: JSON.stringify({ expiresIn: seconds || 600 }) });
+  if (!r.ok) return null;
+  const j = await r.json().catch(() => ({}));
+  const u = j.signedURL || j.signedUrl; if (!u) return null;
+  const full = `${sbBase(env)}/storage/v1${u.startsWith('/') ? '' : '/'}${u}`;
+  return download ? full + (full.includes('?') ? '&' : '?') + 'download=' + encodeURIComponent(download) : full;
+}
+
 // رفع ملف إلى مخزن الصور العام ctcb وإرجاع رابطه
 export async function upload(env, path, body, type) {
   const key = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
@@ -170,13 +187,15 @@ export const PERMS = {
   members: 'أعضاء الموقع والنشرة البريدية (بيانات شخصية)',
   finance: 'مستحقات المدربين والعروض الفنية والمالية',
   mous: 'مذكرات التفاهم والشراكات',
+  library: 'المكتبة الإلكترونية: الكتب وأسعارها والطلبات والمدفوعات',
+  contests: 'المسابقة الشهرية: الأسئلة والمشاركات واختيار الفائزين',
   reports: 'الإحصائيات والتقارير التشغيلية',
   settings: 'الإعدادات العامة وبنية الموقع والنسخ الاحتياطي وإعدادات البريد',
   staff: 'إدارة المستخدمين والصلاحيات وسجل التدقيق',
 };
 export const ROLES = {
   super: { n: 'مدير الموقع', p: Object.keys(PERMS) },
-  supervisor: { n: 'مشرف المحتوى والتدريب', p: ['content', 'courses', 'certs', 'requests', 'feedback', 'reviews', 'reports'] },
+  supervisor: { n: 'مشرف المحتوى والتدريب', p: ['content', 'courses', 'certs', 'requests', 'feedback', 'reviews', 'reports', 'library', 'contests'] },
   officer: { n: 'موظف الطلبات والمتابعة', p: ['requests', 'feedback', 'reports'] },
 };
 export function permsOf(role, extra) {
