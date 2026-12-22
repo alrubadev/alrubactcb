@@ -77,6 +77,13 @@ tr.on td{background:#f6efd9!important}.selbar{display:flex;flex-wrap:wrap;align-
 .bgprev{margin-top:8px;padding:22px;border-radius:14px;color:#fff;background-size:cover;background-position:center;display:flex;flex-direction:column;gap:4px;min-height:120px;justify-content:center}.bgprev span{color:#f5ad48;font-weight:700;font-size:12px}.bgprev b{font-size:20px}.bgprev small{color:#dbe7e3!important}
 .p3tabs .btn{border-radius:999px}.qcard{display:block}.qcard>div:first-child select{width:auto;min-width:240px}.qcard [data-f=pts]{width:70px}.qcard .img img{width:90px;height:64px}
 .mvb{display:inline-flex;gap:3px;margin-inline-end:6px}.mvb .btn{min-width:32px;padding:4px 6px}tr.moved td{background:#f5ad4826;transition:background 1.5s}
+
+/* الحقول المطلوبة: علامة * حمراء، وتظليل بني خفيف للحقل الناقص، ورسالة الخطأ داخل النافذة */
+.rq{color:#c62828;font-weight:700;margin-inline-start:4px}
+.f.miss input:not([type=checkbox]):not([type=file]),.f.miss textarea,.f.miss select,.f.miss .chk,.f.miss .rows{background:#f4e6d6!important;border-color:#a8703f!important;box-shadow:0 0 0 2px #a8703f33}
+.f.miss>label{color:#8a5428}
+.derr{margin:0;padding:10px 16px;background:#fbeee6;color:#9a3b12;border-top:1px solid #e8c9b4;font-size:14px;font-weight:600}
+dialog #toast{position:fixed;z-index:1000}
 </style>
 </head>
 <body>
@@ -119,7 +126,7 @@ tr.on td{background:#f6efd9!important}.selbar{display:flex;flex-wrap:wrap;align-
 (()=>{
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=(m,bad)=>{const t=$('toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2600)};
+const toast=(m,bad)=>{let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status')}const dl=[...document.querySelectorAll('dialog[open]')].pop();(dl||document.body).appendChild(t);t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',bad?6000:2600)};
 let CFG=null,S=null,DEF=null,DATA={},UPD={},META={};
 
 /* ---------- الدخول ---------- */
@@ -187,7 +194,7 @@ document.addEventListener('change',async e=>{const z=e.target.closest('[data-zh]
 
 /* ---------- محرر عام ---------- */
 let F={};
-function fld(f,v){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}</label>`;const hint=f.h?`<small>${esc(f.h)}</small>`:'';const w=f.w||['pair','pairarea','pairs','blocks','chk','images','area'].includes(f.t)?' w':'';
+function fld(f,v){const id='f_'+f.k;const L=`<label for="${id}">${esc(f.l)}${f.req?'<span class="rq" title="حقل مطلوب">*</span>':''}</label>`;const hint=f.h?`<small>${esc(f.h)}</small>`:'';const w=f.w||['pair','pairarea','pairs','blocks','chk','images','area'].includes(f.t)?' w':'';
   switch(f.t){
     case 'pair':return `<div class="f w" data-trf="${f.k}">${L}<div class="pair"><input id="${id}" data-k="${f.k}" data-i="0" placeholder="بالعربية" value="${esc(v?.[0])}"><input data-k="${f.k}" data-i="1" dir="ltr" placeholder="English" value="${esc(v?.[1])}"></div>${trUI(f.k,v,false)}${hint}</div>`;
     case 'pairarea':return `<div class="f w" data-trf="${f.k}">${L}<div class="pair"><textarea id="${id}" data-k="${f.k}" data-i="0" rows="${f.r||4}" placeholder="بالعربية">${esc(v?.[0])}</textarea><textarea data-k="${f.k}" data-i="1" dir="ltr" rows="${f.r||4}" placeholder="English">${esc(v?.[1])}</textarea></div>${trUI(f.k,v,true)}${hint}</div>`;
@@ -226,12 +233,20 @@ function readForm(box,fields){const o={};for(const f of fields){if(f.t==='sep')c
   else{const v=box.querySelector(`[data-k="${f.k}"]`).value.trim();o[f.k]=f.t==='num'?(v===''?'':Number(v)):v}
  }return o}
 
+const isEmptyV=(f,v)=>v===undefined||v===null||(typeof v==='string'&&!v.trim())||(Array.isArray(v)&&(['pair','pairarea'].includes(f.t)?!String(v[0]||'').trim():v.length===0));
+const fWrap=(box,k)=>{const el=box.querySelector(`[data-k="${k}"],[data-list="${k}"]`);return el&&el.closest('.f')};
 function editor(title,fields,val,onSave,onDelete){
-  const d=$('dlg');d.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button class="btn sm o" type="button" data-x>إغلاق ✕</button></div><form><div class="db">${fields.map(f=>fld(f,val[f.k])).join('')}</div><div class="df"><button class="btn" type="submit">حفظ ونشر</button><button class="btn gh" type="button" data-x>إلغاء</button>${onDelete?`<span style="flex:1"></span><button class="btn red" type="button" data-rm>${esc(onDelete.label||'حذف')}</button>`:''}</div></form>`;
+  const d=$('dlg');d.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button class="btn sm o" type="button" data-x>إغلاق ✕</button></div><form><div class="db">${fields.map(f=>fld(f,val[f.k])).join('')}</div><p class="derr" role="alert" hidden></p><div class="df"><button class="btn" type="submit">حفظ ونشر</button><button class="btn gh" type="button" data-x>إلغاء</button>${onDelete?`<span style="flex:1"></span><button class="btn red" type="button" data-rm>${esc(onDelete.label||'حذف')}</button>`:''}</div></form>`;
   const box=d.querySelector('form');
   d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>d.close());
   if(onDelete)d.querySelector('[data-rm]').onclick=async()=>{if(!confirm(onDelete.confirm||'تأكيد الحذف؟'))return;try{await onDelete.fn();d.close()}catch(e){toast('تعذّر: '+e.message,1)}};
-  box.onsubmit=async e=>{e.preventDefault();const b=box.querySelector('[type=submit]');b.disabled=true;try{await onSave(readForm(box,fields));d.close()}catch(err){toast('تعذّر الحفظ: '+err.message,1)}finally{b.disabled=false}};
+  box.onsubmit=async e=>{e.preventDefault();const b=box.querySelector('[type=submit]'),er=box.querySelector('.derr');er.hidden=true;box.querySelectorAll('.f.miss').forEach(x=>x.classList.remove('miss'));
+    const o=readForm(box,fields),miss=fields.filter(f=>f.req&&f.k&&(typeof f.req!=='function'||f.req(o))&&isEmptyV(f,o[f.k]));
+    if(miss.length){miss.forEach(f=>fWrap(box,f.k)?.classList.add('miss'));er.textContent='أكمل الحقول المطلوبة المظللة: '+miss.map(f=>f.l).join('، ');er.hidden=false;const w=fWrap(box,miss[0].k);if(w){w.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>w.querySelector('input:not([type=hidden]):not([type=file]),textarea,select')?.focus({preventScroll:true}),350)}return}
+    b.disabled=true;try{await onSave(o);d.close()}catch(err){const m=String(err.message||err);er.textContent='تعذّر الحفظ: '+m;er.hidden=false;
+      const hit=fields.filter(f=>f.k&&f.l&&f.t!=='sep'&&(m.includes(f.l)||m.includes(String(f.l).split(' (')[0])));hit.forEach(f=>fWrap(box,f.k)?.classList.add('miss'));
+      (hit.length?fWrap(box,hit[0].k):er).scrollIntoView({behavior:'smooth',block:'center'});toast('تعذّر الحفظ: '+m,1)}finally{b.disabled=false}};
+  box.addEventListener('input',e=>{const w=e.target.closest('.f.miss');if(w)w.classList.remove('miss')});box.addEventListener('change',e=>{const w=e.target.closest('.f.miss');if(w)w.classList.remove('miss')});
   box.addEventListener('click',e=>{const r=e.target.closest('.row');
     if(e.target.matches('[data-del1]'))r.remove();
     else if(e.target.matches('[data-up1]')&&r.previousElementSibling)r.parentNode.insertBefore(r,r.previousElementSibling);
@@ -375,7 +390,7 @@ const MODES=()=>Object.entries(META.MODES).map(([k,v])=>[k,v[0]]);
 V.events=async()=>listView({title:'الدورات القادمة',key:'E',note:'يظهر في الموقع أقرب 3 دورات قادمة ظاهرة (يمكن تغيير العدد من الإعدادات). أيقونة العين تُخفي الدورة من الموقع أو تُظهرها دون حذفها، وأيقونة السلة تحذفها نهائياً.',newTitle:'دورة جديدة',hideIdx:5,rowDel:1,
   sort:([a],[b])=>(a[1]*1e4+a[2]*100+a[3])-(b[1]*1e4+b[2]*100+b[3]),
   cols:[['التاريخ',x=>+x[1]>=9999?`<b style="color:#b3412e${x[5]?';opacity:.45':''}">قريباً</b>`:`<span dir="ltr"${x[5]?' style="opacity:.45"':''}>${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}</span>`],['الحالة',x=>x[5]?'<span class="pill" style="background:#eee;color:#777">مخفية</span>':+x[1]>=9999?'<span class="pill" style="background:#fdf0e6;color:#b3412e">ظاهرة: قريباً</span>':(new Date(x[1],x[2]-1,x[3])<today0()?'<span class="pill" style="background:#fdecea;color:#a33">انتهت</span>':'<span class="pill" style="background:#e6f4ec;color:#1f6b45">ظاهرة</span>')],['البرنامج',x=>esc(progName(x[0]))],['الطريقة',x=>esc((META.MODES[x[4]]||[''])[0])]],
-  fields:[{k:'p',l:'البرنامج',t:'select',o:()=>progOpts(),w:1},{k:'when',l:'موعد الدورة',t:'select',o:()=>[['date','تاريخ محدد'],['soon','قريباً (لم يُحدَّد التاريخ بعد)']],h:'«قريباً» تظهر في الموقع مكان التاريخ وتومض للفت الانتباه، وتأتي بعد الدورات المؤرخة. عند تحديد الموعد غيّرها إلى «تاريخ محدد»'},{k:'date',l:'تاريخ البدء',t:'date',h:'مطلوب عند اختيار «تاريخ محدد»'},{k:'mode',l:'طريقة التنفيذ',t:'select',o:MODES}],
+  fields:[{k:'p',req:1,l:'البرنامج',t:'select',o:()=>progOpts(),w:1},{k:'when',l:'موعد الدورة',t:'select',o:()=>[['date','تاريخ محدد'],['soon','قريباً (لم يُحدَّد التاريخ بعد)']],h:'«قريباً» تظهر في الموقع مكان التاريخ وتومض للفت الانتباه، وتأتي بعد الدورات المؤرخة. عند تحديد الموعد غيّرها إلى «تاريخ محدد»'},{k:'date',req:o=>o.when!=='soon',l:'تاريخ البدء',t:'date',h:'مطلوب عند اختيار «تاريخ محدد»'},{k:'mode',l:'طريقة التنفيذ',t:'select',o:MODES}],
   blank:()=>({p:'',when:'date',date:'',mode:'h'}),toObj:x=>+x[1]>=9999?{p:String(x[0]),when:'soon',date:'',mode:x[4]}:({p:String(x[0]),when:'date',date:`${x[1]}-${String(x[2]).padStart(2,'0')}-${String(x[3]).padStart(2,'0')}`,mode:x[4]}),
   fromObj:(o,i)=>{if(o.p==='')return false;if(o.when!=='soon'&&!o.date)throw new Error('أدخل تاريخ البدء، أو اختر «قريباً»');const [y,m,d]=o.when==='soon'?[9999,12,31]:o.date.split('-').map(Number);const r=[+o.p,y,m,d,o.mode];if(i!==undefined&&DATA.E[i]&&DATA.E[i][5])r[5]=1;return r}});
 const today0=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
@@ -655,7 +670,7 @@ V.quotes=async()=>listView({title:'مقولة الأسبوع',key:'QUOTES',note:
 
 /* الكورسات المسجلة */
 V.courses=async()=>{let {items}=await api('courses');
-  const fields=[{k:'t',l:'عنوان الكورس',t:'pair'},{k:'d',l:'وصف الكورس',t:'pairarea',r:3},{k:'img',l:'صورة الكورس',t:'image',folder:'courses',h:'اتركها فارغة لاستخدام صورة البرنامج المرتبط'},
+  const fields=[{k:'t',req:1,l:'عنوان الكورس',t:'pair'},{k:'d',l:'وصف الكورس',t:'pairarea',r:3},{k:'img',l:'صورة الكورس',t:'image',folder:'courses',h:'اتركها فارغة لاستخدام صورة البرنامج المرتبط'},
     {k:'tr',l:'المدرب',t:'select',o:trOpts,empty:'— بدون —'},{k:'p',l:'البرنامج المرتبط',t:'select',o:()=>progOpts(1),empty:'— بدون —'},{k:'dur',l:'المدة الإجمالية (اختياري)',t:'pair',h:'مثل: 6 ساعات / 6 hours'},
     {k:'lessons',l:'الدروس والملفات',t:'lessons',h:'للفيديو: رابط يوتيوب «غير مُدرج» (Unlisted) أو فيميو أو جوجل درايف، أو ارفع ملف MP4 حتى 50 ميجابايت. للملفات: ارفع PDF. الروابط لا تظهر إلا لمن أدخل كوداً صحيحاً.'},
     {k:'published',l:'منشور على الموقع',t:'check'},{k:'sort',l:'الترتيب',t:'num',h:'الأصغر يظهر أولاً'},{k:'id',l:'اسم الرابط',t:'text',dir:'ltr',h:'بالإنجليزية بلا مسافات؛ يُنشأ تلقائياً إن تركته فارغاً'}];
@@ -1021,7 +1036,7 @@ V.dues=async()=>{DATA.DUES=DATA.DUES&&typeof DATA.DUES==='object'?DATA.DUES:{};i
     {k:'s1',l:'المدرب والبرنامج',t:'sep'},
     {k:'tr',l:'المدرب',t:'select',o:trOpts,empty:'— مدرب غير مدرج في الموقع —'},
     {k:'trn',l:'اسم المدرب (إن لم يكن في القائمة)',t:'text'},
-    {k:'prog',l:'اسم الدورة أو الكورس',t:'text',w:1},
+    {k:'prog',req:1,l:'اسم الدورة أو الكورس',t:'text',w:1},
     {k:'kind',l:'نوع البرنامج',t:'select',o:()=>Object.entries(DUEK)},
     {k:'d1',l:'من تاريخ',t:'date',h:'للكورس المسجل: بداية فترة المبيعات'},{k:'d2',l:'إلى تاريخ',t:'date'},
     {k:'s2',l:'المتدربون والإيراد',t:'sep',h:'المبالغ بعملة واحدة، والعملة تُضبط من «الإعدادات» في هذه الصفحة.'},
@@ -1269,8 +1284,8 @@ V.webprops=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PR
     {k:'s0',l:'لغة الخطاب والبيانات الأساسية',t:'sep',h:'اختر اللغة أولاً؛ تأتي النصوص جاهزة بلغة الخطاب، وعدّل ما يناسب مشروع العميل.'},
     {k:'lang',l:'لغة الخطاب',t:'select',o:()=>[['ar','العربية'],['en','English']]},
     {k:'ref',l:'الرقم المرجعي',t:'text',dir:'ltr'},{k:'date',l:'تاريخ الخطاب',t:'date'},
-    {k:'org',l:'اسم الشركة (العميل)',t:'text'},{k:'att',l:'عناية (اختياري)',t:'text',h:'الاسم والمنصب'},
-    {k:'title',l:'اسم المشروع كما يظهر في الخطاب',t:'text',w:1,h:'مثل: الموقع الإلكتروني لشركة …'},{k:'subj',l:'موضوع الخطاب (اختياري)',t:'text',w:1,h:'اتركه فارغاً ليُكتب تلقائياً'},
+    {k:'org',req:1,l:'اسم الشركة (العميل)',t:'text'},{k:'att',l:'عناية (اختياري)',t:'text',h:'الاسم والمنصب'},
+    {k:'title',req:1,l:'اسم المشروع كما يظهر في الخطاب',t:'text',w:1,h:'مثل: الموقع الإلكتروني لشركة …'},{k:'subj',l:'موضوع الخطاب (اختياري)',t:'text',w:1,h:'اتركه فارغاً ليُكتب تلقائياً'},
     {k:'s1',l:'المشروع ونطاق العمل',t:'sep'},
     {k:'intro',l:'نبذة عن المشروع',t:'area',r:3},{k:'goals',l:'أهداف الموقع (هدف في كل سطر)',t:'area',r:4},
     {k:'pages',l:'الصفحات والأقسام (سطر لكل صفحة)',t:'area',r:5},{k:'feat',l:'المزايا والوظائف (سطر لكل ميزة)',t:'area',r:6},
@@ -1380,10 +1395,10 @@ V.props=async()=>{DATA.PROPS=DATA.PROPS&&typeof DATA.PROPS==='object'?DATA.PROPS
     {k:'s0',l:'لغة الخطاب والبيانات الأساسية',t:'sep',h:'اختر اللغة أولاً؛ عند اختيار البرنامج تُعبّأ تفاصيله بلغة الخطاب، ويمكنك تعديل أي نص بعدها.'},
     {k:'lang',l:'لغة الخطاب',t:'select',o:()=>[['ar','العربية'],['en','English']]},
     {k:'ref',l:'الرقم المرجعي',t:'text',dir:'ltr'},{k:'date',l:'تاريخ الخطاب',t:'date'},
-    {k:'org',l:'الجهة الموجّه إليها الخطاب',t:'text',h:'مثل: شركة … أو وزارة …'},{k:'att',l:'عناية (اختياري)',t:'text',h:'الاسم والمنصب، مثل: مدير إدارة الموارد البشرية'},
+    {k:'org',req:1,l:'الجهة الموجّه إليها الخطاب',t:'text',h:'مثل: شركة … أو وزارة …'},{k:'att',l:'عناية (اختياري)',t:'text',h:'الاسم والمنصب، مثل: مدير إدارة الموارد البشرية'},
     {k:'s1',l:'البرنامج',t:'sep'},
     {k:'prog',l:'اختر البرنامج من قائمة برامج المركز',t:'select',o:()=>progOpts(1),empty:'— برنامج خاص (اكتب تفاصيله) —'},
-    {k:'title',l:'اسم البرنامج كما يظهر في الخطاب',t:'text',w:1},{k:'subj',l:'موضوع الخطاب (اختياري)',t:'text',w:1,h:'اتركه فارغاً ليُكتب تلقائياً: عرض فني لتنفيذ برنامج «…»'},
+    {k:'title',req:1,l:'اسم البرنامج كما يظهر في الخطاب',t:'text',w:1},{k:'subj',l:'موضوع الخطاب (اختياري)',t:'text',w:1,h:'اتركه فارغاً ليُكتب تلقائياً: عرض فني لتنفيذ برنامج «…»'},
     {k:'intro',l:'نبذة عن البرنامج',t:'area',r:3},{k:'aud',l:'الفئة المستهدفة',t:'area',r:2},
     {k:'obj',l:'أهداف البرنامج (هدف في كل سطر)',t:'area',r:4},{k:'ax',l:'محاور البرنامج (محور في كل سطر)',t:'area',r:5},{k:'out',l:'المخرجات المتوقعة (سطر لكل مخرج)',t:'area',r:4},
     {k:'s2',l:'بيانات التنفيذ',t:'sep'},
@@ -1608,7 +1623,7 @@ function schAdd(S,DSC){if(!S||typeof S!=='object')return false;S.items=Array.isA
     S.mig.push(a.mig);ch=true}return ch}
 V.sch=async()=>{const S=DATA.SCH;S.items=S.items||[];
   const LV=[['ba','بكالوريوس'],['ma','ماجستير'],['mp','ماجستير ودكتوراه'],['phd','دكتوراه'],['short','برامج ودورات قصيرة'],['other','أخرى']],FU=[['full','تمويل كامل'],['part','تمويل جزئي'],['self','على النفقة الخاصة']];
-  const fields=[{k:'t',l:'اسم المنحة',t:'pair'},{k:'c',l:'الدولة',t:'pair'},{k:'city',l:'المدينة (اختياري)',t:'pair'},{k:'ab',l:'اختصار الجامعة على الغلاف',t:'text',dir:'ltr',h:'مثل BIT أو FUDAN. يظهر غلاف ملوّن بالاختصار إن لم تضع صورة'},{k:'lv',l:'الدرجة',t:'select',o:()=>LV},{k:'fu',l:'التمويل',t:'select',o:()=>FU},{k:'dl',l:'آخر موعد للتقديم',t:'date'},{k:'d',l:'وصف مختصر (الشروط والمزايا)',t:'pairarea',r:3},{k:'k',l:'الشروط والمزايا وطريقة التقديم (نقاط)',t:'pairs',h:'تظهر داخل البطاقة في قائمة قابلة للفتح'},{k:'link',l:'رابط التقديم الرسمي',t:'text',dir:'ltr',h:'يفتح في نافذة جديدة'},{k:'img',l:'صورة (اختياري)',t:'image',folder:'sch'},{k:'br',l:'تظهر ضمن فرع المنح',t:'select',o:()=>[['','تلقائي حسب الدولة'],...S.sc.map(b=>[b.id,b.n[0]])],h:'تظهر المنحة في تبويب «التقديم» داخل فرع الدولة المختارة'}];
+  const fields=[{k:'t',req:1,l:'اسم المنحة',t:'pair'},{k:'c',l:'الدولة',t:'pair'},{k:'city',l:'المدينة (اختياري)',t:'pair'},{k:'ab',l:'اختصار الجامعة على الغلاف',t:'text',dir:'ltr',h:'مثل BIT أو FUDAN. يظهر غلاف ملوّن بالاختصار إن لم تضع صورة'},{k:'lv',l:'الدرجة',t:'select',o:()=>LV},{k:'fu',l:'التمويل',t:'select',o:()=>FU},{k:'dl',l:'آخر موعد للتقديم',t:'date'},{k:'d',l:'وصف مختصر (الشروط والمزايا)',t:'pairarea',r:3},{k:'k',l:'الشروط والمزايا وطريقة التقديم (نقاط)',t:'pairs',h:'تظهر داخل البطاقة في قائمة قابلة للفتح'},{k:'link',l:'رابط التقديم الرسمي',t:'text',dir:'ltr',h:'يفتح في نافذة جديدة'},{k:'img',l:'صورة (اختياري)',t:'image',folder:'sch'},{k:'br',l:'تظهر ضمن فرع المنح',t:'select',o:()=>[['','تلقائي حسب الدولة'],...S.sc.map(b=>[b.id,b.n[0]])],h:'تظهر المنحة في تبويب «التقديم» داخل فرع الدولة المختارة'}];
   const draw=()=>{$('sl').innerHTML=S.items.length?`<div class="tw"><table><thead><tr><th>المنحة</th><th>الدولة</th><th>الدرجة</th><th>آخر موعد</th><th></th></tr></thead><tbody>${S.items.map((x,i)=>`<tr><td><b>${esc(x.t[0])}</b></td><td>${esc((x.c||[''])[0])}</td><td>${esc((LV.find(l=>l[0]===x.lv)||['',''])[1])}</td><td dir="ltr">${esc(x.dl||'—')}</td><td><button class="btn sm" data-ed="${i}">تعديل</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="note">لا توجد منح بعد. اضغط «+ منحة».</p>'};
   const open=i=>{const isNew=i===undefined,x=isNew?{t:['',''],c:['',''],city:['',''],ab:'',lv:'ma',fu:'full',dl:'',d:['',''],k:[],link:'',img:''}:{k:[],city:['',''],ab:'',...S.items[i]};
     editor(isNew?'منحة جديدة':'تعديل منحة',fields,x,async o=>{if(!o.t[0])throw new Error('اسم المنحة مطلوب');if(o.link&&!/^https?:\/\//.test(o.link))throw new Error('الرابط يبدأ بـ https://');
@@ -1655,8 +1670,8 @@ V.lib=async(tab)=>{if(tab==='coupons')return V.coupons();p3Data();const L=DATA.L
     bind();$('lbq').oninput=e=>{q=e.target.value.trim();draw()};$('lbc').onchange=e=>{fc=e.target.value;draw()};$('lbadd').onclick=()=>libEdit();$('lbl').onclick=e=>{const b=e.target.dataset.ed;if(b!==undefined)libEdit(+b)};draw();
     function libEdit(i){const isNew=i===undefined,x=isNew?{t:['',''],au:['',''],slug:'',cat:L.cats[0]?.id||'',sub:'',d:['',''],toc:['',''],cover:'',pages:'',year:'',lang:'ar',isbn:'',pub:['',''],free:true,price:'',access:'',dl:true,st:'pub',feat:false,file:'',added:new Date().toISOString().slice(0,10)}:{toc:['',''],pub:['',''],access:'',dl:true,...clone(L.books[i])};
       const subO=()=>[['','بدون تخصص فرعي'],...L.cats.flatMap(c=>(c.subs||[]).map(s=>[s.id,`${c.n[0]} › ${s.n[0]}`]))];
-      const F=[{k:'t',l:'عنوان الكتاب',t:'pair'},{k:'au',l:'المؤلف',t:'pair'},{k:'cat',l:'القسم',t:'select',o:()=>L.cats.map(c=>[c.id,c.n[0]])},{k:'sub',l:'التخصص الفرعي',t:'select',o:subO,h:'يظهر للأقسام التي لها تخصصات (مثل الكتب الهندسية)'},{k:'slug',l:'الرابط المختصر (إنجليزي)',t:'text',dir:'ltr',h:'يظهر في /library/book/... ويُولَّد من العنوان الإنجليزي إن تركته فارغاً'},{k:'cover',l:'صورة الغلاف',t:'image',folder:'lib',h:'يُفضّل مقاس 3×4 عمودي. بدونها يظهر غلاف ملوّن بعنوان الكتاب'},
-        {t:'sep',l:'الإتاحة والسعر'},{k:'free',l:'كتاب مجاني',t:'check'},{k:'price',l:'السعر (للكتاب المدفوع)',t:'num',h:'بعملة المكتبة المحددة في الإعدادات ('+L.cfg.cur+')'},{k:'access',l:'من يقرأ الكتاب المجاني',t:'select',o:()=>[['','حسب السياسة العامة'],['public','كل الزوار'],['members','الأعضاء المسجلون فقط']]},{k:'dl',l:'السماح بالتحميل (للمجاني، وللمشتري في المدفوع)',t:'check'},
+      const F=[{k:'t',req:1,l:'عنوان الكتاب',t:'pair'},{k:'au',l:'المؤلف',t:'pair'},{k:'cat',l:'القسم',t:'select',o:()=>L.cats.map(c=>[c.id,c.n[0]])},{k:'sub',l:'التخصص الفرعي',t:'select',o:subO,h:'يظهر للأقسام التي لها تخصصات (مثل الكتب الهندسية)'},{k:'slug',l:'الرابط المختصر (إنجليزي)',t:'text',dir:'ltr',h:'يظهر في /library/book/... ويُولَّد من العنوان الإنجليزي إن تركته فارغاً'},{k:'cover',l:'صورة الغلاف',t:'image',folder:'lib',h:'يُفضّل مقاس 3×4 عمودي. بدونها يظهر غلاف ملوّن بعنوان الكتاب'},
+        {t:'sep',l:'الإتاحة والسعر'},{k:'free',l:'كتاب مجاني',t:'check'},{k:'price',req:o=>!o.free,l:'السعر (للكتاب المدفوع)',t:'num',h:'بعملة المكتبة المحددة في الإعدادات ('+L.cfg.cur+')'},{k:'access',l:'من يقرأ الكتاب المجاني',t:'select',o:()=>[['','حسب السياسة العامة'],['public','كل الزوار'],['members','الأعضاء المسجلون فقط']]},{k:'dl',l:'السماح بالتحميل (للمجاني، وللمشتري في المدفوع)',t:'check'},
         {k:'file',l:'ملف الكتاب PDF (مخزن خاص)',t:'text',dir:'ltr',h:'ارفع ملف PDF بالزر تحته. لا يُعرض مساره للزوار'},
         {t:'sep',l:'التفاصيل'},{k:'d',l:'نبذة عن الكتاب',t:'pairarea',r:5},{k:'toc',l:'محتويات الكتاب (اختياري)',t:'pairarea',r:4,h:'كل فصل في سطر، أو فقرات يفصلها سطر فارغ'},{k:'pages',l:'عدد الصفحات',t:'num'},{k:'year',l:'سنة النشر',t:'num'},{k:'lang',l:'اللغة',t:'select',o:()=>[['ar','العربية'],['en','الإنجليزية'],['both','العربية والإنجليزية']]},{k:'isbn',l:'ISBN (اختياري)',t:'text',dir:'ltr'},{k:'pub',l:'الناشر (اختياري)',t:'pair'},{k:'added',l:'تاريخ الإضافة',t:'date'},{k:'feat',l:'كتاب مميز (يظهر أولاً)',t:'check'},{k:'st',l:'الحالة',t:'select',o:()=>[['pub','منشور'],['draft','مسودة (مخفي عن الزوار)']]}];
       editor(isNew?'كتاب جديد':'تعديل: '+x.t[0],F,x,async o=>{if(!o.t[0])throw new Error('عنوان الكتاب مطلوب');if(!o.free&&!(+o.price>0))throw new Error('أدخل سعر الكتاب المدفوع');
@@ -1771,7 +1786,7 @@ V.works=async(tab)=>{p3Data();const W=DATA.WORKS;tab=tab||'items';
     $('wfc').onchange=e=>{fc=e.target.value;draw()};$('wadd').onclick=()=>wEdit();$('wl').onclick=e=>{const b=e.target.dataset.ed;if(b!==undefined)wEdit(+b)};draw();
     function wEdit(i){const isNew=i===undefined,x=isNew?{t:['',''],slug:'',cat:fc||W.cats[0]?.id||'',sum:['',''],d:['',''],img:'',gal:[],linksR:[],filesR:[],date:'',org:['',''],place:['',''],feat:false,sort:0,st:'pub'}:{gal:[],org:['',''],place:['',''],sum:['',''],...clone(W.items[i])};
       x.linksR=(x.links||[]).map(l=>({ar:l[0],en:l[1],url:l[2]}));x.filesR=(x.files||[]).map(l=>({ar:l[0],en:l[1],url:l[2]}));if(x.st==='draft'||x.hide)x.st='draft';
-      const F=[{k:'t',l:'العنوان',t:'pair'},{k:'cat',l:'القسم',t:'select',o:()=>W.cats.map(c=>[c.id,c.n[0]])},{k:'slug',l:'الرابط المختصر (إنجليزي)',t:'text',dir:'ltr',h:'يظهر في /works/item/... ويُولَّد من العنوان الإنجليزي إن تركته فارغاً'},{k:'sum',l:'وصف قصير للبطاقة',t:'pairarea',r:2},{k:'d',l:'الوصف المفصل',t:'pairarea',r:8,h:'افصل الفقرات بسطر فارغ، وابدأ السطر بـ ## ليصبح عنواناً فرعياً'},{k:'img',l:'الصورة الرئيسية',t:'image',folder:'works'},{k:'gal',l:'صور إضافية',t:'images',folder:'works'},
+      const F=[{k:'t',req:1,l:'العنوان',t:'pair'},{k:'cat',l:'القسم',t:'select',o:()=>W.cats.map(c=>[c.id,c.n[0]])},{k:'slug',l:'الرابط المختصر (إنجليزي)',t:'text',dir:'ltr',h:'يظهر في /works/item/... ويُولَّد من العنوان الإنجليزي إن تركته فارغاً'},{k:'sum',l:'وصف قصير للبطاقة',t:'pairarea',r:2},{k:'d',l:'الوصف المفصل',t:'pairarea',r:8,h:'افصل الفقرات بسطر فارغ، وابدأ السطر بـ ## ليصبح عنواناً فرعياً'},{k:'img',l:'الصورة الرئيسية',t:'image',folder:'works'},{k:'gal',l:'صور إضافية',t:'images',folder:'works'},
         {k:'linksR',l:'روابط خارجية',t:'rows',add:'رابط',cols:[{k:'ar',ph:'عنوان الرابط بالعربية'},{k:'en',ph:'Link label'},{k:'url',ph:'https://',w:'1.4fr'}]},{k:'filesR',l:'ملفات ومرفقات (PDF)',t:'rows',add:'ملف',cols:[{k:'ar',ph:'اسم الملف بالعربية'},{k:'en',ph:'File name'},{k:'url',ph:'رابط الملف بعد رفعه',w:'1.4fr'}],h:'ارفع الملف بالزر أدناه فيُضاف سطره تلقائياً'},
         {k:'date',l:'تاريخ الإنجاز',t:'date'},{k:'org',l:'الجهة المرتبطة',t:'pair'},{k:'place',l:'المكان (اختياري)',t:'pair'},{k:'sort',l:'الترتيب (الأصغر أولاً)',t:'num'},{k:'feat',l:'عمل مميز (يظهر أولاً بشارة)',t:'check'},{k:'st',l:'الحالة',t:'select',o:()=>[['pub','منشور'],['draft','مسودة / مخفي']]}];
       editor(isNew?'عمل جديد':'تعديل: '+x.t[0],F,x,async o=>{if(!o.t[0])throw new Error('العنوان مطلوب');const ok=u=>/^https?:\/\//.test(u||'');
@@ -1903,7 +1918,7 @@ V.trportal=async(tab)=>{tab=tab||'edits';
 };
 
 V.schc=async(kind)=>{const S=DATA.SCH,L=S[kind];const isSc=kind==='sc';
-  const base=[{k:'id',l:'رمز مختصر بالإنجليزية (بدون مسافات)',t:'text',dir:'ltr',h:'مثل in أو cn أو my. يُستخدم داخلياً ولا يتكرر'},{k:'n',l:isSc?'اسم الفرع (مثل: المنح الدراسية الهندية)':'اسم التبويب (مثل: الدراسة في ماليزيا)',t:'pair'},{k:'c',l:'اسم الدولة',t:'pair',h:isSc?'تُربط به المنح المضافة بنفس اسم الدولة تلقائياً':'يُملأ به حقل الدولة في نموذج الطلب'},{k:'ab',l:'النص على البطاقة الملوّنة',t:'text',dir:'ltr',h:'مثل CHINA أو MALAYSIA'},{k:'slug',l:'الرابط في الموقع (إنجليزي)',t:'text',dir:'ltr',h:isSc?'مثل china فيصبح الرابط /scholarships/china. اتركه فارغاً للرابط التلقائي':'مثل china فيصبح الرابط /study-abroad/china. اتركه فارغاً للرابط التلقائي'},{k:'img',l:'صورة البطاقة (اختياري)',t:'image',folder:'sch',h:'تظهر على بطاقة الفرع في صفحة البوابة. بدونها تظهر بطاقة ملوّنة بالنص أعلاه'},{k:'on',l:'إظهار في الموقع',t:'check'},{k:'d',l:'تعريف مختصر',t:'pairarea',r:2},{k:'cr',l:'سطر الشراكة أو المصدر (اختياري)',t:'pair',h:'يظهر تحت التعريف في شارة صغيرة، مثل: التفاصيل بالتعاون مع ...'}];
+  const base=[{k:'id',l:'رمز مختصر بالإنجليزية (بدون مسافات)',t:'text',dir:'ltr',h:'مثل in أو cn أو my. يُستخدم داخلياً ولا يتكرر'},{k:'n',req:1,l:isSc?'اسم الفرع (مثل: المنح الدراسية الهندية)':'اسم التبويب (مثل: الدراسة في ماليزيا)',t:'pair'},{k:'c',l:'اسم الدولة',t:'pair',h:isSc?'تُربط به المنح المضافة بنفس اسم الدولة تلقائياً':'يُملأ به حقل الدولة في نموذج الطلب'},{k:'ab',l:'النص على البطاقة الملوّنة',t:'text',dir:'ltr',h:'مثل CHINA أو MALAYSIA'},{k:'slug',l:'الرابط في الموقع (إنجليزي)',t:'text',dir:'ltr',h:isSc?'مثل china فيصبح الرابط /scholarships/china. اتركه فارغاً للرابط التلقائي':'مثل china فيصبح الرابط /study-abroad/china. اتركه فارغاً للرابط التلقائي'},{k:'img',l:'صورة البطاقة (اختياري)',t:'image',folder:'sch',h:'تظهر على بطاقة الفرع في صفحة البوابة. بدونها تظهر بطاقة ملوّنة بالنص أعلاه'},{k:'on',l:'إظهار في الموقع',t:'check'},{k:'d',l:'تعريف مختصر',t:'pairarea',r:2},{k:'cr',l:'سطر الشراكة أو المصدر (اختياري)',t:'pair',h:'يظهر تحت التعريف في شارة صغيرة، مثل: التفاصيل بالتعاون مع ...'}];
   const fields=isSc?[...base,{t:'sep',l:'تبويب: الشروط العامة والمتطلبات'},{k:'cond',l:'الشروط العامة والمتطلبات (نقاط)',t:'pairs'},{t:'sep',l:'تبويب: التقديم'},{k:'apply',l:'خطوات التقديم (نقاط)',t:'pairs',h:'تظهر تحتها المنح المتاحة لهذه الدولة ونموذج طلب المساعدة'},{k:'link',l:'رابط بوابة التقديم الرسمية',t:'text',dir:'ltr'}]
     :[...base,{t:'sep',l:'تبويب: الشروط للدراسة في الدولة'},{k:'cond',l:'الشروط (نقاط)',t:'pairs'},{t:'sep',l:'تبويب: أهم المستندات المطلوبة'},{k:'docs',l:'المستندات (نقاط)',t:'pairs'},{t:'sep',l:'تبويب: الرسوم الدراسية للسنة'},{k:'fees',l:'الرسوم الدراسية (نقاط)',t:'pairs',h:'مثل: البكالوريوس: 2,500 – 5,500 دولار في السنة'},{k:'note',l:'ملاحظة أسفل الرسوم',t:'pairarea',r:2},{t:'sep',l:'تبويب: رسوم التقديم'},{k:'fee',l:'رسوم التقديم (نقاط)',t:'pairs',h:'رسوم الجامعة ورسوم خدمة المركز'},{t:'sep',l:'تبويب: قدّم طلبك'},{k:'applyT',l:'نص يظهر فوق نموذج الطلب (اختياري)',t:'pairarea',r:2},{t:'sep',l:'تبويب إضافي 1 (اختياري)',h:'يظهر قبل «قدّم طلبك» إذا كتبت له عنواناً ونقاطاً. مثل: مواعيد التقديم'},{k:'x1t',l:'عنوان التبويب',t:'pair'},{k:'x1',l:'محتوى التبويب (نقاط)',t:'pairs'},{t:'sep',l:'تبويب إضافي 2 (اختياري)',h:'يظهر قبل «قدّم طلبك» إذا كتبت له عنواناً ونقاطاً. مثل: مواعيد التقديم'},{k:'x2t',l:'عنوان التبويب',t:'pair'},{k:'x2',l:'محتوى التبويب (نقاط)',t:'pairs'},{t:'sep',l:'تبويب إضافي 3 (اختياري)',h:'يظهر قبل «قدّم طلبك» إذا كتبت له عنواناً ونقاطاً. مثل: مواعيد التقديم'},{k:'x3t',l:'عنوان التبويب',t:'pair'},{k:'x3',l:'محتوى التبويب (نقاط)',t:'pairs'}];
   const P2=v=>v&&v[0]?[v[0],v[1]||v[0]]:['',''],PL=a=>(a||[]).filter(x=>x[0]).map(x=>[x[0],x[1]||x[0]]);
@@ -1924,16 +1939,16 @@ V.schc=async(kind)=>{const S=DATA.SCH,L=S[kind];const isSc=kind==='sc';
 const P2=v=>v&&v[0]?[v[0],v[1]||v[0]]:['',''];
 V.partners=async()=>listView({title:'شركاء النجاح',key:'PARTNERS',note:'شعارات تظهر في شريط متحرك بالصفحة الرئيسية. يُفضّل شعار بخلفية بيضاء أو شفافة (PNG أو WebP). أيقونة العين تُخفي الشعار دون حذفه.',newTitle:'شريك جديد',hideIdx:'off',rowDel:1,
   cols:[['الشعار',x=>x.img?`<img src="${esc(x.img.startsWith('http')?x.img:'/'+x.img)}" style="height:34px;max-width:90px;object-fit:contain">`:''],['الاسم',x=>`<b${x.off?' style="opacity:.45"':''}>${esc(x.n[0])}</b>`]],
-  fields:[{k:'n',l:'اسم الجهة',t:'pair'},{k:'img',l:'الشعار',t:'image',folder:'partners'}],
+  fields:[{k:'n',req:1,l:'اسم الجهة',t:'pair'},{k:'img',req:1,l:'الشعار',t:'image',folder:'partners'}],
   blank:()=>({n:['',''],img:''}),toObj:x=>({n:x.n,img:x.img}),fromObj:(o,i)=>{if(!o.n[0]||!o.img)return false;const r={n:P2(o.n),img:o.img};if(i!==undefined&&DATA.PARTNERS[i]&&DATA.PARTNERS[i].off)r.off=1;return r}});
 V.stories=async()=>listView({title:'قصص النجاح',key:'STORIES',note:'قصص حقيقية لمتدربين بموافقتهم: كلمة المتدرب واسمه ووظيفته الحالية والبرنامج. يظهر القسم في الموقع عند إضافة أول قصة.',newTitle:'قصة جديدة',hideIdx:'off',rowDel:1,
   cols:[['المتدرب',x=>`<b${x.off?' style="opacity:.45"':''}>${esc(x.n[0])}</b>`],['البرنامج',x=>esc((x.p||[''])[0])]],
-  fields:[{k:'n',l:'اسم المتدرب',t:'pair'},{k:'r',l:'وظيفته وجهة عمله الآن',t:'pair'},{k:'p',l:'البرنامج الذي حضره',t:'pair'},{k:'q',l:'كلمته عن أثر البرنامج',t:'pairarea',r:4},{k:'img',l:'صورته (اختياري، بموافقته)',t:'image',folder:'stories'}],
+  fields:[{k:'n',req:1,l:'اسم المتدرب',t:'pair'},{k:'r',l:'وظيفته وجهة عمله الآن',t:'pair'},{k:'p',l:'البرنامج الذي حضره',t:'pair'},{k:'q',req:1,l:'كلمته عن أثر البرنامج',t:'pairarea',r:4},{k:'img',l:'صورته (اختياري، بموافقته)',t:'image',folder:'stories'}],
   blank:()=>({n:['',''],r:['',''],p:['',''],q:['',''],img:''}),toObj:x=>({n:x.n,r:x.r||['',''],p:x.p||['',''],q:x.q,img:x.img||''}),
   fromObj:(o,i)=>{if(!o.n[0]||!o.q[0])return false;const r={n:P2(o.n),r:P2(o.r),p:P2(o.p),q:P2(o.q),img:o.img||''};if(i!==undefined&&DATA.STORIES[i]&&DATA.STORIES[i].off)r.off=1;return r}});
 V.faq=async()=>listView({title:'الأسئلة الشائعة',key:'FAQ',note:'تظهر في قسم «الأسئلة الشائعة» أعلى قسم التواصل، بالترتيب نفسه.',newTitle:'سؤال جديد',hideIdx:'off',rowDel:1,
   cols:[['السؤال',x=>`<b${x.off?' style="opacity:.45"':''}>${esc(x.q[0])}</b>`]],
-  fields:[{k:'q',l:'السؤال',t:'pair'},{k:'a',l:'الإجابة',t:'pairarea',r:4}],
+  fields:[{k:'q',req:1,l:'السؤال',t:'pair'},{k:'a',req:1,l:'الإجابة',t:'pairarea',r:4}],
   blank:()=>({q:['',''],a:['','']}),toObj:x=>({q:x.q,a:x.a}),fromObj:(o,i)=>{if(!o.q[0]||!o.a[0])return false;const r={q:P2(o.q),a:P2(o.a)};if(i!==undefined&&DATA.FAQ[i]&&DATA.FAQ[i].off)r.off=1;return r}});
 
 /* التذكيرات التلقائية */
@@ -1957,7 +1972,7 @@ V.backup=async()=>{
   $('bkre').onclick=async()=>{if(!pend||!confirm('سيُستبدل محتوى الموقع الحالي بمحتوى النسخة. متابعة؟'))return;await api('content',{method:'PUT',json:{items:pend.ks.map(k=>({key:k,data:pend.c[k]}))}});await loadAll();toast('تمت الاستعادة ✓')};if(V.backupAuto)V.backupAuto()};
 /* البرامج */
 V.programs=async()=>{const P=DATA.P;
-  const fields=[{k:'ar',l:'اسم البرنامج',t:'pair'},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'level',l:'المستوى',t:'select',o:()=>Object.entries(META.LV).map(([k,v])=>[k,v[0]])},
+  const fields=[{k:'ar',req:1,l:'اسم البرنامج',t:'pair'},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'level',l:'المستوى',t:'select',o:()=>Object.entries(META.LV).map(([k,v])=>[k,v[0]])},
     {k:'days',l:'عدد الأيام',t:'num'},{k:'hh',l:'إجمالي الساعات',t:'num'},{k:'hp',l:'ساعات اليوم',t:'num'},{k:'code',l:'رمز البرنامج',t:'text',dir:'ltr',h:'مثل ARC-MP006'},
     {k:'img',l:'صورة البرنامج',t:'image',folder:'programs',h:'إن تركته فارغاً تُستخدم الصورة الأصلية'},{k:'full',l:'الاسم الكامل في التفاصيل (اختياري)',t:'text'},
     {k:'ax',l:'محاور البرنامج',t:'pairs'},{k:'out',l:'المخرجات',t:'pairs'},
@@ -1993,7 +2008,7 @@ async function trAccSave(raw,o,was){
 V.trainers=async()=>{try{const j=await api('trainers/accounts');TRACC=Object.fromEntries((j.items||[]).map(a=>[a.slug,a]))}catch(e){TRACC={}}return V.trainers0()};
 V.trainers0=async()=>listView({title:'المدربون',key:'T',newTitle:'مدرب جديد',move:1,afterSave:trAccSave,note:'ترتيب هذه القائمة هو ترتيب ظهور المدربين في الموقع: المدربون في أعلاها يظهرون أولاً في قسم المدربين بالواجهة دون أن يحتاج الزائر إلى التحريك. استخدم ⤒ لنقل المدرب إلى أول القائمة، و↑ ↓ لرفعه أو تنزيله درجة.',
   cols:[['',x=>{const s=trPh(x);return s?`<img class="thumb" style="width:40px;height:40px;border-radius:50%;object-fit:cover" src="${esc(s)}" alt="">`:''}],['الاسم',x=>`<b>${esc(x.n[0])}</b><br><span class="note">${esc(x.r?.[0]||'')}</span>`],['القسم',x=>esc((META.TD[x.d]||[''])[0])],['بوابة المدرب',x=>{const a=TRACC[x.s];return a?`<span class="note" dir="ltr">${esc(a.email)}</span><br><span class="note">${a.active===false?'موقوف':a.last_login?'دخل البوابة':a.invited_at?'أُرسلت الدعوة':'بلا دعوة'}</span>`:'<span class="note">—</span>'}]],
-  fields:[{k:'n',l:'الاسم مع اللقب',t:'pair'},{k:'r',l:'الصفة / الوظيفة',t:'pair'},{k:'_em',l:'البريد الإلكتروني (لبوابة المدرب)',t:'text',dir:'ltr',h:'البريد الذي يدخل به المدرب إلى بوابته؛ لا يظهر في الموقع'},{k:'_inv',l:'إضافته إلى حسابات المدربين وإرسال رسالة الدعوة إلى بريده الآن',t:'check',h:'تصله رسالة فيها رابط البوابة؛ يدخل ببريده ويصله رمز الدخول على البريد في كل مرة'},{k:'d',l:'القسم',t:'select',o:()=>Object.entries(META.TD).filter(([k])=>k!=='all').map(([k,v])=>[k,v[0]])},{k:'y',l:'سنوات الخبرة',t:'text',h:'مثل 15+'},
+  fields:[{k:'n',req:1,l:'الاسم مع اللقب',t:'pair'},{k:'r',l:'الصفة / الوظيفة',t:'pair'},{k:'_em',l:'البريد الإلكتروني (لبوابة المدرب)',t:'text',dir:'ltr',h:'البريد الذي يدخل به المدرب إلى بوابته؛ لا يظهر في الموقع'},{k:'_inv',l:'إضافته إلى حسابات المدربين وإرسال رسالة الدعوة إلى بريده الآن',t:'check',h:'تصله رسالة فيها رابط البوابة؛ يدخل ببريده ويصله رمز الدخول على البريد في كل مرة'},{k:'d',l:'القسم',t:'select',o:()=>Object.entries(META.TD).filter(([k])=>k!=='all').map(([k,v])=>[k,v[0]])},{k:'y',l:'سنوات الخبرة',t:'text',h:'مثل 15+'},
     {k:'img',l:'الصورة',t:'image',folder:'trainers',h:'صورة مربعة يُفضَّل. اتركه فارغاً لاستخدام الصورة الحالية'},{k:'sum',l:'نبذة مختصرة',t:'pairarea',r:3},
     {k:'sp',l:'التخصصات',t:'pairs'},{k:'edu',l:'المؤهلات العلمية',t:'pairs'},{k:'job',l:'المناصب والخبرات العملية',t:'pairs'},{k:'ex',l:'مجالات الخبرة',t:'pairs'},{k:'cert',l:'الشهادات المهنية',t:'pairs'},
     {k:'c',l:'البرامج التي يقدمها',t:'chk',o:()=>progOpts()},{k:'s',l:'اسم الرابط',t:'text',dir:'ltr',h:'حتى 16 حرفاً: أحرف إنجليزية صغيرة وأرقام وشرطة؛ يُنشأ تلقائياً من الاسم الإنجليزي إن تركته فارغاً. تغييره لا يغيّر الصورة، والروابط القديمة تتحول للجديد تلقائياً'}],
@@ -2005,8 +2020,8 @@ V.trainers0=async()=>listView({title:'المدربون',key:'T',newTitle:'مدر
 /* المدونة */
 V.posts=async()=>listView({title:'المدونة العلمية',key:'POSTS',newTitle:'مقال جديد',sort:([a],[b])=>String(b.date).localeCompare(String(a.date)),
   cols:[['المقال',x=>`<b>${esc(x.t[0])}</b>`],['التاريخ',x=>esc(x.date)],['المجال',x=>esc((META.C[x.cat]||[''])[0])]],
-  fields:[{k:'t',l:'العنوان',t:'pair'},{k:'x',l:'المقتطف (يظهر في البطاقة)',t:'pairarea',r:2},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'date',l:'تاريخ النشر',t:'date'},{k:'au',l:'كاتب المقال',t:'select',o:()=>[['','فريق تحرير مركز الربى'],...DATA.T.map(y=>[y.s,y.n[0]])],h:'يظهر اسمه أعلى المقال مع رابط لصفحته'},{k:'img',l:'صورة المقال (غلاف)',t:'image',folder:'blog',h:'صورة أفقية 16:9 (مثل 1600×900). تظهر أعلى المقال وفي بطاقته'},
-    {k:'b',l:'محتوى المقال',t:'blocks',h:'أضف فقرات وعناوين فرعية وقوائم؛ لكل منها نص عربي وإنجليزي'},{k:'rel',l:'برامج مرتبطة بالمقال',t:'chk',o:()=>progOpts()},{k:'s',l:'اسم الرابط',t:'text',dir:'ltr',h:'بالإنجليزية بلا مسافات'}],
+  fields:[{k:'t',req:1,l:'العنوان',t:'pair'},{k:'x',l:'المقتطف (يظهر في البطاقة)',t:'pairarea',r:2},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'date',l:'تاريخ النشر',t:'date'},{k:'au',l:'كاتب المقال',t:'select',o:()=>[['','فريق تحرير مركز الربى'],...DATA.T.map(y=>[y.s,y.n[0]])],h:'يظهر اسمه أعلى المقال مع رابط لصفحته'},{k:'img',l:'صورة المقال (غلاف)',t:'image',folder:'blog',h:'صورة أفقية 16:9 (مثل 1600×900). تظهر أعلى المقال وفي بطاقته'},
+    {k:'b',req:1,l:'محتوى المقال',t:'blocks',h:'أضف فقرات وعناوين فرعية وقوائم؛ لكل منها نص عربي وإنجليزي'},{k:'rel',l:'برامج مرتبطة بالمقال',t:'chk',o:()=>progOpts()},{k:'s',l:'اسم الرابط',t:'text',dir:'ltr',h:'بالإنجليزية بلا مسافات'}],
   blank:()=>({img:'',au:'',t:['',''],x:['',''],cat:'proc',date:new Date().toISOString().slice(0,10),b:[],rel:[],s:''}),
   toObj:x=>({...x,rel:(x.rel||[]).map(String)}),
   fromObj:(o,i)=>{if(!o.t[0]||!o.b.length)return false;let s=slugify(o.s)||slugify(o.t[1])||('post-'+Date.now().toString(36));if(DATA.POSTS.some((x,j)=>x.s===s&&j!==i))s+='-'+Date.now().toString(36).slice(-3);
