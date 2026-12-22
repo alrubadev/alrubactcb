@@ -1532,6 +1532,17 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
 @media(max-width:620px){.ct .wrap{grid-template-columns:1fr}.cinfo{grid-template-columns:1fr}}
 @media(max-width:520px){.cinfo{grid-template-columns:1fr}}
 .wa{position:fixed;inset-inline-end:18px;bottom:18px;z-index:30;width:56px;height:56px;border-radius:50%;background:#1fa855;display:grid;place-items:center;box-shadow:0 4px 14px #0004}
+
+/* التذييل المختصر: بلا «من نحن» (موجودة أعلى الصفحة)، ووسائل التواصل والمتابعة في صف واحد قريب من «ابدأ رحلتك» */
+.ctcta{padding:clamp(22px,2.6vw,32px) 0 clamp(16px,1.8vw,22px)!important}
+.ct .wrap{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 36px!important;padding:18px 0 20px!important}
+.ct .wrap>*{padding-inline:0!important;border:0!important}
+.ct .wrap .cth{display:none}
+.ct .cinfo{display:flex!important;flex-wrap:wrap;gap:12px 30px!important;align-items:center}
+.ct .ci2{font-size:14.5px;gap:10px}.ct .ci2 i{width:34px;height:34px}.ct .ci2 b{white-space:nowrap}
+.ct .fol{flex-direction:row!important;align-items:center!important;gap:10px 14px;flex-wrap:wrap}.ct .fol .wch{margin-top:0!important}
+.ct .fol .soc a{width:34px!important;height:34px!important}
+@media(max-width:760px){.ct .wrap{flex-direction:column;align-items:flex-start;gap:14px!important;padding:14px 0 18px!important}.ct .cinfo{display:grid!important;grid-template-columns:1fr;gap:10px!important}.ct .ci2 b{white-space:normal}}
 </style>
 <section class="ct" id="contact" aria-label="contact">
   <img class="ctbg" src="assets/hero-1024.jpg" srcset="assets/hero-1024.jpg 1024w, assets/hero-2048.jpg 2048w" sizes="100vw" width="2048" height="768" alt="" loading="lazy">
@@ -1541,7 +1552,6 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
     <div class="acts"><a class="btn" href="#register"><span class="ar">سجّل الآن</span><span class="en">Register now</span></a><a class="btn ghost" href="https://wa.me/249127128740"><span class="ar">تحدث معنا على واتساب</span><span class="en">Chat on WhatsApp</span></a></div>
   </div>
   <div class="wrap">
-    <div class="ctb"><p class="cth"><span class="ar">من نحن</span><span class="en">About us</span></p><p class="ctd"><span class="ar">مركز تدريبي متخصص في بناء وتطوير الكفاءات، يقدّم برامج احترافية مصممة لرفع الأداء وصناعة التميز المهني، وتمكين الأفراد والمؤسسات من تحقيق الريادة ومواكبة متطلبات سوق العمل المتجددة.</span><span class="en">A training center specialised in building and developing competencies, offering professional programs designed to raise performance and create professional excellence, and to empower individuals and organisations to lead and keep pace with the evolving demands of the job market.</span></p></div>
     <div><p class="cth"><span class="ar">تواصل معنا</span><span class="en">Get in touch</span></p><div class="cinfo">
       <a class="ci2" href="https://wa.me/249127128740"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-phone"/></svg></i><span><b dir="ltr">+249 127 128 740</b></span></a>
       <a class="ci2" href="mailto:info@alrubactcb.com"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-mail"/></svg></i><span><b>info@alrubactcb.com</b></span></a>
