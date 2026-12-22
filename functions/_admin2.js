@@ -153,7 +153,49 @@ export async function mailRoutes(env, admin, route, m, u, body) {
 }
 
 // ===== الترجمة المساعدة =====
+// الأولوية: نموذج ذكاء اصطناعي لغوي (Claude عبر ANTHROPIC_API_KEY، أو نموذج لغوي من Workers AI)، ثم البدائل الآلية القديمة.
+// النموذج اللغوي يفهم السياق: يكتب أسماء الأشخاص بحروف لاتينية بدل ترجمة معانيها، ويستخدم المصطلحات الفنية الصحيحة.
 const LN = { ar: 'arabic', en: 'english', zh: 'chinese' };
+const LNAME = { ar: 'Arabic', en: 'English', zh: 'Simplified Chinese' };
+function trPrompt(texts, from, to, ctx) {
+  return `You translate content for the website and admin of "Al-Ruba Center for Training & Capacity Building" (مركز الربى للتدريب وبناء القدرات), a professional training center in Atbara, Sudan, specialised in mining, mineral processing, gold extraction, occupational safety, management and IT.
+Translate each item of the JSON array below from ${LNAME[from]} to ${LNAME[to]}.${ctx ? `
+The text comes from the form field: "${ctx}".` : ''}
+Rules:
+- Personal names (people, authors, trainers) are NEVER translated by meaning: transliterate them as the person would write their name in ${LNAME[to]} (e.g. سياف مصطفى العوض → Sayaf Mustafa Elawad, محمد → Mohammed, عبد الله → Abdullah). Titles: د. → Dr., م. → Eng., أ.د. → Prof., أ. → Mr./Ms. only if clearly needed.
+- Names of companies, places and products: use their established ${LNAME[to]} names (e.g. عطبرة → Atbara, نهر النيل → River Nile).
+- Use correct professional terminology for mining, metallurgy, mineral processing and safety (e.g. استخلاص الذهب → Gold Extraction, الخامات المستعصية → refractory ores).
+- Keep the meaning, tone and formatting (line breaks, bullet markers, numbers, units, URLs, emails) exactly; do not add explanations, quotes or notes.
+- Titles and headings use Title Case in English.
+Return ONLY a JSON array of strings with exactly ${texts.length} item(s), in the same order.
+
+${JSON.stringify(texts)}`;
+}
+function parseArr(t, n) {
+  const m = String(t || '').match(/\[[\s\S]*\]/); if (!m) return null;
+  try { const a = JSON.parse(m[0]); return Array.isArray(a) && a.length === n ? a.map((x) => String(x ?? '')) : null; } catch (e) { return null; }
+}
+async function trLLM(env, texts, from, to, ctx) {
+  const prompt = trPrompt(texts, from, to, ctx);
+  const key = String(env.ANTHROPIC_API_KEY || '').trim();
+  if (key) {
+    try {
+      const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: env.TRANSLATE_MODEL || 'claude-sonnet-5-5', max_tokens: 8000, temperature: 0, messages: [{ role: 'user', content: prompt }] }) });
+      const j = await r.json().catch(() => null);
+      const a = j && Array.isArray(j.content) ? parseArr(j.content.map((c) => c.text || '').join(''), texts.length) : null;
+      if (a) return { texts: a, engine: 'claude' };
+    } catch (e) { /* ننتقل للبديل */ }
+  }
+  if (env.AI && typeof env.AI.run === 'function') {
+    try {
+      const r = await env.AI.run(env.TRANSLATE_AI_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: 'You are a precise professional translator. Output only what is asked.' }, { role: 'user', content: prompt }], max_tokens: 4000, temperature: 0 });
+      const a = parseArr(r && (r.response ?? r.result?.response), texts.length);
+      if (a) return { texts: a, engine: 'workers-ai-llm' };
+    } catch (e) { /* ننتقل للبديل */ }
+  }
+  return null;
+}
 async function tr1(env, text, from, to) {
   if (!text.trim()) return '';
   if (env.AI && typeof env.AI.run === 'function') {
@@ -174,6 +216,9 @@ async function tr1(env, text, from, to) {
 export async function translate(env, b) {
   const from = LN[b.from] ? b.from : 'ar', to = LN[b.to] ? b.to : 'en';
   const texts = (Array.isArray(b.texts) ? b.texts : [b.text]).slice(0, 40).map((x) => String(x ?? '').slice(0, 4000));
+  const ctx = String(b.ctx || '').replace(/[*\n\r]/g, ' ').trim().slice(0, 120);
+  const ai = await trLLM(env, texts, from, to, ctx);
+  if (ai) return json({ ok: true, texts: ai.texts, engine: ai.engine });
   try {
     const out = [];
     for (const t of texts) {
@@ -182,7 +227,7 @@ export async function translate(env, b) {
       for (const l of lines) tl.push(l.trim() ? await tr1(env, l, from, to) : '');
       out.push(tl.join('\n'));
     }
-    return json({ ok: true, texts: out, engine: env.AI ? 'workers-ai' : 'mymemory' });
+    return json({ ok: true, texts: out, engine: 'basic' });
   } catch (e) { return json({ ok: false, error: 'translate', detail: 'تعذّرت الترجمة الآن، حاول لاحقاً' }, 502); }
 }
 
