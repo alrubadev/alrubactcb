@@ -5,7 +5,7 @@ import { db, json, sha256 } from '../_lib.js';
 // المسار: الحد الأقصى في الساعة لكل جهاز (لطلبات POST/PUT/PATCH/DELETE فقط)
 const LIMITS = [
   ['/api/send', 12], ['/api/feedback', 10], ['/api/reviews', 6], ['/api/library/order', 10], ['/api/contest', 40],
-  ['/api/account', 60], ['/api/lms', 300], ['/api/courses', 30], ['/api/admin-reset', 6], ['/api/track', 900], ['/api/err', 120],
+  ['/api/account', 60], ['/api/lms', 300], ['/api/courses', 30], ['/api/admin-reset', 6], ['/api/track', 900], ['/api/err', 120], ['/api/trainer', 80],
 ];
 const SKIP = ['/api/admin/', '/api/mail-events', '/api/cron/'];
 

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بوابة المدرب | مركز الربى للتدريب وبناء القدرات</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16362d">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14211f;--mut:#4d5d5b;--slate:#16362d;--slate2:#24483b;--gold:#7d6a14;--gold2:#f5ad48;--line:#dbe3e1;--card:#f3f6f5;--ok:#13723a;--warn:#8a5a00;--bad:#b3412e}
+*{box-sizing:border-box}html,body{margin:0}body{font:15.5px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink);background:var(--card)}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.35;margin:0}
+a{color:var(--slate2)}button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid var(--slate);background:var(--slate);color:#fff;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--slate2)}.btn.gh{background:#fff;color:var(--slate);border-color:var(--line)}.btn.gh:hover{border-color:var(--gold2);background:#f5ad4812}.btn.sm{min-height:34px;padding:4px 12px;font-size:13.5px;border-radius:10px}.btn.red{background:#fff;color:var(--bad);border-color:#e7c0b8}
+.btn[disabled]{opacity:.55;cursor:default}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 3px #f5ad4833}
+label.f{display:grid;gap:4px;margin-bottom:12px}label.f>span{font-weight:600;font-size:14px}small.h{color:var(--mut);font-size:12.5px}
+.pairrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px}.pairrow input[dir=ltr]{text-align:left}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px;background:#e9eeec;color:var(--mut);white-space:nowrap}
+.pill.pend{background:#f5ad4830;color:var(--warn)}.pill.ok{background:#1fa85522;color:var(--ok)}.pill.no{background:#b3412e1f;color:var(--bad)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.note{color:var(--mut);font-size:14px;margin:4px 0 12px}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:6px 0 0}
+/* الدخول */
+#login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(240deg,#16362d,#24483b 55%,#7d6a14)}
+#login .box{width:min(420px,100%);background:#fff;border-radius:20px;padding:28px;box-shadow:0 20px 50px #0004}
+#login img{height:46px;display:block;margin-bottom:14px}#login h1{font-size:22px;margin-bottom:6px}
+/* الهيكل */
+#app{display:none;min-height:100dvh}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--slate);color:#fff}
+.top img.lg{height:34px}.top .me{margin-inline-start:auto;display:flex;align-items:center;gap:10px}.top .me img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--gold2);background:#fff}
+.top .me b{font-size:14px}.top .me small{display:block;font-size:12px;opacity:.8}.top button{background:#ffffff1a;border:1px solid #ffffff44;color:#fff;border-radius:10px;padding:6px 12px;cursor:pointer}
+.wrap{display:grid;grid-template-columns:250px 1fr;gap:18px;max-width:1240px;margin:0 auto;padding:18px}
+nav.side{position:sticky;top:74px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+nav.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}
+nav.side a:hover{background:var(--card)}nav.side a[aria-current=page]{background:var(--slate);color:#fff}nav.side a em{margin-inline-start:auto;font-style:normal;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--gold2);color:var(--slate)}
+main h1{font-size:24px;margin:2px 0 4px}main h2{font-size:18px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{display:block;font:700 26px/1.2 "Readex Pro",sans-serif;color:var(--slate)}.stat span{color:var(--mut);font-size:13.5px}
+.pc{display:grid;grid-template-columns:120px 1fr;gap:16px}.pc img{width:120px;height:90px;object-fit:cover;border-radius:12px;background:var(--card)}
+.ev{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.ev span{font-size:13px;padding:3px 10px;border-radius:20px;background:var(--card)}.ev span.soon{background:#b3412e1a;color:var(--bad);font-weight:700}
+.kv{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut)}.kv b{color:var(--ink)}
+ul.ax{margin:6px 0 0;padding-inline-start:20px}ul.ax li{margin:2px 0}
+details summary{cursor:pointer;font-weight:600;color:var(--slate2)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{color:var(--mut);font-weight:600;font-size:13px}
+.msgs{display:flex;flex-direction:column;gap:8px;max-height:460px;overflow:auto;padding:4px}
+.msg{max-width:78%;padding:10px 14px;border-radius:14px;background:var(--card);white-space:pre-wrap}.msg.me{align-self:flex-start;background:#e6efeb}.msg.ad{align-self:flex-end;background:#fdf2df}.msg small{display:block;color:var(--mut);font-size:11.5px;margin-top:4px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}.chk label{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:20px;cursor:pointer;background:#fff}.chk input{width:auto}
+.chk label:has(input:checked){border-color:var(--gold2);background:#f5ad481c}
+.stars{color:#e09a1c;letter-spacing:1px}
+.pendbox{border:1px dashed var(--gold2);background:#f5ad480d;border-radius:12px;padding:10px 14px;margin:8px 0}
+.prev{border:1px solid var(--line);border-radius:16px;overflow:hidden}.prev .ph{display:flex;gap:14px;align-items:center;padding:16px;background:linear-gradient(240deg,#16362d,#24483b);color:#fff}.prev .ph img{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid var(--gold2);background:#fff}.prev .pb{padding:14px 16px}
+.qr{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.qr canvas{border:1px solid var(--line);border-radius:12px;background:#fff}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--slate);color:#fff;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50;max-width:90vw}#toast.on{opacity:1}
+@media(max-width:860px){.wrap{grid-template-columns:1fr;padding:12px}nav.side{position:sticky;top:56px;z-index:10;display:flex;overflow-x:auto;gap:4px;padding:6px;scrollbar-width:none}nav.side a{white-space:nowrap;padding:8px 12px;font-size:13.5px}.top{padding:8px 12px}.top .me b,.top .me small{display:none}.pc{grid-template-columns:1fr}.pc img{width:100%;height:150px}.pairrow{grid-template-columns:1fr}.msg{max-width:92%}}
+</style>
+</head>
+<body>
+<section id="login">
+  <div class="box">
+    <img src="/assets/logo-h.png" alt="مركز الربى للتدريب وبناء القدرات">
+    <h1>بوابة المدرب</h1>
+    <p class="note">للمدربين المعتمدين في مركز الربى. اكتب بريدك المسجّل لدى المركز، وسيصلك رمز دخول.</p>
+    <form id="lf1" novalidate><label class="f"><span>البريد الإلكتروني</span><input id="le" type="email" dir="ltr" autocomplete="email" required></label><button class="btn" type="submit">أرسل رمز الدخول</button><p class="err" id="lerr" aria-live="polite"></p></form>
+    <form id="lf2" novalidate hidden><label class="f"><span>رمز الدخول (6 أرقام)</span><input id="lc" inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code" required></label><button class="btn" type="submit">دخول</button> <button class="btn gh" type="button" id="lback">تغيير البريد</button><p class="err" id="lerr2" aria-live="polite"></p></form>
+    <p class="note" style="margin-top:16px">لست مدرباً؟ <a href="/account">حسابي في الموقع</a> · <a href="/">الصفحة الرئيسية</a></p>
+  </div>
+</section>
+<div id="app">
+  <header class="top"><a href="/"><img class="lg" src="/assets/logo-white.png" alt="مركز الربى"></a><b>بوابة المدرب</b><div class="me"><img id="tph" alt=""><div><b id="tnm"></b><small id="trl"></small></div><button type="button" id="lo">خروج</button></div></header>
+  <div class="wrap"><nav class="side" id="nav" aria-label="أقسام البوابة"></nav><main id="main" tabindex="-1"></main></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let TOK='',D=null,CUR='home';try{TOK=localStorage.getItem('ctcb-ttok')||''}catch(e){}
+const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3200)};
+async function api(path,opt={}){const r=await fetch('/api/trainer/'+path,{method:opt.method||'GET',headers:{'content-type':'application/json',...(TOK?{authorization:'Bearer '+TOK}:{})},body:opt.json?JSON.stringify(opt.json):undefined});let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&path!=='code'&&path!=='verify'){logout();throw new Error('انتهت الجلسة، سجّل الدخول مجدداً')}if(!r.ok||j.ok===false){const e=new Error(j.detail||ERR[j.error]||'تعذّر تنفيذ الطلب');e.code=j.error;throw e}return j}
+const ERR={nouser:'هذا البريد غير مربوط بحساب مدرب مفعّل. تواصل مع إدارة المركز.',wait:'انتظر دقيقة قبل طلب رمز جديد.',mail:'تعذّر إرسال البريد، حاول لاحقاً.',expired:'انتهت صلاحية الرمز، اطلب رمزاً جديداً.',code:'الرمز غير صحيح.',invalid:'تحقق من البيانات المدخلة.',nochange:'لم تغيّر شيئاً عن المنشور حالياً.',forbidden:'غير مسموح.',off:'البوابة قيد التجهيز، حاول لاحقاً.',rate:'طلبات كثيرة خلال وقت قصير، حاول بعد قليل.'};
+const MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fd=s=>{if(!s)return '';const d=new Date(String(s).length<=10?s+'T00:00':s);return isNaN(d)?'':`${d.getDate()} ${MO[d.getMonth()]} ${d.getFullYear()}`};
+const MODE={h:'حضوري',o:'عن بُعد',b:'مدمج'},DAYN={sat:'السبت',sun:'الأحد',mon:'الإثنين',tue:'الثلاثاء',wed:'الأربعاء',thu:'الخميس',fri:'الجمعة'},SLOT={am:'صباحاً',pm:'مساءً',eve:'ليلاً'};
+const CAT={mine:'التعدين والاستكشاف',proc:'معالجة المعادن',safe:'السلامة والصحة المهنية',mgmt:'الإدارة وتقنية المعلومات',lab:'التصميم والمختبرات',res:'البحث العلمي'};
+const ST={pending:['بانتظار الاعتماد','pend'],approved:['معتمد','ok'],rejected:['غير معتمد','no'],withdrawn:['مسحوب','']};
+const stars=n=>`<span class="stars" aria-label="${n} من 5">${'★'.repeat(Math.round(n))}${'☆'.repeat(5-Math.round(n))}</span>`;
+const pend=(kind,target='')=>(D.edits||[]).find(e=>e.kind===kind&&e.target===String(target)&&e.status==='pending');
+const SITE='https://alrubactcb.com';
+/* ---------- الدخول ---------- */
+let LEM='';
+$('lf1').onsubmit=async e=>{e.preventDefault();const em=$('le').value.trim().toLowerCase();$('lerr').textContent='';if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){$('lerr').textContent='اكتب بريداً صحيحاً.';return}
+  const b=e.target.querySelector('button');b.disabled=true;try{await api('code',{method:'POST',json:{email:em}});LEM=em;$('lf1').hidden=true;$('lf2').hidden=false;$('lc').focus()}catch(err){$('lerr').textContent=err.message}b.disabled=false};
+$('lf2').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;$('lerr2').textContent='';
+  try{const r=await api('verify',{method:'POST',json:{email:LEM,code:$('lc').value}});TOK=r.token;try{localStorage.setItem('ctcb-ttok',TOK)}catch(_){}await load()}catch(err){$('lerr2').textContent=err.message}b.disabled=false};
+$('lback').onclick=()=>{$('lf2').hidden=true;$('lf1').hidden=false};
+function logout(){TOK='';D=null;try{localStorage.removeItem('ctcb-ttok')}catch(e){}$('app').style.display='none';$('login').style.display='grid';$('lf2').hidden=true;$('lf1').hidden=false}
+$('lo').onclick=logout;
+/* ---------- التحميل والتنقل ---------- */
+const SECS=[['home','الرئيسية'],['profile','ملفي التعريفي'],['programs','دوراتي المعلنة'],['recorded','كورساتي المسجلة'],['ratings','تقييماتي'],['avail','أوقاتي المتاحة'],['propose','اقتراح برنامج جديد'],['dues','مستحقاتي واتفاقيتي'],['msgs','الرسائل'],['card','بطاقتي التعريفية']];
+async function load(){try{D=await api('me')}catch(err){if(TOK){toast(err.message)}return}
+  $('login').style.display='none';$('app').style.display='block';const t=D.trainer;
+  $('tnm').textContent=t.n[0];$('trl').textContent=(t.r||[])[0]||'';$('tph').src=t.img||`/assets/trainers/${t.s}.jpg`;$('tph').onerror=function(){this.src='/assets/logo-mark.png'};
+  const h=(location.hash||'').slice(1);if(SECS.some(s=>s[0]===h))CUR=h;nav();show(CUR)}
+function nav(){const unread=(D.msgs||[]).filter(m=>m.sender==='admin'&&!m.read_trainer).length,pn=(D.edits||[]).filter(e=>e.status==='pending').length;
+  $('nav').innerHTML=SECS.map(([k,l])=>`<a href="#${k}" data-s="${k}"${CUR===k?' aria-current="page"':''}>${l}${k==='msgs'&&unread?`<em>${unread}</em>`:''}${k==='home'&&pn?`<em>${pn}</em>`:''}</a>`).join('')}
+$('nav').onclick=e=>{const a=e.target.closest('[data-s]');if(!a)return;e.preventDefault();show(a.dataset.s);history.replaceState(null,'','#'+a.dataset.s)};
+function show(k){CUR=k;nav();V[k]();$('main').focus({preventScroll:true});scrollTo({top:0,behavior:'smooth'})}
+const V={};
+const pairRows=(id,L)=>`<div id="${id}">${(L&&L.length?L:[['','']]).map(x=>pairRow(x)).join('')}</div><button type="button" class="btn gh sm" data-addrow="${id}">+ إضافة</button>`;
+const pairRow=x=>`<div class="pairrow"><input value="${esc(x[0])}" placeholder="بالعربية"><input value="${esc(x[1]&&x[1]!==x[0]?x[1]:'')}" dir="ltr" placeholder="In English (optional)"><button type="button" class="btn red sm" data-delrow aria-label="حذف">✕</button></div>`;
+const readRows=id=>[...$(id).querySelectorAll('.pairrow')].map(r=>{const i=r.querySelectorAll('input');return [i[0].value.trim(),i[1].value.trim()||i[0].value.trim()]}).filter(x=>x[0]);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-addrow]');if(a){$(a.dataset.addrow).insertAdjacentHTML('beforeend',pairRow(['','']));$(a.dataset.addrow).lastElementChild.querySelector('input').focus();return}
+  const d=e.target.closest('[data-delrow]');if(d){const box=d.closest('[id]');if(box.querySelectorAll('.pairrow').length>1)d.closest('.pairrow').remove();else d.closest('.pairrow').querySelectorAll('input').forEach(i=>i.value='')}});
+/* الرئيسية */
+V.home=()=>{const P=D.programs,up=P.flatMap(p=>p.events.map(e=>({...e,t:p.t[0]}))).sort((a,b)=>(a.soon?1:0)-(b.soon?1:0)||String(a.d).localeCompare(String(b.d)));
+  const pn=(D.edits||[]).filter(e=>e.status==='pending'),dec=(D.edits||[]).filter(e=>e.status==='approved'||e.status==='rejected').slice(0,5);const unread=(D.msgs||[]).filter(m=>m.sender==='admin'&&!m.read_trainer).length;
+  const KN={profile:'تعديل الملف التعريفي',program:'تعديل محتوى برنامج',avail:'تحديث الأوقات المتاحة',proposal:'اقتراح برنامج جديد'};
+  $('main').innerHTML=`<h1>مرحباً، ${esc(D.trainer.n[0])}</h1><p class="note">هذه بوابتك في مركز الربى. كل تعديل ترسله من هنا يُراجَع ويُعتمد من إدارة الموقع قبل نشره، ويصلك بريد بالنتيجة.</p>
+  <div class="grid"><div class="stat"><b>${P.length}</b><span>برنامج معلن تقدمه</span></div><div class="stat"><b>${up.length}</b><span>موعد قادم</span></div><div class="stat"><b>${P.reduce((s,p)=>s+p.reg.last90,0)}</b><span>طلب تسجيل في دوراتك (آخر 90 يوماً)</span></div><div class="stat"><b>${D.ratings.trainer?D.ratings.trainer.avg:'—'}</b><span>تقييمك العام${D.ratings.trainer?` (${D.ratings.trainer.n} تقييماً)`:''}</span></div><div class="stat"><b>${D.views.d30}</b><span>زيارة لصفحتك (آخر 30 يوماً)</span></div></div>
+  ${unread?`<div class="card pendbox">لديك ${unread} رسالة جديدة من الإدارة. <a href="#msgs" data-s="msgs" onclick="event.preventDefault();show('msgs')">افتح الرسائل</a></div>`:''}
+  <div class="card"><h2>مواعيدك القادمة</h2>${up.length?`<table><tbody>${up.slice(0,8).map(e=>`<tr><td>${e.soon?'<b style="color:var(--bad)">قريباً</b>':esc(fd(e.d))}</td><td>${esc(e.t)}</td><td>${esc(MODE[e.mode]||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="note">لا توجد مواعيد معلنة حالياً.</p>'}</div>
+  <div class="card"><h2>طلباتك</h2>${pn.length?pn.map(e=>`<p><span class="pill pend">بانتظار الاعتماد</span> ${KN[e.kind]} · <small class="h">${esc(fd(e.created_at))}</small></p>`).join(''):'<p class="note">لا توجد طلبات بانتظار الاعتماد.</p>'}${dec.length?`<details><summary>آخر القرارات</summary>${dec.map(e=>`<p><span class="pill ${ST[e.status][1]}">${ST[e.status][0]}</span> ${KN[e.kind]} · <small class="h">${esc(fd(e.decided_at))}</small>${e.note?`<br><small class="h">ملاحظة الإدارة: ${esc(e.note)}</small>`:''}</p>`).join('')}</details>`:''}</div>`};
+/* الملف التعريفي */
+const PF=[['n','الاسم مع اللقب','pair'],['r','الصفة / الوظيفة الحالية','pair'],['y','سنوات الخبرة','text','مثل 15+'],['sum','النبذة','area'],['sp','التخصصات','pairs'],['edu','المؤهلات العلمية','pairs'],['job','المناصب والخبرات العملية','pairs'],['ex','مجالات الخبرة','pairs'],['cert','الشهادات المهنية','pairs'],['li','رابط LinkedIn (اختياري)','url','https://www.linkedin.com/in/...']];
+V.profile=()=>{const t=D.trainer,p=pend('profile'),src={...t,...(p?p.data:{})};
+  const fld=([k,l,ty,ph])=>{const v=src[k];if(ty==='pair')return `<label class="f"><span>${l}</span><input data-k="${k}" data-i="0" value="${esc((v||[])[0])}"><input data-k="${k}" data-i="1" dir="ltr" placeholder="In English" value="${esc((v||[])[1]&&(v||[])[1]!==(v||[])[0]?v[1]:'')}"></label>`;
+    if(ty==='area')return `<label class="f"><span>${l}</span><textarea data-k="${k}" data-i="0" rows="5">${esc((v||[])[0])}</textarea><textarea data-k="${k}" data-i="1" rows="3" dir="ltr" placeholder="In English (optional)">${esc((v||[])[1]&&(v||[])[1]!==(v||[])[0]?v[1]:'')}</textarea></label>`;
+    if(ty==='pairs')return `<div class="f" style="margin-bottom:12px"><span style="font-weight:600;font-size:14px">${l}</span>${pairRows('pf_'+k,v)}</div>`;
+    return `<label class="f"><span>${l}</span><input data-k="${k}" ${ty==='url'?'dir="ltr" type="url"':''} placeholder="${esc(ph||'')}" value="${esc(v||'')}"></label>`};
+  $('main').innerHTML=`<h1>ملفي التعريفي</h1><p class="note">عدّل بياناتك ثم اضغط «إرسال للاعتماد». تبقى صفحتك العامة كما هي حتى تعتمد الإدارة التعديل. الصورة الشخصية والقسم والبرامج التي تقدمها تُحدَّث من الإدارة؛ لتغييرها راسلنا من «الرسائل».</p>
+  ${p?`<div class="pendbox"><b>لديك تعديل بانتظار الاعتماد</b> أُرسل في ${esc(fd(p.created_at))}. القيم أدناه تعرض تعديلك المرسل؛ إن أرسلت مرة أخرى يحل الإرسال الجديد محله. <button class="btn red sm" id="pwd">سحب التعديل</button></div>`:''}
+  <div class="card"><form id="pform">${PF.map(fld).join('')}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="submit">إرسال للاعتماد</button><button class="btn gh" type="button" id="pprev">معاينة صفحتي</button></div><p class="err" id="perr"></p></form></div><div id="pv"></div>`;
+  const read=()=>{const o={};for(const [k,,ty] of PF){if(ty==='pairs'){o[k]=readRows('pf_'+k);continue}const els=[...$('pform').querySelectorAll(`[data-k="${k}"]`)];if(ty==='pair'||ty==='area'){const a=els[0].value.trim(),b=(els[1]&&els[1].value.trim())||a;o[k]=[a,b]}else o[k]=els[0].value.trim()}return o};
+  $('pprev').onclick=()=>{const o=read();$('pv').innerHTML=`<div class="prev card" style="padding:0"><div class="ph"><img src="${esc($('tph').src)}" alt=""><div><h2 style="color:#fff;margin:0">${esc(o.n[0])}</h2><div>${esc(o.r[0])}</div>${o.y?`<small>خبرة ${esc(o.y)} سنة</small>`:''}</div></div><div class="pb"><p>${esc(o.sum[0]).replace(/\n/g,'<br>')}</p>${[['sp','التخصصات'],['edu','المؤهلات العلمية'],['job','المناصب والخبرات العملية'],['ex','مجالات الخبرة'],['cert','الشهادات المهنية']].map(([k,l])=>o[k].length?`<h3 style="font-size:15px;margin-top:10px">${l}</h3><ul class="ax">${o[k].map(x=>`<li>${esc(x[0])}</li>`).join('')}</ul>`:'').join('')}${o.li?`<p><a href="${esc(o.li)}" target="_blank" rel="noopener">LinkedIn ↗</a></p>`:''}</div></div>`;$('pv').scrollIntoView({behavior:'smooth'})};
+  $('pform').onsubmit=async e=>{e.preventDefault();const o=read();if(!o.n[0]){$('perr').textContent='الاسم مطلوب.';return}if(o.li&&!/^https:\/\/([a-z]{2,3}\.)?linkedin\.com\//i.test(o.li)){$('perr').textContent='رابط LinkedIn يبدأ بـ https://www.linkedin.com/';return}
+    const b=e.target.querySelector('[type=submit]');b.disabled=true;$('perr').textContent='';try{await api('edit',{method:'POST',json:{kind:'profile',data:o}});toast('أُرسل التعديل للاعتماد ✓');await reload()}catch(err){$('perr').textContent=err.message}b.disabled=false};
+  if($('pwd'))$('pwd').onclick=()=>withdraw(p.id)};
+async function withdraw(id){if(!confirm('سحب الطلب المرسل؟'))return;try{await api('edit?id='+id,{method:'DELETE'});toast('سُحب الطلب');await reload()}catch(err){toast(err.message)}}
+async function reload(){try{D=await api('me');nav();V[CUR]()}catch(e){}}
+/* الدورات المعلنة */
+V.programs=()=>{const P=D.programs;
+  $('main').innerHTML=`<h1>دوراتي المعلنة</h1><p class="note">البرامج التي تقدمها في الموقع، بمحتواها كما هو معلن ومواعيدها وعدد طلبات التسجيل فيها. أسماء المسجلين وبياناتهم لدى الإدارة فقط. لتحديث محاور برنامج أو مخرجاته اضغط «اقتراح تعديل على المحتوى».</p>
+  ${P.length?P.map(p=>{const pe=pend('program',p.i);return `<div class="card"><div class="pc">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:'<img src="/assets/logo-mark.png" alt="" style="object-fit:contain;padding:14px">'}<div><h2>${esc(p.t[0])}</h2><div class="kv"><span>المجال: <b>${esc(CAT[p.cat]||p.cat)}</b></span><span>المدة: <b>${esc(p.hours)} ساعة</b></span>${p.rating?`<span>التقييم: ${stars(p.rating.avg)} <b>${p.rating.avg}</b> (${p.rating.n})</span>`:''}</div>
+    <div class="ev">${p.events.length?p.events.map(e=>e.soon?`<span class="soon">قريباً</span>`:`<span>${esc(fd(e.d))} · ${esc(MODE[e.mode]||'')}</span>`).join(''):'<span>لا توجد مواعيد قادمة</span>'}</div>
+    <div class="kv"><span>طلبات التسجيل: <b>${p.reg.total}</b></span><span>المؤكدة: <b>${p.reg.confirmed}</b></span><span>آخر 90 يوماً: <b>${p.reg.last90}</b></span></div>
+    <details style="margin-top:8px"><summary>المحتوى المعلن</summary>${p.ax.length?`<h3 style="font-size:15px;margin-top:8px">المحاور</h3><ul class="ax">${p.ax.map(x=>`<li>${esc(x[0])}</li>`).join('')}</ul>`:''}${p.out.length?`<h3 style="font-size:15px;margin-top:8px">المخرجات</h3><ul class="ax">${p.out.map(x=>`<li>${esc(x[0])}</li>`).join('')}</ul>`:''}${!p.ax.length&&!p.out.length?'<p class="note">لم يُضف محتوى تفصيلي بعد.</p>':''}</details>
+    ${pe?`<div class="pendbox">لديك اقتراح تعديل على محتوى هذا البرنامج بانتظار الاعتماد (${esc(fd(pe.created_at))}). <button class="btn red sm" data-wd="${pe.id}">سحب</button></div>`:''}
+    <p style="margin:10px 0 0"><button class="btn gh sm" data-pe="${p.i}">${pe?'تعديل الاقتراح المرسل':'اقتراح تعديل على المحتوى'}</button> <a class="btn gh sm" href="${p.pslug?`${SITE}/program/${esc(p.pslug)}`:SITE+'/programs'}" target="_blank" rel="noopener">صفحة البرنامج ↗</a></p><div id="pe_${p.i}"></div></div></div></div>`}).join(''):'<div class="card"><p class="note">لا توجد برامج مربوطة باسمك بعد. تواصل مع الإدارة لإضافتها.</p></div>'}`;
+  $('main').onclick=async e=>{const w=e.target.closest('[data-wd]');if(w)return withdraw(w.dataset.wd);const b=e.target.closest('[data-pe]');if(!b)return;const p=P.find(x=>x.i===+b.dataset.pe),pe=pend('program',p.i),src=pe?pe.data:p;
+    $('pe_'+p.i).innerHTML=`<form class="card" style="margin-top:10px;background:var(--card)" data-pf="${p.i}"><div class="f" style="margin-bottom:12px"><span style="font-weight:600">المحاور</span>${pairRows('ax_'+p.i,src.ax)}</div><div class="f" style="margin-bottom:12px"><span style="font-weight:600">المخرجات المتوقعة</span>${pairRows('out_'+p.i,src.out)}</div><label class="f"><span>ملاحظة للإدارة (اختياري)</span><textarea name="note" rows="2">${esc(src.note||'')}</textarea></label><button class="btn" type="submit">إرسال للاعتماد</button><p class="err"></p></form>`;
+    $('pe_'+p.i).querySelector('form').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,er=f.querySelector('.err');try{await api('edit',{method:'POST',json:{kind:'program',target:p.i,data:{ax:readRows('ax_'+p.i),out:readRows('out_'+p.i),note:f.note.value}}});toast('أُرسل الاقتراح للاعتماد ✓');await reload()}catch(err){er.textContent=err.message}}}};
+/* الكورسات المسجلة */
+V.recorded=()=>{const R=D.recorded;$('main').innerHTML=`<h1>كورساتي المسجلة</h1><p class="note">الكورسات المسجلة على منصة المركز التي أنت مدربها.</p>${R.length?`<div class="card"><table><thead><tr><th>الكورس</th><th>المشتركون</th><th>أتمّوا</th><th>نسبة الإتمام</th><th>متوسط درجات الاختبارات</th><th>التقييم</th></tr></thead><tbody>${R.map(c=>`<tr><td><b>${esc(c.t[0])}</b>${c.published?'':' <span class="pill">غير منشور</span>'}</td><td>${c.enrolled}</td><td>${c.completed}</td><td>${c.enrolled?Math.round(c.completed/c.enrolled*100)+'%':'—'}</td><td>${c.quizAvg!==null?c.quizAvg+'%':'—'}</td><td>${c.rating?`${stars(c.rating.avg)} ${c.rating.avg} (${c.rating.n})`:'—'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="card"><p class="note">لا توجد كورسات مسجلة باسمك حالياً.</p></div>'}`};
+/* التقييمات */
+V.ratings=()=>{const R=D.ratings,pn=i=>{const p=D.programs.find(x=>'p:'+x.i===i);if(p)return p.t[0];const c=D.recorded.find(x=>'rc:'+x.id===i);return c?c.t[0]:''};
+  $('main').innerHTML=`<h1>تقييماتي</h1><p class="note">تقييمات المتدربين المعتمدة للنشر، دون أسمائهم.</p><div class="grid"><div class="stat"><b>${R.trainer?R.trainer.avg:'—'}</b><span>تقييمك كمدرب${R.trainer?` · ${R.trainer.n} تقييماً`:''}</span></div>${D.programs.filter(p=>p.rating).map(p=>`<div class="stat"><b>${p.rating.avg}</b><span>${esc(p.t[0])} · ${p.rating.n}</span></div>`).join('')}</div>
+  ${R.monthly.length?`<div class="card"><h2>التطور الشهري</h2><table><tbody>${R.monthly.map(m=>`<tr><td dir="ltr" style="text-align:right">${esc(m.m)}</td><td>${stars(m.avg)} ${m.avg}</td><td>${m.n} تقييم</td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="card"><h2>آخر التعليقات</h2>${R.recent.length?R.recent.map(r=>`<div style="border-bottom:1px solid var(--line);padding:8px 0">${stars(r.stars)} <small class="h">${r.kind==='trainer'?'تقييم لك':'تقييم دورة: '+esc(pn(r.target))} · ${esc(fd(r.at))}</small><div>${esc(r.comment)}</div></div>`).join(''):'<p class="note">لا توجد تعليقات بعد.</p>'}</div>`};
+/* الأوقات المتاحة */
+V.avail=()=>{const p=pend('avail'),cur=D.avail,src=p?p.data:(cur||{days:[],slots:[],modes:[]});const box=(name,M,sel)=>`<div class="chk">${Object.entries(M).map(([k,l])=>`<label><input type="checkbox" name="${name}" value="${k}"${(sel||[]).includes(k)?' checked':''}> ${l}</label>`).join('')}</div>`;
+  $('main').innerHTML=`<h1>أوقاتي المتاحة</h1><p class="note">حدد الأيام والفترات التي تستطيع التدريب فيها، لتراعيها الإدارة عند جدولة الدورات. التحديث يُعتمد من الإدارة.</p>
+  ${cur?`<div class="card"><h2>المعتمد حالياً</h2><p>${(cur.days||[]).map(d=>DAYN[d]).join('، ')||'—'} · ${(cur.slots||[]).map(s=>SLOT[s]).join('، ')||'—'} · ${(cur.modes||[]).map(m=>MODE[m]).join('، ')||'—'}${cur.from||cur.to?`<br><small class="h">الفترة: ${esc(fd(cur.from))} – ${esc(fd(cur.to))}</small>`:''}${cur.note?`<br><small class="h">${esc(cur.note)}</small>`:''}</p></div>`:''}
+  ${p?`<div class="pendbox">لديك تحديث بانتظار الاعتماد (${esc(fd(p.created_at))}). <button class="btn red sm" id="awd">سحب</button></div>`:''}
+  <form class="card" id="aform"><div class="f" style="margin-bottom:12px"><span style="font-weight:600">الأيام</span>${box('days',DAYN,src.days)}</div><div class="f" style="margin-bottom:12px"><span style="font-weight:600">الفترات</span>${box('slots',SLOT,src.slots)}</div><div class="f" style="margin-bottom:12px"><span style="font-weight:600">طرق التنفيذ المناسبة</span>${box('modes',MODE,src.modes)}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="f"><span>من تاريخ (اختياري)</span><input type="date" name="from" value="${esc(src.from||'')}"></label><label class="f"><span>إلى تاريخ (اختياري)</span><input type="date" name="to" value="${esc(src.to||'')}"></label></div>
+  <label class="f"><span>ملاحظات (اختياري)</span><textarea name="note" rows="2" placeholder="مثل: غير متاح في رمضان، أو أفضّل الدورات المكثفة في نهاية الأسبوع">${esc(src.note||'')}</textarea></label><button class="btn" type="submit">إرسال للاعتماد</button><p class="err" id="aerr"></p></form>`;
+  if($('awd'))$('awd').onclick=()=>withdraw(p.id);
+  $('aform').onsubmit=async e=>{e.preventDefault();const f=e.target,g=n=>[...f.querySelectorAll(`[name=${n}]:checked`)].map(x=>x.value);try{await api('edit',{method:'POST',json:{kind:'avail',data:{days:g('days'),slots:g('slots'),modes:g('modes'),from:f.from.value,to:f.to.value,note:f.note.value}}});toast('أُرسل التحديث للاعتماد ✓');await reload()}catch(err){$('aerr').textContent=err.message}}};
+/* اقتراح برنامج */
+V.propose=()=>{const L=(D.edits||[]).filter(e=>e.kind==='proposal');
+  $('main').innerHTML=`<h1>اقتراح برنامج جديد</h1><p class="note">اقترح برنامجاً تدريبياً جديداً تقدمه في المركز. يصل الاقتراح للإدارة لدراسته، ويصلك الرد بالبريد.</p>
+  <form class="card" id="xform"><label class="f"><span>عنوان البرنامج</span><input name="t0" required><input name="t1" dir="ltr" placeholder="Program title in English (optional)"></label>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><label class="f"><span>المجال</span><select name="cat">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label><label class="f"><span>عدد الساعات</span><input name="hours" type="number" min="1" max="500"></label><label class="f"><span>طريقة التنفيذ</span><select name="mode"><option value="">—</option>${Object.entries(MODE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div>
+  <label class="f"><span>الفئة المستهدفة</span><textarea name="aud" rows="2"></textarea></label><div class="f" style="margin-bottom:12px"><span style="font-weight:600">المحاور</span>${pairRows('xax',[])}</div><div class="f" style="margin-bottom:12px"><span style="font-weight:600">المخرجات المتوقعة</span>${pairRows('xout',[])}</div>
+  <label class="f"><span>ملاحظات إضافية</span><textarea name="note" rows="2"></textarea></label><button class="btn" type="submit">إرسال الاقتراح</button><p class="err" id="xerr"></p></form>
+  ${L.length?`<div class="card"><h2>اقتراحاتي</h2><table><tbody>${L.map(e=>`<tr><td><b>${esc(e.data.t[0])}</b><br><small class="h">${esc(fd(e.created_at))}</small>${e.note?`<br><small class="h">رد الإدارة: ${esc(e.note)}</small>`:''}</td><td><span class="pill ${ST[e.status][1]}">${ST[e.status][0]}</span></td><td>${e.status==='pending'?`<button class="btn red sm" data-wd="${e.id}">سحب</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+  $('main').onclick=e=>{const w=e.target.closest('[data-wd]');if(w)withdraw(w.dataset.wd)};
+  $('xform').onsubmit=async e=>{e.preventDefault();const f=e.target;const d={t:[f.t0.value.trim(),f.t1.value.trim()],cat:f.cat.value,hours:f.hours.value,mode:f.mode.value,aud:[f.aud.value.trim(),''],ax:readRows('xax'),out:readRows('xout'),note:f.note.value};
+    if(!d.t[0]||!d.ax.length){$('xerr').textContent='اكتب العنوان ومحوراً واحداً على الأقل.';return}try{await api('edit',{method:'POST',json:{kind:'proposal',data:d}});toast('أُرسل الاقتراح ✓');await reload()}catch(err){$('xerr').textContent=err.message}}};
+/* المستحقات والاتفاقية */
+V.dues=()=>{const L=D.dues,cur=L[0]?L[0].cur:'دولار',tot=L.reduce((o,x)=>{o.due+=x.due;o.paid+=x.paid;o.bal+=x.bal;return o},{due:0,paid:0,bal:0}),mny=v=>(Math.round(v*100)/100).toLocaleString('en-US'),ag=D.agreed||{};
+  $('main').innerHTML=`<h1>مستحقاتي واتفاقيتي</h1><p class="note">مستحقاتك كما هي مسجلة لدى إدارة المركز، للعرض فقط. لأي استفسار عنها استخدم «الرسائل».</p>
+  <div class="grid"><div class="stat"><b>${mny(tot.due)}</b><span>إجمالي المستحق (${esc(cur)})</span></div><div class="stat"><b>${mny(tot.paid)}</b><span>المدفوع</span></div><div class="stat"><b>${mny(tot.bal)}</b><span>المتبقي</span></div></div>
+  <div class="card"><h2>تفاصيل المستحقات</h2>${L.length?`<table><thead><tr><th>البرنامج</th><th>الفترة</th><th>المتدربون</th><th>المستحق</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.prog)}</td><td><small>${esc([x.d1,x.d2].filter(Boolean).join(' → '))}</small></td><td>${esc(x.n)}</td><td>${mny(x.due)}</td><td>${mny(x.paid)}</td><td><b>${mny(x.bal)}</b></td></tr>`).join('')}</tbody></table>`:'<p class="note">لا توجد مستحقات مسجلة.</p>'}</div>
+  <div class="card"><h2>اتفاقيتي وسياسة المدربين</h2>${[['agreement','اتفاقية التعاون التدريبي',D.docs.agreement],['policy','السياسة المالية للمدربين',D.docs.policy]].map(([k,l,u])=>`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><b style="flex:1">${l}</b><a class="btn gh sm" href="${esc(u)}" target="_blank" rel="noopener">قراءة الملف ↗</a>${ag[k]?`<span class="pill ok">اطّلعت ووافقت · ${esc(fd(ag[k]))}</span>`:`<button class="btn sm" data-ag="${k}">اطّلعت ووافقت</button>`}</div>`).join('')}</div>`;
+  $('main').onclick=async e=>{const b=e.target.closest('[data-ag]');if(!b)return;if(!confirm('تأكيد أنك اطّلعت على الملف ووافقت عليه؟ يُسجَّل تاريخ موافقتك.'))return;try{const r=await api('agree',{method:'POST',json:{doc:b.dataset.ag}});D.agreed=r.agreed;V.dues();toast('سُجّلت موافقتك ✓')}catch(err){toast(err.message)}}};
+/* الرسائل */
+V.msgs=()=>{const L=D.msgs||[];
+  $('main').innerHTML=`<h1>الرسائل</h1><p class="note">مراسلات بينك وبين إدارة المركز. يصلك بريد عند وصول رد.</p><div class="card"><div class="msgs" id="mlist">${L.length?L.map(m=>`<div class="msg ${m.sender==='trainer'?'me':'ad'}">${esc(m.body)}<small>${m.sender==='trainer'?'أنت':'إدارة المركز'} · ${esc(fd(m.created_at))}</small></div>`).join(''):'<p class="note">لا توجد رسائل بعد.</p>'}</div>
+  <form id="mform" style="margin-top:12px"><label class="f"><span>رسالة جديدة</span><textarea name="b" rows="3" maxlength="3000" required></textarea></label><button class="btn" type="submit">إرسال</button><p class="err" id="merr"></p></form></div>`;
+  const ml=$('mlist');ml.scrollTop=ml.scrollHeight;
+  if(L.some(m=>m.sender==='admin'&&!m.read_trainer)){api('read',{method:'POST'}).then(()=>{L.forEach(m=>m.read_trainer=true);nav()}).catch(()=>{})}
+  $('mform').onsubmit=async e=>{e.preventDefault();const v=e.target.b.value.trim();if(v.length<2)return;const b=e.target.querySelector('button');b.disabled=true;try{await api('msg',{method:'POST',json:{body:v}});toast('أُرسلت الرسالة ✓');await reload()}catch(err){$('merr').textContent=err.message}b.disabled=false}};
+/* البطاقة التعريفية */
+V.card=()=>{const url=`${SITE}/trainer/${D.slug}`;
+  $('main').innerHTML=`<h1>بطاقتي التعريفية</h1><p class="note">رابط صفحتك العامة في الموقع ورمز QR جاهز للمشاركة أو الطباعة على عروضك التقديمية.</p>
+  <div class="card"><div class="qr"><canvas id="qrc" width="220" height="220" aria-label="رمز QR لصفحتي"></canvas><div><p><b>رابط صفحتي:</b><br><a href="${esc(url)}" target="_blank" dir="ltr">${esc(url)}</a></p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gh sm" id="cpy">نسخ الرابط</button><button class="btn gh sm" id="qdl">تنزيل رمز QR</button><a class="btn gh sm" href="https://wa.me/?text=${encodeURIComponent(url)}" target="_blank" rel="noopener">مشاركة عبر واتساب</a></p><p class="kv"><span>زيارات صفحتك: آخر 30 يوماً <b>${D.views.d30}</b></span><span>آخر 90 يوماً <b>${D.views.d90}</b></span></p></div></div></div>`;
+  const draw=()=>{const c=$('qrc'),g=c.getContext('2d'),qr=window.qrcode(0,'M');qr.addData(url);qr.make();const n=qr.getModuleCount(),pad=12,cell=(c.width-2*pad)/n;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#16362d';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(qr.isDark(r,k))g.fillRect(pad+k*cell,pad+r*cell,Math.ceil(cell),Math.ceil(cell))};
+  if(window.qrcode)draw();else{const s=document.createElement('script');s.src='/assets/qrcode.js';s.onload=draw;document.head.appendChild(s)}
+  $('cpy').onclick=()=>navigator.clipboard.writeText(url).then(()=>toast('تم نسخ الرابط ✓')).catch(()=>toast(url));
+  $('qdl').onclick=()=>{const a=document.createElement('a');a.href=$('qrc').toDataURL('image/png');a.download='qr-'+D.slug+'.png';a.click()}};
+if(TOK)load();
+</script>
+</body>
+</html>

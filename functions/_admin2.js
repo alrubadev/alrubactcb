@@ -203,6 +203,13 @@ export async function notifs(env, admin, u) {
     const fb = (await db(env, `ctcb_feedback?created_at=gt.${enc(since)}&select=id,name,subject,kind,created_at&order=created_at.desc&limit=20`).catch(() => [])) || [];
     for (const f of fb) items.push({ t: 'fb', id: f.id, at: f.created_at, title: `مقترح/ملاحظة جديدة: ${f.subject || ''}`, sub: f.name });
   }
+  if (admin.perms.has('content')) {
+    const te = (await db(env, `ctcb_trainer_edits?status=eq.pending&created_at=gt.${enc(since)}&select=id,slug,kind,created_at&limit=20`).catch(() => [])) || [];
+    const KN = { profile: 'تعديل ملف تعريفي', program: 'تعديل محتوى برنامج', avail: 'تحديث أوقات متاحة', proposal: 'اقتراح برنامج جديد' };
+    for (const e of te) items.push({ t: 'tre', id: e.id, at: e.created_at, title: `${KN[e.kind] || 'طلب'} من مدرب بانتظار الاعتماد`, sub: e.slug });
+    const tm = (await db(env, `ctcb_trainer_msgs?sender=eq.trainer&read_admin=eq.false&created_at=gt.${enc(since)}&select=id,slug,body,created_at&limit=20`).catch(() => [])) || [];
+    for (const x of tm) items.push({ t: 'trm', id: x.id, at: x.created_at, title: 'رسالة جديدة من مدرب', sub: `${x.slug}: ${String(x.body).slice(0, 60)}` });
+  }
   if (admin.perms.has('library')) {
     const od = (await db(env, `ctcb_orders?created_at=gt.${enc(since)}&select=id,name,title,amount,currency,created_at&order=created_at.desc&limit=20`).catch(() => [])) || [];
     for (const o of od) items.push({ t: 'ord', id: o.id, at: o.created_at, title: `طلب شراء كتاب بانتظار الاعتماد: ${o.title || ''}`, sub: `${o.name || ''} · ${o.amount} ${o.currency}` });

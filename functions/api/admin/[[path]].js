@@ -6,6 +6,7 @@ import { ordersAdmin, contestsAdmin } from '../../_p3.js';
 import { uploadPrivate } from '../../_lib.js';
 import { list as bkList, make as bkMake, weekly as bkWeekly, fetchOne as bkOne } from '../../_backup.js';
 import { statsRoutes, hourly } from '../../_p4.js';
+import { trainerAdmin } from '../../_trainer.js';
 import { reqReply, staffRoutes, mailRoutes, translate, notifs, feedbackRoutes, REQ_STATUS } from '../../_admin2.js';
 
 const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS', 'COUPONS'];
@@ -15,7 +16,7 @@ const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
 const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -55,6 +56,7 @@ async function handle(ctx, admin, route, body) {
     }
     if (route === 'backups/file' && m === 'GET') { const d = await bkOne(env, q('name')); return d ? json({ ok: true, doc: d }) : json({ ok: false, error: 'not found' }, 404); }
     if (route === 'analytics' || route === 'errors' || route === 'watch') return await statsRoutes(env, admin, route, request, body);
+    if (route.startsWith('trainers/')) return await trainerAdmin(ctx, admin, route, body);
     if (route === 'stats' && m === 'GET') {
       ctx.waitUntil(bkWeekly(env).catch(() => {}));
       ctx.waitUntil(hourly(env).catch(() => {}));
@@ -64,7 +66,9 @@ async function handle(ctx, admin, route, body) {
       const mem = await db(env, 'ctcb_members?select=id,subscribed,verified').catch(() => []);
       const fb = admin.perms.has('feedback') ? await db(env, 'ctcb_feedback?select=id,status').catch(() => []) : [];
       const po = admin.perms.has('library') ? await db(env, 'ctcb_orders?status=eq.pending&select=id').catch(() => []) : [];
-      return json({ ok: true, pendingOrders: (po || []).length, feedback: (fb || []).length, newFeedback: (fb || []).filter((x) => x.status === 'new').length, openRequests: rq.filter((r) => ['new', 'review', 'resp', 'info', 'docs'].includes(r.status || 'new')).length, requests: rq.length, newRequests: rq.filter((r) => ['new', 'resp'].includes(r.status || 'new')).length,
+      const te = admin.perms.has('content') ? await db(env, 'ctcb_trainer_edits?status=eq.pending&select=id').catch(() => []) : [];
+      const tm = admin.perms.has('content') ? await db(env, 'ctcb_trainer_msgs?sender=eq.trainer&read_admin=eq.false&select=id').catch(() => []) : [];
+      return json({ ok: true, pendingOrders: (po || []).length, trainerPending: (te || []).length + (tm || []).length, feedback: (fb || []).length, newFeedback: (fb || []).filter((x) => x.status === 'new').length, openRequests: rq.filter((r) => ['new', 'review', 'resp', 'info', 'docs'].includes(r.status || 'new')).length, requests: rq.length, newRequests: rq.filter((r) => ['new', 'resp'].includes(r.status || 'new')).length,
         reviews: rv.length, pendingReviews: rv.filter((r) => r.status === 'pending').length, certs: ce.length, members: (mem || []).filter((x) => x.verified).length, subscribers: (mem || []).filter((x) => x.verified && x.subscribed).length });
     }
 
