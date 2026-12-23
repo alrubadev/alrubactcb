@@ -9,7 +9,7 @@ import { statsRoutes, hourly } from '../../_p4.js';
 import { trainerAdmin } from '../../_trainer.js';
 import { reqReply, staffRoutes, mailRoutes, translate, notifs, feedbackRoutes, REQ_STATUS } from '../../_admin2.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS', 'COUPONS', 'LIVE'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS', 'COUPONS', 'LIVE', 'PBG'];
 // صلاحية تعديل كل مفتاح من محتوى الموقع
 const KEYPERM = { SET: ['settings'], CERTTPL: ['certs', 'finance'], DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], LIB: ['library'], COUPONS: ['library'] };
 const keyPerm = (k) => KEYPERM[k] || ['content'];
