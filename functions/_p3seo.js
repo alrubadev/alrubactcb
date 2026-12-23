@@ -55,6 +55,7 @@ export async function library(ctx, rest) {
   }
   if (rest.length === 2 && rest[0] === 'book' && ok(rest[1])) {
     const b = books.find((x) => slug(x) === rest[1] || x.id === rest[1]);
+    if (!b) { const n = books.find((x) => (x.al || []).includes(rest[1])); if (n) return Response.redirect(new URL('/library/book/' + slug(n), request.url).toString(), 301); }
     if (!b) return render(env, request, { path: '/library', title: NM, desc: clip(intro), type: 'website', status: 404, body: '<p>الكتاب غير متاح</p>', ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: NM } });
     const title = pair(b.t), au = pair(b.au), desc = clip(`${au ? au + ' — ' : ''}${pair(b.d) || title}`);
     const cur = (LB.cfg && LB.cfg.cur) || 'USD';
