@@ -256,21 +256,20 @@ export function cleanMeta(m) {
   return r;
 }
 
-// ===== ترقيم كتب المكتبة داخل كل قسم (نفس خوارزمية لوحة التحكم) =====
-// رابط الكتاب = اسمه بالإنجليزية + رقمه في قسمه، والرابط القديم يُحفظ في al ليتحول للجديد.
-// يُطبَّق عند القراءة حتى قبل أن تحفظه لوحة التحكم، فتظهر الروابط المرقّمة فور النشر.
+// ===== ترقيم كتب المكتبة (نفس خوارزمية لوحة التحكم) =====
+// رابط الكتاب = اسم التخصص الفرعي (أو القسم) + رقم الكتاب فيه: research-1، mining-2 ...
+// الرابط القديم يُحفظ في al ليتحول للجديد. يُطبَّق عند القراءة حتى قبل أن تحفظه لوحة التحكم.
 const bkSlugify = (s) => String(s || '').toLowerCase().replace(/^(dr|eng|prof|mr|ms)\.?\s+/, '').replace(/[^a-z0-9]+/g, '-').slice(0, 50).replace(/^-+|-+$/g, '');
 export function numberBooks(L) {
   if (!L || !Array.isArray(L.books)) return L;
-  const B = L.books;
-  if (!B.some((b) => b && !(+b.no > 0))) return L;
-  const next = (cat, skip) => 1 + Math.max(0, ...B.filter((b) => b && b !== skip && b.cat === cat).map((b) => +b.no || 0));
-  for (const c of [...new Set(B.map((b) => b && b.cat))]) B.filter((b) => b && b.cat === c).slice().sort((a, b) => ((a.st === 'draft') - (b.st === 'draft')) || String(a.added || '').localeCompare(String(b.added || ''))).forEach((b) => { if (!(+b.no > 0)) b.no = next(c, b); });
+  const B = L.books.filter(Boolean);
+  const grp = (b) => (bkSlugify(b.sub || b.cat || '') || 'book').slice(0, 50);
+  const next = (g, skip) => 1 + Math.max(0, ...B.filter((b) => b !== skip && b.ng === g).map((b) => +b.no || 0));
+  B.slice().sort((a, b) => ((a.st === 'draft') - (b.st === 'draft')) || String(a.added || '').localeCompare(String(b.added || ''))).forEach((b) => { const g = grp(b); if (b.ng !== g || !(+b.no > 0)) { b.no = next(g, b); b.ng = g; } });
   for (const b of B) {
-    if (!b || !b.no) continue; const cur = b.slug || b.id;
-    if (new RegExp('-' + b.no + '(-\\d+)?$').test(cur)) continue;
-    const base = (bkSlugify(b.slug || (b.t || [])[1]) || 'book').slice(0, 60).replace(/-+$/, '') || 'book';
-    let s = `${base}-${b.no}`, k = 2; while (B.some((x) => x !== b && ((x.slug || x.id) === s || (x.al || []).includes(s)))) s = `${base}-${b.no}-${k++}`;
+    const cur = b.slug || b.id;
+    if (new RegExp('^' + b.ng + '-' + b.no + '(-\\d+)?$').test(cur)) continue;
+    let s = `${b.ng}-${b.no}`, k = 2; while (B.some((x) => x !== b && ((x.slug || x.id) === s || (x.al || []).includes(s)))) s = `${b.ng}-${b.no}-${k++}`;
     b.al = [...new Set([...(b.al || []), cur])].filter((x) => x !== s); b.slug = s;
   }
   return L;
