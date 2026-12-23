@@ -32,6 +32,7 @@ export async function loadData(env, request) {
   for (const x of T) { if (!x || x.img || x.ps || !x.n || (D.T || []).some((d) => d && d.s === x.s)) continue; const d = (D.T || []).find((d) => d && d.n && d.n[0] === x.n[0] && d.s !== x.s && !T.some((y) => y && y.s === d.s)); if (d) { x.ps = d.s; x.al = [...new Set([...(x.al || []), d.s])]; } }
   for (let i = T.length - 1; i >= 0; i--) if (T[i] && T[i].h) T.splice(i, 1); // مدرب مخفي من لوحة التحكم
   let POSTS = Array.isArray(C.POSTS) ? C.POSTS.slice() : (Array.isArray(FP) && FP.length ? FP : (D.POSTS || []));
+  POSTS = POSTS.filter((x) => !(x && x.h)); // مقال مخفي من لوحة التحكم
   const DEFP = (Array.isArray(FP) && FP.length ? FP : (D.POSTS || []));
   for (const [o, n] of POST_SWAP) {
     const i = POSTS.findIndex((x) => x && x.s === o), np = DEFP.find((x) => x.s === n);
