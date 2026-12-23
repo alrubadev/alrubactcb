@@ -69,7 +69,7 @@ window.ZH={
 "Sun to Thu, 8 AM to 5 PM": "周日至周四，上午8点至下午5点",
 "Follow us": "关注我们",
 "Our WhatsApp channel": "我们的 WhatsApp 频道",
-"© 2026 Al-Ruba Center for Training &amp; Capacity Building. All rights reserved.": "© 2026 阿鲁巴培训与能力建设中心。保留所有权利。",
+"© 2024 Al-Ruba Center for Training &amp; Capacity Building. All rights reserved.": "© 2024 阿鲁巴培训与能力建设中心。保留所有权利。",
 "Al-Ruba Training Center": "阿鲁巴培训中心",
 "All fields": "全部领域",
 "Mining & Exploration": "采矿与勘探",
