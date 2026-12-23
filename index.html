@@ -3163,7 +3163,7 @@ function schPage(){
      <div class="schtc" role="tabpanel">${cont}</div></div>
      ${others.length?`<h2 class="schsec">${schP==='sc'?t('جهات منح أخرى','Other scholarship branches'):t('دول أخرى','Other countries')}</h2><div class="schct">${others.map(x=>`<a class="chip" href="${H2P(schH(schP,x))}">${esc(t(...x.n))}</a>`).join('')}</div>`:''}`}
   $('bbody').innerHTML=`<article class="schp">${crumbs}${hero}${ports}${body}
-  <h2 class="schsec">${t('كيف نساعدك','How we help')}<small>${schP==='sc'?t('في التقديم على المنح','with scholarship applications'):t('في الدراسة على النفقة الخاصة','with self-funded study')}</small></h2><div class="schhelp">${help.map((h,k)=>`<div><b>${k+1}</b><span>${esc(t(...h))}</span></div>`).join('')}</div>
+  ${(schP==='sc'?SCH.helpScOff:SCH.helpOff)?'':`<h2 class="schsec">${t('كيف نساعدك','How we help')}<small>${schP==='sc'?t('في التقديم على المنح','with scholarship applications'):t('في الدراسة على النفقة الخاصة','with self-funded study')}</small></h2><div class="schhelp">${help.map((h,k)=>`<div><b>${k+1}</b><span>${esc(t(...h))}</span></div>`).join('')}</div>`}
   </article>`;
   PGT=b?t(...b.n):PT[schP][0];
   if($('scform'))acPrefill();return true}
