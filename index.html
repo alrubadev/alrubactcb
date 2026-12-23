@@ -149,10 +149,10 @@ a.schpo{text-decoration:none}
 .lbft i.fr,.lbbadge.fr{background:#1fa85522;color:light-dark(#13723a,#6fd39a)}.lbft i.pd,.lbbadge.pd{background:#f5ad4830;color:light-dark(#8a5a00,#f5ad48)}
 .lbd{display:flex;gap:28px;align-items:flex-start;margin:8px 0 6px}
 .lbdi{flex:1;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.lbdi h1{margin:2px 0 0!important}.lbau{margin:0;color:var(--mut);font-size:16px}
+.lbdi h1{margin:2px 0 0!important;width:100%;max-width:100%}.lbau{margin:0;color:var(--mut);font-size:16px}
 .lbmeta{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0;width:100%}
 .lbmeta div{padding:8px 12px;border-radius:10px;background:var(--card)}.lbmeta dt{font-size:12px;color:var(--mut)}.lbmeta dd{margin:0;font-weight:600;font-size:14.5px}
-.lbact{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.lbact{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 16px}
 .lbact .btn{display:inline-flex;align-items:center;gap:8px}
 .lbnote{font-size:13.5px;color:var(--mut);margin:4px 0 0;line-height:1.7}
 .lbip{font-size:12.5px;color:var(--mut);margin:4px 0 0;padding:8px 12px;border-radius:10px;border-inline-start:3px solid #f5ad48;background:#f5ad480f}
@@ -2923,6 +2923,11 @@ function libFilterBar(){return `<div class="lbbar"><label class="lbsr"><svg view
   return `<p class="lbtot"><span>${t(`${nfmt(B.length)} كتاباً`,`${nfmt(B.length)} books`)}</span><span title="${t('إجمالي مرات القراءة','Total reads')}">${IC_EYE}${t(`${nfmt(r)} قراءة`,`${nfmt(r)} reads`)}</span><span title="${t('إجمالي مرات التحميل','Total downloads')}">${IC_DL}${t(`${nfmt(d)} تحميل`,`${nfmt(d)} downloads`)}</span>${rn?`<span><b style="color:#e09a1c">★</b> ${t(`${ra} متوسط تقييم القراء`,`${ra} average reader rating`)}</span>`:''}</p>`})()}`}
 const libMatch=b=>{if(libF==='free'&&!b.free)return false;if(libF==='paid'&&b.free)return false;if(!libQ)return true;const q=NRM(libQ);return NRM([...(b.t||[]),...(b.au||[]),...(b.d||[]),b.isbn||''].join(' ')).includes(q)};
 function libHero(title,sub){const bg=p3url(LIB.cfg&&LIB.cfg.bg);return `<div class="schhero lbhero${bg?' hasbg':''}"${bg?` style="--bgimg:url('${esc(bg).replace(/'/g,'%27')}')"`:''}><span class="eyb">${t('المكتبة الإلكترونية','E-Library')}</span><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`}
+// عنوان الكتاب في سطر واحد على الشاشات الواسعة: يصغر الخط تدريجياً حتى يتسع (ولا يقل عن 20px)
+function libFitTitle(){const h=document.querySelector('.lbdi h1');if(!h)return;h.style.fontSize='';h.style.whiteSpace='';const run=()=>{if(innerWidth<761){h.style.fontSize='';h.style.whiteSpace='';return}
+  h.style.whiteSpace='nowrap';let fs=parseFloat(getComputedStyle(h).fontSize)||34;while(h.scrollWidth>h.clientWidth+1&&fs>20){fs-=1;h.style.fontSize=fs+'px'}if(h.scrollWidth>h.clientWidth+1)h.style.whiteSpace=''};
+  run();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run)}
+addEventListener('resize',()=>{clearTimeout(libFitTitle.t);libFitTitle.t=setTimeout(libFitTitle,150)});
 function libPage(h){let m;libLoadMine();libRLoad();
   const cats=libCats(),books=libBooks();
   if(h==='#library'){
@@ -2946,7 +2951,7 @@ function libPage(h){let m;libLoadMine();libRLoad();
     const c=cats.find(x=>x.id===b.cat),sub=c&&(c.subs||[]).find(s=>s.id===b.sub);PGT=t(...b.t);
     const own=libOwn(b),pend=libPend(b),acc=b.free?(libAcc(b)==='members'&&!ME?'login':'ok'):(own?'ok':ME?'buy':'login');
     const canDl=b.dl!==false&&b.hasFile!==false;
-    const meta=[[t('المؤلف','Author'),p3pair(b.au)],[t('القسم','Category'),c?t(...c.n)+(sub?' · '+t(...sub.n):''):''],[t('رقم الكتاب في القسم','Book no. in category'),b.no?'#'+b.no:''],[t('عدد الصفحات','Pages'),b.pages||''],[t('سنة النشر','Year'),b.year||''],[t('اللغة','Language'),b.lang==='en'?t('الإنجليزية','English'):b.lang==='ar'?t('العربية','Arabic'):b.lang==='both'?t('العربية والإنجليزية','Arabic & English'):''],['ISBN',b.isbn||''],[t('الناشر','Publisher'),p3pair(b.pub)]].filter(x=>x[1]);
+    const meta=[[t('المؤلف','Author'),p3pair(b.au)],[t('القسم','Category'),c?t(...c.n)+(sub?' · '+t(...sub.n):''):''],[t('عدد الصفحات','Pages'),b.pages||''],[t('سنة النشر','Year'),b.year||''],[t('اللغة','Language'),b.lang==='en'?t('الإنجليزية','English'):b.lang==='ar'?t('العربية','Arabic'):b.lang==='both'?t('العربية والإنجليزية','Arabic & English'):''],['ISBN',b.isbn||''],[t('الناشر','Publisher'),p3pair(b.pub)]].filter(x=>x[1]);
     let act='';
     if(acc==='ok'){const LNM={ar:t('العربية','Arabic','阿拉伯语'),en:t('الإنجليزية','English','英语'),zh:t('الصينية','Chinese','中文'),fr:t('الفرنسية','French','法语')};
       act=b.hasFile2?[[1,b.fl1||'ar'],[2,b.fl2||'en']].map(([v,l])=>`<span class="lbver"><b>${t('نسخة','Version','版本')} ${esc(LNM[l]||l)}</b><button class="btn" type="button" data-libread="${esc(b.id)}" data-libv="${v}">${libIc('bk',18)} ${t('اقرأ','Read','阅读')}</button>${canDl?`<button class="btn ghost" type="button" data-libdl="${esc(b.id)}" data-libv="${v}">${t('تحميل','Download','下载')}</button>`:''}</span>`).join('')
@@ -2957,13 +2962,13 @@ function libPage(h){let m;libLoadMine();libRLoad();
     const rel=books.filter(x=>x!==b&&x.cat===b.cat).slice(0,4);
     $('bbody').innerHTML=`<article class="schp lbp">${p3crumbs([[t('المكتبة الإلكترونية','E-Library'),'/library'],...(c?[[t(...c.n),'/library/'+c.id]]:[]),[t(...b.t)]])}
     <div class="lbd">${libCover(b,1)}<div class="lbdi"><span class="lbbadge ${b.free?'fr':'pd'}">${b.free?t('كتاب مجاني','Free book'):own?t('مشترى · في مكتبتك','Purchased · in your library'):t('كتاب مدفوع','Paid book')+' · '+libPrice(b)}</span><h1>${esc(t(...b.t))}</h1>${b.au&&b.au[0]?`<p class="lbau">${esc(t(...b.au))}</p>`:''}<p class="lbau">${libRow(b)}</p>
-     <dl class="lbmeta">${meta.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
      <div class="lbact">${act}<button type="button" class="shbtn" data-share="${esc(location.origin+'/library/book/'+libSlug(b))}" data-sht="${esc(t(...b.t))}">${SHIC}<span>${t('مشاركة','Share')}</span></button></div>
+     <dl class="lbmeta">${meta.map(x=>`<div><dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd></div>`).join('')}</dl>
      ${!b.free?`<p class="lbip">${t('حقوق الملكية الفكرية محفوظة: الكتب المدفوعة متاحة لمشتريها فقط عبر حسابه، وتحمل كل صفحة منها علامة مائية باسم المشتري ورقم طلبه، ولا يُسمح بإعادة نشرها أو مشاركة ملفها.','Intellectual property is protected: paid books are available only to their buyer, every page carries a watermark with the buyer\'s name and order number, and they may not be republished or shared.')}</p>`:''}</div></div>
     ${b.d&&b.d[0]?`<section class="lbdesc"><h2>${t('نبذة عن الكتاب','About this book')}</h2>${p3paras(t(...b.d))}</section>`:''}
     ${acc==='ok'&&ME?(()=>{const my=(LIBR.mine||[]).find(r=>r.target===b.id);return `<section class="lbdesc lbrate"><h2>${t('قيّم الكتاب','Rate this book')}</h2>${my?`<p>${t('تقييمك','Your rating')}: <span class="lbst"><b>${'★'.repeat(my.stars)}</b>${'☆'.repeat(5-my.stars)}</span></p>`:`<form id="lbrf" data-id="${esc(b.id)}"><div class="lbsts" role="radiogroup" aria-label="${t('عدد النجوم','Stars')}">${[1,2,3,4,5].map(k=>`<label><input type="radio" name="stars" value="${k}"><span>★</span></label>`).join('')}</div><textarea name="comment" rows="2" maxlength="800" placeholder="${t('رأيك في الكتاب (اختياري)','Your opinion (optional)')}"></textarea><button class="btn" type="submit">${t('إرسال التقييم','Submit rating')}</button><p class="err" id="lbrerr"></p></form>`}</section>`})():''}
     ${b.toc&&b.toc[0]?`<section class="lbdesc"><h2>${t('محتويات الكتاب','Contents')}</h2>${p3paras(t(...b.toc))}</section>`:''}
-    ${rel.length?`<h2 class="schsec">${t('كتب أخرى في القسم','More in this category')}</h2>${libGrid(rel)}`:''}</article>`;return true}
+    ${rel.length?`<h2 class="schsec">${t('كتب أخرى في القسم','More in this category')}</h2>${libGrid(rel)}`:''}</article>`;libFitTitle();return true}
   return false}
 document.addEventListener('input',e=>{if(e.target.id!=='libq')return;libQ=e.target.value.trim();clearTimeout(libPage.tm);libPage.tm=setTimeout(()=>{const p=e.target.selectionStart;route(false);const q=$('libq');if(q){q.focus();try{q.setSelectionRange(p,p)}catch(_){}}},250)});
 let libRd=null;

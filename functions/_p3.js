@@ -1,5 +1,5 @@
 // المرحلة الثالثة: المكتبة الإلكترونية (الوصول والطلبات) والمسابقة الشهرية — أدوات مشتركة للموقع ولوحة التحكم
-import { json, db, clean, sendMail, readToken, uploadPrivate, signedUrl } from './_lib.js';
+import { json, db, clean, sendMail, readToken, uploadPrivate, signedUrl , numberBooks } from './_lib.js';
 import { applyCoupon, winnerCerts, bookRate } from './_p4.js';
 
 const enc = encodeURIComponent;
@@ -14,7 +14,7 @@ export async function member(env, request) {
 
 // ===== المكتبة =====
 export async function libData(env) {
-  try { const [r] = (await db(env, 'ctcb_content?key=eq.LIB&select=data')) || []; return (r && r.data) || {}; } catch (e) { return {}; }
+  try { const [r] = (await db(env, 'ctcb_content?key=eq.LIB&select=data')) || []; return numberBooks((r && r.data) || {}); } catch (e) { return {}; }
 }
 const bookOf = (L, id) => (Array.isArray(L.books) ? L.books : []).find((b) => b && (b.id === id || b.slug === id) && b.st !== 'draft');
 export async function owns(env, email, bookId) {

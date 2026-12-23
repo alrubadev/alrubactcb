@@ -1,6 +1,6 @@
 // صفحات حقيقية للبوابات الجديدة: /scholarships و/study-abroad و/library و/works و/contest
 // كل رابط يفتح مباشرة ويُفهرس ويُشارك بعنوان ووصف وصورة خاصة به، ثم يكمل الموقع عمله عادياً
-import { db } from './_lib.js';
+import { db, numberBooks } from './_lib.js';
 import { render, esc, pair, clip, SITE, ORG } from './_seo.js';
 
 const SLUG = { sc: { in: 'india', cn: 'china', tr: 'turkey', sa: 'saudi-arabia', isdb: 'isdb' }, pv: { cn: 'china', in: 'india', tr: 'turkey' } };
@@ -41,7 +41,7 @@ export async function scholarships(ctx, kind, rest) {
 
 export async function library(ctx, rest) {
   const { env, request } = ctx;
-  const C = await content(env, request, ['LIB']), LB = C.LIB || {};
+  const C = await content(env, request, ['LIB']), LB = numberBooks(C.LIB || {});
   const cats = Array.isArray(LB.cats) && LB.cats.length ? LB.cats : LIBCATS;
   const books = (Array.isArray(LB.books) ? LB.books : []).filter((b) => b && b.id && b.st !== 'draft');
   const slug = (b) => b.slug || b.id, NM = 'المكتبة الإلكترونية';
