@@ -2951,7 +2951,7 @@ function libPage(h){let m;libLoadMine();libRLoad();
     const c=cats.find(x=>x.id===b.cat),sub=c&&(c.subs||[]).find(s=>s.id===b.sub);PGT=t(...b.t);
     const own=libOwn(b),pend=libPend(b),acc=b.free?(libAcc(b)==='members'&&!ME?'login':'ok'):(own?'ok':ME?'buy':'login');
     const canDl=b.dl!==false&&b.hasFile!==false;
-    const meta=[[t('المؤلف','Author'),p3pair(b.au)],[t('القسم','Category'),c?t(...c.n)+(sub?' · '+t(...sub.n):''):''],[t('عدد الصفحات','Pages'),b.pages||''],[t('سنة النشر','Year'),b.year||''],[t('اللغة','Language'),b.lang==='en'?t('الإنجليزية','English'):b.lang==='ar'?t('العربية','Arabic'):b.lang==='both'?t('العربية والإنجليزية','Arabic & English'):''],['ISBN',b.isbn||''],[t('الناشر','Publisher'),p3pair(b.pub)]].filter(x=>x[1]);
+    const meta=[[t('القسم','Category'),c?t(...c.n)+(sub?' · '+t(...sub.n):''):''],[t('عدد الصفحات','Pages'),b.pages||''],[t('سنة النشر','Year'),b.year||''],[t('اللغة','Language'),b.lang==='en'?t('الإنجليزية','English'):b.lang==='ar'?t('العربية','Arabic'):b.lang==='both'?t('العربية والإنجليزية','Arabic & English'):''],['ISBN',b.isbn||''],[t('الناشر','Publisher'),p3pair(b.pub)]].filter(x=>x[1]);
     let act='';
     if(acc==='ok'){const LNM={ar:t('العربية','Arabic','阿拉伯语'),en:t('الإنجليزية','English','英语'),zh:t('الصينية','Chinese','中文'),fr:t('الفرنسية','French','法语')};
       act=b.hasFile2?[[1,b.fl1||'ar'],[2,b.fl2||'en']].map(([v,l])=>`<span class="lbver"><b>${t('نسخة','Version','版本')} ${esc(LNM[l]||l)}</b><button class="btn" type="button" data-libread="${esc(b.id)}" data-libv="${v}">${libIc('bk',18)} ${t('اقرأ','Read','阅读')}</button>${canDl?`<button class="btn ghost" type="button" data-libdl="${esc(b.id)}" data-libv="${v}">${t('تحميل','Download','下载')}</button>`:''}</span>`).join('')
