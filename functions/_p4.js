@@ -129,8 +129,10 @@ export async function bookRate(env, request) {
     const agg = {}; for (const r of R) { const a = (agg[r.target] = agg[r.target] || { s: 0, n: 0 }); a.s += r.stars; a.n++; }
     const out = {}; for (const [k, v] of Object.entries(agg)) out[k] = { avg: Math.round((v.s / v.n) * 10) / 10, n: v.n };
     let top = []; try { const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10); const S = (await db(env, `ctcb_stats?day=gte.${since}&key=like.ev:book_read:*&select=key,n`)) || []; const t = {}; for (const s of S) { const id = s.key.slice(13); t[id] = (t[id] || 0) + s.n; } top = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => ({ id, n })); } catch (e) {}
+    // عدد مرات القراءة والتحميل لكل كتاب منذ البداية (من سجل الإحصاءات)
+    const counts = {}; try { for (let off = 0; off < 100000; off += 1000) { const S = (await db(env, `ctcb_stats?or=(key.like.ev:book_read:*,key.like.ev:book_dl:*)&select=key,n&limit=1000&offset=${off}`)) || []; for (const s of S) { const dl = s.key.startsWith('ev:book_dl:'), id = s.key.slice(dl ? 11 : 13); const c = (counts[id] = counts[id] || [0, 0]); c[dl ? 1 : 0] += s.n || 0; } if (S.length < 1000) break; } } catch (e) {}
     let mine = []; if (m) { try { mine = ((await db(env, `ctcb_ratings?kind=eq.book&email=eq.${enc(m.email)}&select=target,stars`)) || []); } catch (e) {} }
-    return json({ ok: true, ratings: out, top, mine });
+    return json({ ok: true, ratings: out, top, mine, counts });
   }
   if (!m) return json({ ok: false, error: 'login' }, 401);
   let b = {}; try { b = await request.json(); } catch (e) {}
