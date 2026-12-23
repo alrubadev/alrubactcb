@@ -1550,6 +1550,10 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
 .ct .fol{flex-direction:row!important;align-items:center!important;gap:10px 14px;flex-wrap:wrap}.ct .fol .wch{margin-top:0!important}
 .ct .fol .soc a{width:34px!important;height:34px!important}
 /* الكمبيوتر: وسائل المتابعة بعد أوقات العمل مباشرة في السطر نفسه، وآخرها عند نهاية الخط الأبيض */
+/* الهاتف في البداية، والبريد والعنوان في المنتصف، ووسائل المتابعة في النهاية */
+.ct .cmid{display:contents}.ct .ci2[hidden]{display:none!important}
+@media(min-width:1100px){.ct .wrap{display:flex!important;justify-content:space-between!important;align-items:center}.ct .wrap>div:first-child{display:contents}.ct .cinfo{display:contents!important}
+ .ct .cinfo>.ci2:first-child{justify-self:start}.ct .cmid{display:flex;gap:10px 34px;justify-self:center;align-items:center}.ct .fol{justify-self:end;margin-inline-start:0!important}}
 @media(min-width:1100px){.ct .wrap{flex-wrap:nowrap!important;gap:12px 22px!important}.ct .cinfo{flex-wrap:nowrap;gap:10px 20px!important}.ct .ci2{font-size:14px;gap:8px}.ct .ci2 i{width:30px;height:30px}.ct .ci2 i svg{width:16px;height:16px}
  .ct .fol{flex-wrap:nowrap;gap:8px;margin-inline-start:auto}.ct .fol .soc{gap:6px}.ct .fol .soc a{width:32px!important;height:32px!important}.ct .fol .wch{padding:6px 12px;font-size:13px;white-space:nowrap;height:32px}}
 @media(min-width:1100px) and (max-width:1279px){.ct .fol .wch span{display:none}.ct .fol .wch{padding:0;width:32px;justify-content:center}}
@@ -1565,9 +1569,9 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
   <div class="wrap">
     <div><p class="cth"><span class="ar">تواصل معنا</span><span class="en">Get in touch</span></p><div class="cinfo">
       <a class="ci2" href="https://wa.me/249127128740"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-phone"/></svg></i><span><b dir="ltr">+249 127 128 740</b></span></a>
-      <a class="ci2" href="mailto:info@alrubactcb.com"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-mail"/></svg></i><span><b>info@alrubactcb.com</b></span></a>
-      <div class="ci2"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-pin"/></svg></i><span><b id="setAddr"><span class="ar">جدة، المملكة العربية السعودية</span><span class="en">Jeddah, Saudi Arabia</span></b></span></div>
-      <div class="ci2"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-clock"/></svg></i><span><b id="setHours"><span class="ar">الأحد إلى الخميس، 8 ص إلى 5 م</span><span class="en">Sun to Thu, 8 AM to 5 PM</span></b></span></div>
+      <div class="cmid"><a class="ci2" href="mailto:info@alrubactcb.com"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-mail"/></svg></i><span><b>info@alrubactcb.com</b></span></a>
+      <div class="ci2"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-pin"/></svg></i><span><b id="setAddr"><span class="ar">جدة، المملكة العربية السعودية</span><span class="en">Jeddah, Saudi Arabia</span></b></span></div><div class="ci2" id="ciHours" hidden><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-clock"/></svg></i><span><b id="setHours"><span class="ar">الأحد إلى الخميس، 8 ص إلى 5 م</span><span class="en">Sun to Thu, 8 AM to 5 PM</span></b></span></div></div>
+      
     </div>
     </div>
     <div class="fol"><p class="cth"><span class="ar">تابعنا</span><span class="en">Follow us</span></p><div class="soc"><a href="https://facebook.com/alrubactcb" aria-label="Facebook" title="Facebook"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-facebook"/></svg></a><a href="https://x.com/alrubactcb" aria-label="X (Twitter)" title="X (Twitter)"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-x"/></svg></a><a href="https://linkedin.com/company/alrubactcb" aria-label="LinkedIn" title="LinkedIn"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-linkedin"/></svg></a><a href="https://t.me/alrubactcb" aria-label="Telegram" title="Telegram"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-telegram"/></svg></a><a href="https://youtube.com/@alrubactcb" aria-label="YouTube" title="YouTube"><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-youtube"/></svg></a></div><a class="wch" href="https://whatsapp.com/channel/0029VbC8sXE29753AoqKta28"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.6-.3z"/></svg><span class="ar">قناة المركز على واتساب</span><span class="en">Our WhatsApp channel</span></a></div>
@@ -2135,7 +2139,7 @@ function applySet(S){if(!S)return;STS=S;
   if(S.phone){const d=String(S.phone).replace(/[^\d+]/g,'');document.querySelectorAll('a[href^="tel:"]').forEach(a=>{a.href='tel:'+d;a.textContent=S.phone});const b=document.querySelector('.ci2 [href^="tel:"] b, a.ci2[href^="https://wa.me/"] b');if(b)b.textContent=S.phone}
   if(S.email){MAIL=S.email;document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+S.email;const b=a.querySelector('b');if(b)b.textContent=S.email;else if(/@/.test(a.textContent))a.textContent=S.email})}
   const pr=(id,v)=>{if(v&&(v[0]||v[1]))$(id).innerHTML=`<span class="ar">${esc(v[0]||v[1])}</span><span class="en">${esc(v[1]||v[0])}</span>`};
-  pr('setAddr',S.addr);pr('setHours',S.hours);
+  pr('setAddr',S.addr);pr('setHours',S.hours);{const h=$('ciHours');if(h)h.hidden=!S.hoursOn}
   if(S.duaOff)$('dua').hidden=true;
   else if(S.dua&&S.dua.trim()){const it=a=>`<span class="duai"${a?' aria-hidden="true"':''}>${S.duaT?`<b>${esc(S.duaT)}</b> ✦ `:''}${esc(S.dua.trim())}</span>`;$('dua').querySelector('.duat').innerHTML=it(0)+it(1);$('dua').hidden=false}
 }
