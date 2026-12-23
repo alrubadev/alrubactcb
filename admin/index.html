@@ -1869,15 +1869,16 @@ const PBGL=()=>{p3Data();const P=()=>{if(!DATA.PBG||typeof DATA.PBG!=='object'||
   const pg=k=>[()=>P()[k],async u=>{P()[k]=u;await save('PBG')}];
   return {
   home:['صورة غلاف الصفحة الرئيسية','/',...pg('home')],
-  sc:['بوابة المنح الدراسية','/scholarships',()=>((DATA.SCH||{}).bg||{}).sc,async u=>{DATA.SCH=DATA.SCH||{};DATA.SCH.bg={...(DATA.SCH.bg||{}),sc:u};await save('SCH')}],
+  sc:['بوابة المنح الدراسية (وصورة بطاقتها في صفحة المنح والتدريب)','/scholarships',()=>((DATA.SCH||{}).bg||{}).sc,async u=>{DATA.SCH=DATA.SCH||{};DATA.SCH.bg={...(DATA.SCH.bg||{}),sc:u};await save('SCH')}],
   pv:['بوابة الدراسة على النفقة الخاصة','/study-abroad',()=>((DATA.SCH||{}).bg||{}).pv,async u=>{DATA.SCH=DATA.SCH||{};DATA.SCH.bg={...(DATA.SCH.bg||{}),pv:u};await save('SCH')}],
-  ft:['نافذة التدريب الميداني','/opportunities',()=>(DATA.FT||{}).bg,async u=>{DATA.FT={...(DATA.FT||{}),bg:u};await save('FT')}],
+  ft:['التدريب الميداني (رأس النافذة وصورة بطاقته)','/opportunities',()=>(DATA.FT||{}).bg,async u=>{DATA.FT={...(DATA.FT||{}),bg:u};await save('FT')}],
   lib:['المكتبة الإلكترونية','/library',()=>DATA.LIB.cfg.bg,async u=>{DATA.LIB.cfg.bg=u;await save('LIB')}],
   works:['الأعمال المنجزة والإنجازات','/works',()=>DATA.WORKS.bg,async u=>{DATA.WORKS.bg=u;await save('WORKS')}],
   contest:['المسابقة الشهرية (عند عدم وجود مسابقة جارية)','/contest',...pg('contest')],
   courses:['الكورسات المسجلة','/courses',...pg('courses')],
   org:['للمؤسسات والشركات','/services',...pg('org')],
   opps:['المنح والتدريب الميداني','/opportunities',...pg('opps')],
+  adv:['بطاقة «مستشارك المهني» في صفحة المنح والتدريب','/opportunities',...pg('adv')],
   about:['من نحن','/about',...pg('about')],
   register:['سجّل الآن','/register',...pg('register')],
   verify:['التحقق من الشهادات','/verify',...pg('verify')]}};
