@@ -287,8 +287,8 @@ function nav(){const L=NAV.filter(([k],i)=>k==='g'?NAV.slice(i+1).findIndex(x=>x
   $('nav').innerHTML=L.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
 $('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
 async function go(v){if(!canV(v)){$('main').innerHTML=head('غير مسموح')+'<div class="card"><b>لا تملك صلاحية الوصول إلى هذا القسم.</b><p class="note">تواصل مع مدير الموقع إن احتجت هذه الصلاحية.</p></div>';return}CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
-const PBGV={lib:'lib',contests:'contest',courses:'courses',programs:'org',certs:'verify',requests:'register'};
-const head=(t,extra='')=>{if(PBGV[CUR]&&!/data-pbg=/.test(extra))extra=`<button class="btn" type="button" data-pbg="${PBGV[CUR]}">صورة رأس الصفحة</button>`+extra;return `<div class="hd"><button class="btn sm gh burger" type="button" onclick="document.getElementById('side').classList.toggle('open')">☰</button><h1>${esc(t)}</h1>${extra}</div>`};
+const PBGV={home:'home',lib:'lib',contests:'contest',courses:'courses',programs:'org',certs:'verify',requests:'register'};
+const head=(t,extra='')=>{if(PBGV[CUR]&&!/data-pbg=/.test(extra))extra=`<button class="btn" type="button" data-pbg="${PBGV[CUR]}">${PBGV[CUR]==='home'?'صورة غلاف الموقع':'صورة رأس الصفحة'}</button>`+extra;return `<div class="hd"><button class="btn sm gh burger" type="button" onclick="document.getElementById('side').classList.toggle('open')">☰</button><h1>${esc(t)}</h1>${extra}</div>`};
 const fmt=d=>{try{return new Date(d).toLocaleString('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'})}catch(e){return d}};
 
 V.home=async()=>{const s=await api('stats');BADGE=s;if(CUR!=='home'){nav();return}nav();const c=(v,html)=>canV(v)?`<div class="card" data-go="${v}">${html}</div>`:'';
@@ -1868,6 +1868,7 @@ V.works=async(tab)=>{p3Data();const W=DATA.WORKS;tab=tab||'items';
 const PBGL=()=>{p3Data();const P=()=>{if(!DATA.PBG||typeof DATA.PBG!=='object'||Array.isArray(DATA.PBG))DATA.PBG={};return DATA.PBG};
   const pg=k=>[()=>P()[k],async u=>{P()[k]=u;await save('PBG')}];
   return {
+  home:['صورة غلاف الصفحة الرئيسية','/',...pg('home')],
   sc:['بوابة المنح الدراسية','/scholarships',()=>((DATA.SCH||{}).bg||{}).sc,async u=>{DATA.SCH=DATA.SCH||{};DATA.SCH.bg={...(DATA.SCH.bg||{}),sc:u};await save('SCH')}],
   pv:['بوابة الدراسة على النفقة الخاصة','/study-abroad',()=>((DATA.SCH||{}).bg||{}).pv,async u=>{DATA.SCH=DATA.SCH||{};DATA.SCH.bg={...(DATA.SCH.bg||{}),pv:u};await save('SCH')}],
   ft:['نافذة التدريب الميداني','/opportunities',()=>(DATA.FT||{}).bg,async u=>{DATA.FT={...(DATA.FT||{}),bg:u};await save('FT')}],
@@ -1881,7 +1882,7 @@ const PBGL=()=>{p3Data();const P=()=>{if(!DATA.PBG||typeof DATA.PBG!=='object'||
   register:['سجّل الآن','/register',...pg('register')],
   verify:['التحقق من الشهادات','/verify',...pg('verify')]}};
 function pbgEdit(k,after){const L=PBGL(),x=L[k];if(!x)return;
-  editor('صورة رأس الصفحة: '+x[0],[{k:'bg',l:'صورة الخلفية',t:'image',folder:'pages',h:'صورة عرضية يُفضّل أن يكون عرضها 1600 بكسل على الأقل. اترك الحقل فارغاً للخلفية الافتراضية.'}],{bg:x[2]()||''},async o=>{await x[3]((o.bg||'').trim());(after||(()=>go(CUR)))()});p3BgPrev('bg')}
+  editor('صورة رأس الصفحة: '+x[0],[{k:'bg',l:'صورة الخلفية',t:'image',folder:'pages',h:k==='home'?'صورة عرضية بنسبة 8:3 تقريباً (مثل 2048×768 بكسل)، ويُفضّل أن يكون وسطها وأعلاها هادئين لأن الشعار والنص يظهران فوقهما. اترك الحقل فارغاً لصورة الغلاف الافتراضية.':'صورة عرضية يُفضّل أن يكون عرضها 1600 بكسل على الأقل. اترك الحقل فارغاً للخلفية الافتراضية.'}],{bg:x[2]()||''},async o=>{await x[3]((o.bg||'').trim());(after||(()=>go(CUR)))()});p3BgPrev('bg')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbg]');if(!b)return;e.preventDefault();pbgEdit(b.dataset.pbg)});
 V.pbg=async()=>{const L=PBGL();
   $('main').innerHTML=head('صور رؤوس الصفحات والبوابات',`<p class="note" style="margin:0">لكل بوابة أو صفحة صورة في رأسها يختارها مسؤول لوحة التحكم. اترك الصورة فارغة لتظهر الخلفية الافتراضية.</p>`)+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px">${Object.entries(L).map(([k,[l,u,g]])=>{let v=g()||'';if(/^assets\//.test(v))v='/'+v;return `<div class="card"><b>${esc(l)}</b>${v?`<img src="${esc(v)}" alt="" style="width:100%;aspect-ratio:16/6;object-fit:cover;border-radius:10px;margin:8px 0">`:'<p class="note" style="aspect-ratio:16/6;display:grid;place-items:center;background:#f3efe4;border-radius:10px;margin:8px 0">الخلفية الافتراضية</p>'}<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" type="button" data-pbg="${k}">${v?'تغيير':'إضافة صورة'}</button><a class="btn sm gh" href="${u}" target="_blank">فتح ↗</a></div></div>`}).join('')}</div>`};

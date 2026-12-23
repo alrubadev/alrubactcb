@@ -421,7 +421,7 @@ html.en .wi q{font:italic 15px/1.5 Georgia,serif}
 @media(max-width:1100px){}
 .hero{position:relative;min-height:max(680px,44vw);overflow:hidden;background:#f6e7c4;color:#14211f}
 .hero .pic{position:absolute;z-index:0;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 70%}
-.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 55% 60% at 50% 28%,#ffffffc4,#ffffff00 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 50% 62% at 50% 40%,#ffffffd6,#ffffffa8 55%,#ffffff00 78%);pointer-events:none}
 .htxt{position:relative;z-index:2;max-width:1240px;margin-inline:auto;padding:clamp(16px,2vw,28px) max(5vw,16px) 0}
 .htxt>div{max-width:980px;margin-inline:auto;text-align:center;display:flex;flex-direction:column;align-items:center}
 .hlogo{margin:0 0 28px}.hlogo img{display:block;width:clamp(220px,25vw,370px);height:auto}
@@ -1737,8 +1737,8 @@ function prof(){
 let POSTS=[],bcat='all';
 const NEWS=[
 ['التسجيل مفتوح لبرامج الشركات والجهات المصممة حسب الاحتياج','Registration is open for custom programs for companies and institutions','#register'],
-['خدمة التحقق من الشهادات متاحة الآن على الموقع','Certificate verification is now available on the site','#verify'],
-['26 برنامجاً تدريبياً في 6 مجالات متخصصة','26 training programs across 6 specialist fields','#programs']];
+['صدر حديثاً: دليل التقديم للمنح الدراسية الصينية 2027، متاح مجاناً في المكتبة الإلكترونية','Just released: the China Scholarship Application Guide 2027, free in our e-library','/library/book/studyabroad-1'],
+['كتاب «منهجية البحث العلمي: التخطيط والتحليل والنشر» متاح الآن للقراءة والتحميل مجاناً','«Scientific Research Methodology: Planning, Analysis and Publishing» is now free to read and download','/library/book/research-1']];
 const fmtD=d=>{const [y,m,dd]=d.split('-').map(Number);return lang==='zh'?`${y}年${m}月${dd}日`:`${dd} ${MO[lang][m-1]} ${y}`};
 const ptxt=p=>p.b.map(x=>x.ul?x.ul.map(u=>t(...u)).join(' '):t(...(x.p||x.h))).join(' ');
 const mins=p=>Math.max(1,Math.round(ptxt(p).split(/\s+/).length/180));
@@ -1826,6 +1826,7 @@ const VHT={org:[['للمؤسسات والشركات','For organisations','面向
  verify:[['التحقق من الشهادات','Certificate verification','证书验证'],['تأكد من صحة أي شهادة صادرة من المركز برقمها أو بمسح رمز QR المطبوع عليها.','Check any certificate issued by the center by its number or by scanning its QR code.','通过编号或二维码验证证书。']],
  courses:[['الكورسات المسجلة','Recorded courses','录播课程'],['دروس مسجلة لمدربي المركز، تُفتح بكود الدخول الذي يصلك عند التسجيل.','Recorded lessons by our trainers, unlocked with the access code you receive on registration.','中心培训师的录播课程。']]};
 function pbgU(k){const u=PBG&&PBG[k];return /^https?:\/\/[^\s"'<>]+$|^assets\/[^\s"'<>]+$/.test(u||'')?u:''}
+function heroBg(){const u=pbgU('home');if(!u)return;const im=document.querySelector('header.hero img.pic');if(!im||im.dataset.cu===u)return;const pre=new Image();pre.onload=()=>{im.removeAttribute('srcset');im.removeAttribute('sizes');im.src=u;im.dataset.cu=u};pre.src=u}
 function vBg(v){const h=$('vhead');if(!h)return;const u=pbgU(v);h.classList.toggle('hasbg',!!u);if(u)h.style.setProperty('--bgimg',`url('${u.replace(/'/g,'%27')}')`);else h.style.removeProperty('--bgimg')}
 function vHead(v){const x=VHT[v];vBg(v);if(!x)return;$('vtitle').textContent=t(...x[0]);$('vcur').textContent=t(...x[0]);$('vsub').textContent=t(...x[1]);document.title=t(...x[0])+' | '+t('مركز الربى للتدريب وبناء القدرات','Al-Ruba Center for Training & Capacity Building')}
 function wisBlog(){const w=$('wis');if(!w||w.hidden||!$('bbody'))return;const c=w.cloneNode(true);c.id='';c.classList.add('wisb');const h=$('bbody').querySelector('h1');if(h)h.after(c)}
@@ -2154,7 +2155,7 @@ function applyContent(c){if(!c||typeof c!=='object')return;if(c.ZHT&&typeof c.ZH
   if(Array.isArray(c.PARTNERS))PRT=c.PARTNERS;if(Array.isArray(c.STORIES))STO=c.STORIES;if(Array.isArray(c.FAQ))FAQ=c.FAQ;prtDraw();stoDraw();faqDraw();
   if(Array.isArray(c.QUOTES))QUOTES.splice(0,QUOTES.length,...c.QUOTES);if(c.SET)QSET=c.SET;
   if(Array.isArray(c.POSTS)){POSTS=c.POSTS;CPOSTS=true;[['design-of-experiments-mineral-processing',POSTFX],['lockout-tagout-basics',POSTCR]].forEach(([o,n])=>{const oi=POSTS.findIndex(x=>x&&x.s===o);if(oi>-1&&!POSTS.some(x=>x&&x.s===n.s))POSTS.splice(oi,1,n)});POSTS.forEach(x=>{if(x&&!x.img&&POSTIMG.includes(x.s))x.img='assets/blog/'+x.s+'.jpg?v=2'});POSTS.forEach(x=>{if(x&&!x.au&&['crushing-size-reduction','gold-extraction-method-factors'].includes(x.s))x.au='sayaf-elawad'})}
-  if(c.SCH&&typeof c.SCH==='object'){SCH=c.SCH;schAdd(SCH,SCHDEF.sc)}if(c.PBG&&typeof c.PBG==='object'){PBG=c.PBG;try{const v=document.body.dataset.v;if(v&&v!=='home')vBg(v)}catch(e){}}LIB=c.LIB&&typeof c.LIB==='object'?{...LIBDEF,...c.LIB,cfg:{...LIBDEF.cfg,...(c.LIB.cfg||{})}}:{...LIBDEF};LIB._ld=1;WORKS=c.WORKS&&typeof c.WORKS==='object'?{...WKDEF,...c.WORKS}:{...WKDEF};WORKS._ld=1;if(c.FT&&typeof c.FT==='object')FTI=c.FT;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
+  if(c.SCH&&typeof c.SCH==='object'){SCH=c.SCH;schAdd(SCH,SCHDEF.sc)}if(c.PBG&&typeof c.PBG==='object'){PBG=c.PBG;heroBg();try{const v=document.body.dataset.v;if(v&&v!=='home')vBg(v)}catch(e){}}LIB=c.LIB&&typeof c.LIB==='object'?{...LIBDEF,...c.LIB,cfg:{...LIBDEF.cfg,...(c.LIB.cfg||{})}}:{...LIBDEF};LIB._ld=1;WORKS=c.WORKS&&typeof c.WORKS==='object'?{...WKDEF,...c.WORKS}:{...WKDEF};WORKS._ld=1;if(c.FT&&typeof c.FT==='object')FTI=c.FT;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
   applySet(c.SET);ftApply(c.SET);
   $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
   setLang(lang);if(CPOSTS){$('blog-home').hidden=!POSTS.length}
@@ -2172,7 +2173,7 @@ const QUOTES=[
 let QSET={};
 
 // مقولة الأسبوع على المنضدة في صورة الواجهة
-const DQ={A:[598,695],B:[1486,735],iw:2048,ih:768,anim:null,key:''};
+const DQ={A:[905,716],B:[1985,728],iw:2048,ih:768,anim:null,key:''};
 function deskPlace(){const d=$('deskq'),im=document.querySelector('#top .pic'),hero=$('top');if(!d||d.hidden||!im||!hero||!im.offsetWidth)return;
   const R=im.getBoundingClientRect(),HR=hero.getBoundingClientRect(),W=R.width,H=R.height,s=Math.max(W/DQ.iw,H/DQ.ih);
   const op=getComputedStyle(im).objectPosition.split(/\s+/).map(v=>/%$/.test(v)?parseFloat(v)/100:v==='left'||v==='top'?0:v==='right'||v==='bottom'?1:.5);
