@@ -39,6 +39,29 @@ export async function site(env, request, keys) {
   }
   return out;
 }
+// ===== المحاضرات المباشرة (زووم / قوقل ميت) =====
+// الجلسات محفوظة في المفتاح الخاص LIVE (لا يُرسل للزوار). المدرب لا يرى رابط الإشراف أبداً،
+// ويطلبه من الخادم فقط حين تكون الجلسة مفتوحة: فعّلتها الإدارة يدوياً، أو حلّ وقت الفتح التلقائي الذي اعتمدته.
+export function liveOpen(x, now = Date.now()) {
+  if (!x || x.off) return false;
+  const at = Date.parse(x.at || ''), end = at + (Math.max(15, +x.dur || 60) + 60) * 60000;
+  if (x.on) return true;
+  if (+x.auto > 0 && x.ok && Number.isFinite(at)) return now >= at - (+x.auto) * 60000 && now <= end;
+  return false;
+}
+export const zoomReady = (env) => !!(env.ZOOM_ACCOUNT_ID && env.ZOOM_CLIENT_ID && env.ZOOM_CLIENT_SECRET);
+async function zoomToken(env) {
+  const r = await fetch(`https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${enc(env.ZOOM_ACCOUNT_ID)}`, { method: 'POST', headers: { authorization: 'Basic ' + btoa(`${env.ZOOM_CLIENT_ID}:${env.ZOOM_CLIENT_SECRET}`) } });
+  const j = await r.json().catch(() => ({})); if (!r.ok || !j.access_token) throw new Error('zoom-auth'); return j.access_token;
+}
+export async function zoomApi(env, path, opt = {}) {
+  const tk = await zoomToken(env);
+  const r = await fetch('https://api.zoom.us/v2' + path, { ...opt, headers: { authorization: 'Bearer ' + tk, 'content-type': 'application/json', ...(opt.headers || {}) } });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('zoom-' + (j.code || r.status)); return j;
+}
+async function loadLive(env) { const [r] = (await db(env, 'ctcb_content?key=eq.LIVE&select=data').catch(() => [])) || []; const d = (r && r.data) || {}; return { ...d, items: Array.isArray(d.items) ? d.items : [] }; }
+const livePub = (x) => ({ id: x.id, t: x.t || '', at: x.at || '', dur: +x.dur || 60, plat: x.plat || 'zoom', join: x.join || '', note: x.note || '', open: liveOpen(x), auto: +x.auto || 0, ok: !!x.ok, on: !!x.on, started: x.started || '', hasHost: !!(x.host || x.zid) });
+
 async function saveContent(env, key, data) {
   await db(env, 'ctcb_content', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ key, data, updated_at: new Date().toISOString() }) });
 }
@@ -162,7 +185,8 @@ export async function trainerApi(ctx, route) {
     const D = S.DUES || {}, dues = (Array.isArray(D.items) ? D.items : []).filter((e) => e && e.tr === slug).map((e) => ({ prog: e.prog || '', kind: e.kind || '', d1: e.d1 || '', d2: e.d2 || '', n: e.n || '', ...dueCalc(e, D.cfg) })).sort((x, y) => String(y.d1).localeCompare(String(x.d1)));
     const views = (stats || []).reduce((o, s) => { const d = Date.now() - Date.parse(s.day); if (d <= 30 * DAY) o.d30 += s.n; if (d <= 90 * DAY) o.d90 += s.n; o.all += s.n; return o; }, { d30: 0, d90: 0, all: 0 });
     const [mem] = (await db(env, `ctcb_members?email=eq.${enc(a.email)}&verified=eq.true&select=id`).catch(() => [])) || [];
-    return json({ ok: true, slug, email: a.email, member: !!mem, agreed: a.agreed || {}, avail: a.avail || null, trainer: t,
+    const LV = await loadLive(env); const live = LV.items.filter((x) => x && x.tr === slug && !x.off).sort((x, y) => String(x.at).localeCompare(String(y.at))).map(livePub);
+    return json({ ok: true, slug, email: a.email, member: !!mem, live, agreed: a.agreed || {}, avail: a.avail || null, trainer: t,
       programs: prog, recorded: rcs, ratings: { trainer: trR.length ? { avg: Math.round((trR.reduce((s, r) => s + r.stars, 0) / trR.length) * 10) / 10, n: trR.length } : null, recent: mineR.filter((r) => r.comment).sort((x, y) => (x.created_at < y.created_at ? 1 : -1)).slice(0, 30).map((r) => ({ kind: r.kind, target: r.target, stars: r.stars, comment: r.comment, at: r.created_at })), monthly: Object.entries(mineR.reduce((o, r) => { const k = String(r.created_at).slice(0, 7); (o[k] = o[k] || [0, 0]); o[k][0] += r.stars; o[k][1]++; return o; }, {})).sort().slice(-12).map(([m, [s, n]]) => ({ m, avg: Math.round((s / n) * 10) / 10, n })) },
       dues, views, edits: edits || [], msgs: msgs || [], docs: { policy: 1, agreement: 1 } });
   }
@@ -221,6 +245,17 @@ export async function trainerApi(ctx, route) {
   if (route === 'doc' && method === 'GET') {
     const k = u.searchParams.get('k'); if (!DOCS[k]) return json({ ok: false, error: 'invalid' }, 400);
     return docResponse(env, request, k);
+  }
+  // بدء المحاضرة: يُعاد رابط الإشراف فقط إن كانت الجلسة مفتوحة الآن
+  if (route === 'live-start' && method === 'POST') {
+    const b = await request.json().catch(() => ({})); const LV = await loadLive(env); const x = LV.items.find((y) => y && y.id === b.id && y.tr === slug);
+    if (!x) return json({ ok: false, error: 'notfound' }, 404);
+    if (!liveOpen(x)) return json({ ok: false, error: 'closed', detail: 'المحاضرة لم تُفعَّل بعد من إدارة المركز' }, 403);
+    let url = x.host || '';
+    if (x.zid && zoomReady(env)) { try { const m = await zoomApi(env, '/meetings/' + enc(x.zid)); url = m.start_url || url; } catch (e) { if (!url) return json({ ok: false, error: 'zoom', detail: 'تعذّر الاتصال بزووم الآن، حاول بعد قليل أو راسل الإدارة' }, 502); } }
+    if (!url) return json({ ok: false, error: 'nolink', detail: 'لم تُضف الإدارة رابط الإشراف لهذه المحاضرة بعد' }, 409);
+    x.started = new Date().toISOString(); x.starts = (+x.starts || 0) + 1; await saveContent(env, 'LIVE', LV);
+    return json({ ok: true, url });
   }
   if (route === 'agree' && method === 'POST') {
     const b = await body(); if (!['policy', 'agreement'].includes(b.doc)) return json({ ok: false, error: 'invalid' }, 400);
@@ -305,6 +340,28 @@ export async function trainerAdmin(ctx, admin, route, body) {
       if (acc && acc.email) ctx.waitUntil(sendMail(env, { to: acc.email, kind: 'trainer-decision', subject: `${b.action === 'approve' ? 'اعتُمد' : 'لم يُعتمد'} ${KN[e.kind]} - مركز الربى`, text: b.action === 'approve' ? `مرحباً،\n\nاعتمدت إدارة الموقع ${KN[e.kind]}${e.kind === 'profile' || e.kind === 'program' ? ' وأصبح منشوراً في الموقع' : ''}.${note ? `\n\nملاحظة الإدارة: ${note}` : ''}\n\nبوابة المدرب: ${PORTAL}` : `مرحباً،\n\nلم تعتمد إدارة الموقع ${KN[e.kind]}.${note ? `\n\nالسبب: ${note}` : ''}\n\nيمكنك التعديل وإعادة الإرسال من بوابة المدرب: ${PORTAL}` }).catch(() => {}));
       return json({ ok: true });
     }
+  }
+  // المحاضرات المباشرة: حالة ربط زووم، وإنشاء اجتماع في حساب المركز، وإشعار المدرب عند التفعيل
+  if (route === 'live/zoom' && m === 'GET') return json({ ok: true, zoom: zoomReady(env) });
+  if (route === 'live/zoom' && m === 'POST') {
+    if (!zoomReady(env)) return json({ ok: false, error: 'nozoom', detail: 'زووم غير مربوط بعد: أضف مفاتيح تطبيق زووم في Cloudflare' }, 400);
+    const b = await body();
+    try {
+      const mt = await zoomApi(env, '/users/me/meetings', { method: 'POST', body: JSON.stringify({ topic: clean(b.topic, 190) || 'محاضرة - مركز الربى', type: 2, start_time: b.at, duration: Math.max(15, Math.min(600, +b.dur || 60)), timezone: 'Africa/Khartoum', settings: { join_before_host: false, waiting_room: true, mute_upon_entry: true, participant_video: false } }) });
+      return json({ ok: true, zid: String(mt.id), join: mt.join_url || '' });
+    } catch (e) { return json({ ok: false, error: 'zoom', detail: 'تعذّر إنشاء الاجتماع في زووم: ' + e.message }, 502); }
+  }
+  if (route === 'live/notify' && m === 'POST') {
+    const b = await body(); const LV = await loadLive(env); const x = LV.items.find((y) => y && y.id === b.id); if (!x) return json({ ok: false, error: 'notfound' }, 404);
+    const acc = await account(env, x.tr).catch(() => null); if (!acc || !acc.email) return json({ ok: true, mailed: false });
+    const when = x.at ? new Date(x.at).toLocaleString('ar-EG-u-nu-latn', { timeZone: 'Africa/Khartoum', dateStyle: 'full', timeStyle: 'short' }) : '';
+    const r = await sendMail(env, { to: acc.email, kind: 'trainer-live', subject: `فُعّل رابط محاضرتك: ${x.t || ''} - مركز الربى`, text: `مرحباً،
+
+فعّلت إدارة المركز رابط محاضرتك «${x.t || ''}»${when ? ` (${when} بتوقيت السودان)` : ''} على ${x.plat === 'meet' ? 'Google Meet' : 'Zoom'}.
+
+ادخل بوابة المدرب واضغط «ابدأ المحاضرة» لتدخل مشرفاً:
+${PORTAL}#live` }).catch(() => null);
+    return json({ ok: true, mailed: !!r });
   }
   if (route === 'trainers/rename' && m === 'POST') {
     const b = await body(), from = clean(b.from, 80), to = clean(b.to, 80);

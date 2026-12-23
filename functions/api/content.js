@@ -2,7 +2,7 @@
 // المفاتيح الخاصة (مستحقات المدربين وسجل التذكيرات) لا تُرسل للعامة أبداً
 import { json, db, numberBooks } from '../_lib.js';
 
-const PRIVATE = ['DUES', 'PROPS', 'FTAPPS', 'REMLOG', 'MOUS', 'COUPONS'];
+const PRIVATE = ['DUES', 'PROPS', 'FTAPPS', 'REMLOG', 'MOUS', 'COUPONS', 'LIVE'];
 
 // المسودات لا تظهر للعامة، ومسارات ملفات الكتب في المخزن الخاص لا تُرسل (يُرسل فقط هل للكتاب ملف)
 function pub(key, d) {

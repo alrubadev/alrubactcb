@@ -9,14 +9,14 @@ import { statsRoutes, hourly } from '../../_p4.js';
 import { trainerAdmin } from '../../_trainer.js';
 import { reqReply, staffRoutes, mailRoutes, translate, notifs, feedbackRoutes, REQ_STATUS } from '../../_admin2.js';
 
-const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS', 'COUPONS'];
+const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS', 'COUPONS', 'LIVE'];
 // صلاحية تعديل كل مفتاح من محتوى الموقع
 const KEYPERM = { SET: ['settings'], CERTTPL: ['certs', 'finance'], DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], LIB: ['library'], COUPONS: ['library'] };
 const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
-const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'] };
+const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'], LIVE: ['content'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -56,7 +56,7 @@ async function handle(ctx, admin, route, body) {
     }
     if (route === 'backups/file' && m === 'GET') { const d = await bkOne(env, q('name')); return d ? json({ ok: true, doc: d }) : json({ ok: false, error: 'not found' }, 404); }
     if (route === 'analytics' || route === 'errors' || route === 'watch') return await statsRoutes(env, admin, route, request, body);
-    if (route.startsWith('trainers/')) return await trainerAdmin(ctx, admin, route, body);
+    if (route.startsWith('trainers/') || route.startsWith('live/')) return await trainerAdmin(ctx, admin, route, body);
     if (route === 'stats' && m === 'GET') {
       ctx.waitUntil(bkWeekly(env).catch(() => {}));
       ctx.waitUntil(hourly(env).catch(() => {}));
