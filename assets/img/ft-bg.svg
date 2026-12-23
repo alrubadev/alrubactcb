@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 300" preserveAspectRatio="xMinYMid slice">
+<defs>
+<linearGradient id="f" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".55" stop-color="#fff" stop-opacity=".55"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="m"><rect width="1600" height="300" fill="url(#f)"/></mask>
+</defs>
+<g mask="url(#m)" fill="none" stroke="#e8f1ec" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".3">
+<!-- جبال بعيدة -->
+<path d="M0 190 L120 120 L190 160 L300 80 L420 170 L520 110 L640 185 L760 130 L900 200" opacity=".6"/>
+<!-- مدرجات منجم مكشوف -->
+<path d="M30 300 L90 250 H560 L620 300"/>
+<path d="M110 250 L150 222 H500 L540 250"/>
+<path d="M170 222 L205 198 H445 L480 222"/>
+<path d="M225 198 L255 178 H395 L425 198"/>
+<!-- برج رأس المنجم -->
+<path d="M700 300 V150 M760 300 V150 M690 150 H770 M700 190 L760 230 M760 190 L700 230 M700 250 L760 290 M760 250 L700 290"/>
+<circle cx="730" cy="135" r="17"/><path d="M730 135 L800 300"/>
+<!-- حفارة -->
+<path d="M300 176 h70 v-22 h-40 l-10 22"/>
+<path d="M368 160 L420 118 L455 140" /><path d="M455 140 l14 22 h-22 z"/>
+<circle cx="312" cy="182" r="5"/><circle cx="358" cy="182" r="5"/>
+<!-- خوذة سلامة -->
+<path d="M880 250 a60 52 0 0 1 120 0 Z"/><path d="M868 250 H1012"/><path d="M940 198 v52"/><path d="M915 205 l8 45 M965 205 l-8 45"/>
+<!-- معدن / بلورة -->
+<path d="M560 110 l18 -26 l22 10 l6 26 l-24 18 l-20 -10 z M578 84 l4 34 l24 -8 M582 118 l-2 10"/>
+</g>
+</svg>

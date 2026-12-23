@@ -1017,7 +1017,7 @@ html[dir=rtl] .opps{background:linear-gradient(270deg,#c3a338 0%,#8a8232 22%,#3c
 .svc .mmore .btn{color:#fff;border-color:#ffffff70}
 @media(max-width:900px){.opbar{grid-template-columns:1fr}.opi{padding:6px 4px}.opi+.opi{border-inline-start:0;border-top:1px solid #ffffff30;padding-top:10px}}
 @media(max-width:480px){.opi i{width:38px;height:38px}.opt b{font-size:15px}.opi .btn{padding:5px 11px;font-size:13px;min-height:36px}}
-.ftdlg{width:min(760px,calc(100vw - 20px))}
+.ftdlg{width:min(760px,calc(100vw - 20px))}.ftpmh{min-height:118px;background:linear-gradient(120deg,#183a30 0%,#1f4a3c 60%,#2b5a49 100%);background-color:var(--slate)}.ftpmh::before{content:"";position:absolute;inset:0;background:url(assets/img/ft-bg.svg) left center/cover no-repeat;pointer-events:none}html[dir=ltr] .ftpmh::before{transform:scaleX(-1)}.ftpmh>*:not(.pmx){position:relative}.ftpmh.hasbg{background:linear-gradient(120deg,#16362de6,#24483bb3 55%,#16362d66),var(--bgimg) center/cover no-repeat}html[dir=rtl] .ftpmh.hasbg{background:linear-gradient(240deg,#16362de6,#24483bb3 55%,#16362d66),var(--bgimg) center/cover no-repeat}.ftpmh.hasbg::before{display:none}
 .fti{padding:16px 20px 20px}
 .ftag{margin:0 0 12px;text-align:center;font:700 15px "Readex Pro",sans-serif;color:#a0700a;letter-spacing:.02em}
 .fts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
@@ -1210,7 +1210,7 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
   </form>
 </dialog>
 <dialog class="pm acdlg" id="acdlg" aria-labelledby="ach"><div class="pmh" style="--c:#f5ad48"><div><span class="tag"><span class="ar">حسابك في موقع الربى</span><span class="en">Your Al-Ruba account</span></span><h2 id="ach" style="margin:4px 0 0;font-size:20px"></h2></div><button class="pmx" type="button" data-acx aria-label="close">×</button></div><div id="acbody"></div></dialog>
-<dialog class="pm ftdlg" id="ftdlg" aria-labelledby="fth"><div class="pmh" style="--c:#2f7d5b"><div><span class="tag"><span class="ar">فرص للطلاب والخريجين</span><span class="en">For students &amp; graduates</span></span><h2 id="fth" style="margin:4px 0 0;font-size:20px"><span class="ar">طلب تدريب ميداني عملي</span><span class="en">Field training application</span></h2></div><button class="pmx" type="button" data-ftx aria-label="close">×</button></div>
+<dialog class="pm ftdlg" id="ftdlg" aria-labelledby="fth"><div class="pmh ftpmh" id="ftpmh" style="--c:#2f7d5b"><div><span class="tag"><span class="ar">فرص للطلاب والخريجين</span><span class="en">For students &amp; graduates</span></span><h2 id="fth" style="margin:4px 0 0;font-size:20px"><span class="ar">طلب تدريب ميداني عملي</span><span class="en">Field training application</span></h2></div><button class="pmx" type="button" data-ftx aria-label="close">×</button></div>
   <div class="fti" id="ftinfo"></div>
   <form class="rvf" id="ftform" novalidate hidden>
     <label class="w"><span><span class="ar">الاسم الكامل</span><span class="en">Full name</span> *</span><input id="ft-name" maxlength="120" required autocomplete="name"></label>
@@ -2794,7 +2794,8 @@ function ftInfo(){const F=FTI||{},st=F.stats||[],co=F.co||[],be=F.ben||[];
   <div class="ftgo">${FTOFF?`<p class="opclosed">${t('التقديم مغلق حالياً، تابعنا ليصلك موعد الدفعة القادمة.','Applications are closed for now. Follow us for the next intake.')}</p>`:`<button class="btn" type="button" id="ftnext">${t('قدّم ملفك الآن','Submit your application')} <b aria-hidden="true">${t('←','→')}</b></button><span>${t('يستغرق ملء الطلب دقيقتين تقريباً','The form takes about two minutes')}</span>`}</div>`;
   const n=$('ftnext');if(n)n.onclick=()=>ftStep(1);}
 function ftStep(k){$('ftinfo').hidden=!!k;$('ftform').hidden=!k;$('fth').innerHTML=k?`<span class="ar">طلب تدريب ميداني عملي</span><span class="en">Field training application</span>`:`<span class="ar">التدريب الميداني العملي</span><span class="en">Practical field training</span>`;$('ftdlg').scrollTop=0;if(k)setTimeout(()=>$('ft-name').focus(),50)}
-function ftOpen(){acPrefill();ftInfo();ftStep(0);try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
+function ftBg(){const h=$('ftpmh');if(!h)return;const u=FTI&&FTI.bg;const ok=/^https?:\/\/|^assets\//.test(u||'');h.classList.toggle('hasbg',ok);if(ok)h.style.setProperty('--bgimg',`url('${String(u).replace(/'/g,'%27')}')`);else h.style.removeProperty('--bgimg')}
+function ftOpen(){ftBg();acPrefill();ftInfo();ftStep(0);try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
 $('ftopen').addEventListener('click',ftOpen);$('ftback').addEventListener('click',()=>ftStep(0));
 $('ftdlg').addEventListener('click',e=>{if(e.target.closest('[data-ftx]')||e.target===$('ftdlg'))$('ftdlg').close()});
 $('ft-same').addEventListener('change',e=>{if(e.target.checked){$('ft-cc2').value=$('ft-cc1').value;$('ft-wa').value=$('ft-phone').value}});
