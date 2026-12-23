@@ -229,6 +229,7 @@ body.pg .ctfab{display:none}
 
 /* تنبيهات المنح وتقييم الكتب والكوبونات */
 .schw{font-size:13px;min-height:38px;padding:6px 12px}.schw.on{background:#f5ad4824;border-color:#f5ad48;color:light-dark(#8a5a00,#f5ad48)}
+.lbver{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:100%;padding:8px 0;border-top:1px dashed var(--line)}.lbver:first-child{border-top:0;padding-top:0}.lbver>b{min-width:120px;font-size:14px}
 .lbkpi{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:var(--mut);margin-top:2px}.lbkpi small{font-size:11.5px}.lbav{color:#b8780f;font-weight:700;font-size:13px}
 .lbsr5{position:relative;display:inline-block;font-size:14px;line-height:1;letter-spacing:1px;white-space:nowrap}.lbsr5 .s0{color:#d9d4c7}.lbsr5 .s1{position:absolute;inset-inline-start:0;top:0;overflow:hidden;color:#f0a81e}
 .lbcn{display:inline-flex;align-items:center;gap:3px}.lbcn svg{opacity:.75}
@@ -2947,7 +2948,9 @@ function libPage(h){let m;libLoadMine();libRLoad();
     const canDl=b.dl!==false&&b.hasFile!==false;
     const meta=[[t('المؤلف','Author'),p3pair(b.au)],[t('القسم','Category'),c?t(...c.n)+(sub?' · '+t(...sub.n):''):''],[t('عدد الصفحات','Pages'),b.pages||''],[t('سنة النشر','Year'),b.year||''],[t('اللغة','Language'),b.lang==='en'?t('الإنجليزية','English'):b.lang==='ar'?t('العربية','Arabic'):b.lang==='both'?t('العربية والإنجليزية','Arabic & English'):''],['ISBN',b.isbn||''],[t('الناشر','Publisher'),p3pair(b.pub)]].filter(x=>x[1]);
     let act='';
-    if(acc==='ok')act=`<button class="btn" type="button" data-libread="${esc(b.id)}">${libIc('bk',18)} ${t('اقرأ داخل الموقع','Read in the site')}</button>${canDl?`<button class="btn ghost" type="button" data-libdl="${esc(b.id)}">${t('تحميل الكتاب','Download')}</button>`:''}`;
+    if(acc==='ok'){const LNM={ar:t('العربية','Arabic','阿拉伯语'),en:t('الإنجليزية','English','英语'),zh:t('الصينية','Chinese','中文'),fr:t('الفرنسية','French','法语')};
+      act=b.hasFile2?[[1,b.fl1||'ar'],[2,b.fl2||'en']].map(([v,l])=>`<span class="lbver"><b>${t('نسخة','Version','版本')} ${esc(LNM[l]||l)}</b><button class="btn" type="button" data-libread="${esc(b.id)}" data-libv="${v}">${libIc('bk',18)} ${t('اقرأ','Read','阅读')}</button>${canDl?`<button class="btn ghost" type="button" data-libdl="${esc(b.id)}" data-libv="${v}">${t('تحميل','Download','下载')}</button>`:''}</span>`).join('')
+      :`<button class="btn" type="button" data-libread="${esc(b.id)}">${libIc('bk',18)} ${t('اقرأ داخل الموقع','Read in the site')}</button>${canDl?`<button class="btn ghost" type="button" data-libdl="${esc(b.id)}">${t('تحميل الكتاب','Download')}</button>`:''}`}
     else if(acc==='login')act=`<button class="btn" type="button" data-acopen="in">${b.free?t('سجّل الدخول لقراءة الكتاب مجاناً','Sign in to read for free'):t('سجّل الدخول للشراء','Sign in to buy')}</button>${b.free?'':`<p class="lbnote">${t('يُضاف الكتاب المدفوع إلى حسابك بعد اعتماد التحويل، فتقرؤه وتحمّله في أي وقت.','A paid book is added to your account once the transfer is approved, to read and download anytime.')}</p>`}`;
     else if(pend)act=`<div class="lbpend"><b>${t('طلبك قيد المراجعة','Your request is under review')}</b><span>${t('استلمنا إثبات التحويل، وسيُفعَّل الكتاب في حسابك بعد اعتماده خلال يوم عمل، ويصلك بريد بذلك.','We received your transfer proof. The book will be activated after approval within one working day, and you will get an email.')}</span><small>${t('رقم الطلب','Request no.')}: ${esc(String(pend.id).slice(0,8).toUpperCase())}</small></div>`;
     else act=`<button class="btn" type="button" data-libbuy="${esc(b.id)}">${t('شراء الكتاب','Buy this book')} · ${libPrice(b)}</button>`;
@@ -2964,13 +2967,13 @@ function libPage(h){let m;libLoadMine();libRLoad();
   return false}
 document.addEventListener('input',e=>{if(e.target.id!=='libq')return;libQ=e.target.value.trim();clearTimeout(libPage.tm);libPage.tm=setTimeout(()=>{const p=e.target.selectionStart;route(false);const q=$('libq');if(q){q.focus();try{q.setSelectionRange(p,p)}catch(_){}}},250)});
 let libRd=null;
-async function libFile(id,mode){if(!LIVE){siteToast(t('القراءة والتحميل متاحان على الموقع المنشور.','Reading and downloading work on the live site.'));return null}
-  const r=await fetch('/api/library/file?id='+encodeURIComponent(id)+'&mode='+mode,{headers:MTOK?{authorization:'Bearer '+MTOK}:{}}).then(async r=>{let j={};try{j=await r.json()}catch(_){}return {status:r.status,...j}}).catch(()=>({ok:false,error:'net'}));
+async function libFile(id,mode,v){if(!LIVE){siteToast(t('القراءة والتحميل متاحان على الموقع المنشور.','Reading and downloading work on the live site.'));return null}
+  const r=await fetch('/api/library/file?id='+encodeURIComponent(id)+'&mode='+mode+(v==2?'&v=2':''),{headers:MTOK?{authorization:'Bearer '+MTOK}:{}}).then(async r=>{let j={};try{j=await r.json()}catch(_){}return {status:r.status,...j}}).catch(()=>({ok:false,error:'net'}));
   if(r.ok)return r;
   if(r.error==='login'){acOpen('in');return null}
   siteToast(r.error==='buy'?t('هذا الكتاب مدفوع ويُفتح بعد الشراء.','This book opens after purchase.'):r.error==='nofile'?t('ملف الكتاب غير مرفوع بعد.','The book file is not uploaded yet.'):r.error==='nodownload'?t('هذا الكتاب للقراءة داخل الموقع فقط.','This book can be read in the site only.'):t('تعذّر فتح الكتاب، حاول مرة أخرى.','Could not open the book, please try again.'));return null}
 function libScript(){return window.pdfjsLib?Promise.resolve(window.pdfjsLib):new Promise((ok,no)=>{const s=document.createElement('script');s.src='/assets/vendor/pdf.min.js';s.onload=()=>{try{window.pdfjsLib.GlobalWorkerOptions.workerSrc='/assets/vendor/pdf.worker.min.js';ok(window.pdfjsLib)}catch(e){no(e)}};s.onerror=no;document.head.appendChild(s)})}
-async function libRead(b){const F=await libFile(b.id,'read');if(!F)return;const url=F.url;
+async function libRead(b,v){const F=await libFile(b.id,'read',v);if(!F)return;const url=F.url;
   let d=$('lbrd');if(!d){d=document.createElement('dialog');d.id='lbrd';d.className='lbrd';document.body.appendChild(d)}
   d.innerHTML=`<div class="lbrh"><b>${esc(t(...b.t))}</b><span class="lbrn"><button type="button" data-rd="prev" aria-label="${t('السابقة','Previous')}">‹</button><span id="lbrp" dir="ltr">…</span><button type="button" data-rd="next" aria-label="${t('التالية','Next')}">›</button></span><span class="lbrz"><button type="button" data-rd="out" aria-label="${t('تصغير','Zoom out')}">−</button><button type="button" data-rd="in" aria-label="${t('تكبير','Zoom in')}">+</button></span><button type="button" class="lbrx" data-rd="x" aria-label="${t('إغلاق','Close')}">✕</button></div><div class="lbrb" id="lbrb"><p class="lbrl">${t('جارٍ تحميل الكتاب…','Loading the book…')}</p></div>`;
   try{d.showModal()}catch(_){d.setAttribute('open','')}
@@ -2996,8 +2999,8 @@ document.addEventListener('click',async e=>{
   if(rd&&rd.dataset.rd==='x'){$('lbrd').close();return}
   const s=e.target.closest('[data-libsub]');if(s){libSub=s.dataset.libsub;route(false);return}
   const f=e.target.closest('[data-libf]');if(f){libF=f.dataset.libf;route(false);return}
-  const r=e.target.closest('[data-libread]');if(r){const b=libBooks().find(x=>x.id===r.dataset.libread);if(b)libRead(b);return}
-  const dl=e.target.closest('[data-libdl]');if(dl){dl.disabled=true;const F=await libFile(dl.dataset.libdl,'download');if(F)trk('book_dl',dl.dataset.libdl);if(F&&F.wm){const lb=dl.textContent;dl.textContent=t('جارٍ تجهيز نسختك…','Preparing your copy…');try{await libDlWm(F)}catch(err){siteToast(t('تعذّر تجهيز الملف، حاول مرة أخرى.','Could not prepare the file, please try again.'))}dl.textContent=lb}else if(F){const a=document.createElement('a');a.href=F.url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}dl.disabled=false;return}
+  const r=e.target.closest('[data-libread]');if(r){const b=libBooks().find(x=>x.id===r.dataset.libread);if(b)libRead(b,+r.dataset.libv||1);return}
+  const dl=e.target.closest('[data-libdl]');if(dl){dl.disabled=true;const F=await libFile(dl.dataset.libdl,'download',+dl.dataset.libv||1);if(F)trk('book_dl',dl.dataset.libdl);if(F&&F.wm){const lb=dl.textContent;dl.textContent=t('جارٍ تجهيز نسختك…','Preparing your copy…');try{await libDlWm(F)}catch(err){siteToast(t('تعذّر تجهيز الملف، حاول مرة أخرى.','Could not prepare the file, please try again.'))}dl.textContent=lb}else if(F){const a=document.createElement('a');a.href=F.url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}dl.disabled=false;return}
   const by=e.target.closest('[data-libbuy]');if(by){const b=libBooks().find(x=>x.id===by.dataset.libbuy);if(b)libBuy(b);return}});
 document.addEventListener('keydown',e=>{if(!libRd||!$('lbrd')||!$('lbrd').open)return;const rtl=document.dir==='rtl';if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const nx=(e.key==='ArrowLeft')===rtl;if(nx&&libRd.n<libRd.pdf.numPages){libRd.n++;libDraw()}else if(!nx&&libRd.n>1){libRd.n--;libDraw()}}});
 function libBuy(b){const bk=(LIB.cfg&&LIB.cfg.bank)||{};let d=$('lbbuy');if(!d){d=document.createElement('dialog');d.id='lbbuy';d.className='pm lbbuy';document.body.appendChild(d)}

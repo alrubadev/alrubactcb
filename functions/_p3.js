@@ -20,7 +20,8 @@ const bookOf = (L, id) => (Array.isArray(L.books) ? L.books : []).find((b) => b 
 export async function owns(env, email, bookId) {
   try { const r = await db(env, `ctcb_orders?email=eq.${enc(email)}&item_type=eq.book&item_id=eq.${enc(bookId)}&status=eq.paid&select=id`); return !!(r && r.length); } catch (e) { return false; }
 }
-const fileName = (b) => (String((b.t && b.t[1]) || b.slug || 'book').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'book') + '.pdf';
+const FLN = { ar: 'Arabic', en: 'English', zh: 'Chinese', fr: 'French' };
+const fileName = (b, v) => (String((b.t && b.t[1]) || b.slug || 'book').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-') || 'book') + (b.file2 ? '-' + (FLN[v === 2 ? b.fl2 : b.fl1] || (v === 2 ? 'v2' : 'v1')) : '') + '.pdf';
 
 export async function libraryPublic(env, request, route) {
   const method = request.method, u = new URL(request.url);
@@ -28,6 +29,8 @@ export async function libraryPublic(env, request, route) {
   if (route === 'file' && method === 'GET') {
     const L = await libData(env), b = bookOf(L, clean(u.searchParams.get('id'), 80));
     if (!b || !b.file) return json({ ok: false, error: 'nofile' }, 404);
+    // نسخة ثانية للكتاب (بلغة أخرى مثلاً): نفس الصلاحيات والسعر
+    const ver = u.searchParams.get('v') === '2' && b.file2 ? 2 : 1, path = ver === 2 ? b.file2 : b.file;
     const mode = u.searchParams.get('mode') === 'download' ? 'download' : 'read';
     if (mode === 'download' && b.dl === false) return json({ ok: false, error: 'nodownload' }, 403);
     const m = await member(env, request);
@@ -42,9 +45,9 @@ export async function libraryPublic(env, request, route) {
       wm = { name: m.name || '', email: m.email, no: String(o.id).slice(0, 8).toUpperCase() };
     }
     else if ((b.access || (L.cfg && L.cfg.access) || 'public') === 'members' && !m) return json({ ok: false, error: 'login' }, 401);
-    const url = await signedUrl(env, b.file, mode === 'download' ? 300 : 900, mode === 'download' && !wm ? fileName(b) : null);
+    const url = await signedUrl(env, path, mode === 'download' ? 300 : 900, mode === 'download' && !wm ? fileName(b, ver) : null);
     if (!url) return json({ ok: false, error: 'server' }, 502);
-    return json({ ok: true, url, wm, name: fileName(b) });
+    return json({ ok: true, url, wm, name: fileName(b, ver), v: ver });
   }
   // طلب شراء بالتحويل البنكي: رقم العملية + صورة الإيصال، ثم تعتمده الإدارة
   if (route === 'order' && method === 'POST') {

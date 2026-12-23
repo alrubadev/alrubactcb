@@ -8,7 +8,7 @@ const PRIVATE = ['DUES', 'PROPS', 'FTAPPS', 'REMLOG', 'MOUS', 'COUPONS'];
 function pub(key, d) {
   if (!d || typeof d !== 'object') return d;
   if (key === 'WORKS' && Array.isArray(d.items)) return { ...d, items: d.items.filter((x) => x && x.st !== 'draft') };
-  if (key === 'LIB' && Array.isArray(d.books)) return { ...d, books: d.books.filter((b) => b && b.st !== 'draft').map(({ file, ...b }) => ({ ...b, hasFile: !!file })) };
+  if (key === 'LIB' && Array.isArray(d.books)) return { ...d, books: d.books.filter((b) => b && b.st !== 'draft').map(({ file, file2, ...b }) => ({ ...b, hasFile: !!file, hasFile2: !!(file && file2) })) };
   return d;
 }
 
