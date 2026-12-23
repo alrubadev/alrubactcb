@@ -84,6 +84,7 @@ tr.on td{background:#f6efd9!important}.selbar{display:flex;flex-wrap:wrap;align-
 .f.miss>label{color:#8a5428}
 .derr{margin:0;padding:10px 16px;background:#fbeee6;color:#9a3b12;border-top:1px solid #e8c9b4;font-size:14px;font-weight:600}
 dialog #toast{position:fixed;z-index:1000}
+.f[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1944,6 +1945,8 @@ function liveOpenA(x,now=Date.now()){if(!x||x.off)return false;const at=Date.par
 const lvLocal=iso=>{if(!iso)return '';const d=new Date(iso);const p=n=>String(n).padStart(2,'0');return [`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,`${p(d.getHours())}:${p(d.getMinutes())}`]};
 V.live=async()=>{const L=(DATA.LIVE=DATA.LIVE&&typeof DATA.LIVE==='object'?DATA.LIVE:{items:[]});L.items=L.items||[];
   let zoom=false;try{zoom=(await api('live/zoom')).zoom}catch(e){}
+  let RC=[];try{RC=((await api('courses')).items||[]).map(c=>(c.info&&c.info.t&&c.info.t[0])||'').filter(Boolean)}catch(e){}
+  const CT=[...new Set([...(DATA.P||[]).filter(p=>p&&!p[5]).map(p=>p[3]).filter(Boolean),...RC])];
   const trN=s=>((DATA.T||[]).find(x=>x.s===s)||{n:[s]}).n[0];
   const st=x=>{const now=Date.now(),at=Date.parse(x.at),end=at+((+x.dur||60))*60000;if(x.off)return['pending','ملغاة'];if(liveOpenA(x))return['done','مفتوحة للمدرب'];if(now>end)return['hid','انتهت'];if(+x.auto>0&&x.ok)return['new',`تُفتح تلقائياً قبل ${x.auto} دقيقة`];return['pending','بانتظار التفعيل']};
   const draw=()=>{const I=L.items.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -1960,19 +1963,22 @@ V.live=async()=>{const L=(DATA.LIVE=DATA.LIVE&&typeof DATA.LIVE==='object'?DATA.
       if(d.lon!==undefined){const x=L.items[+d.lon];if(!x.on&&!x.host&&!x.zid){toast('أضف رابط الإشراف أولاً من «تعديل»',1);return}x.on=!x.on;if(x.on)x.off=false;await save('LIVE',x.on?'فُعّلت المحاضرة وأصبح زر الدخول متاحاً للمدرب ✓':'أُوقف دخول المدرب ✓');
         if(x.on){try{const r=await api('live/notify',{method:'POST',json:{id:x.id}});if(r.mailed)toast('فُعّلت المحاضرة وأُرسل بريد للمدرب ✓')}catch(e){}}draw()}}};
   const edit=i=>{const isNew=i===undefined,x0=isNew?{plat:'zoom',dur:90,auto:0,ok:false}:L.items[i],[d,tm]=x0.at?lvLocal(x0.at):['',''];
-    const F=[{k:'t',req:1,l:'عنوان المحاضرة',t:'text',h:'مثل: معالجة خامات الذهب – المحاضرة الثالثة'},{k:'tr',req:1,l:'المدرب',t:'select',o:()=>[['','— اختر —'],...(DATA.T||[]).map(x=>[x.s,x.n[0]])]},
+    const F=[{k:'cs',req:1,l:'الكورس أو البرنامج',t:'select',o:()=>[['','— اختر من كورسات الموقع —'],...CT.map(n=>[n,n]),['__o','أخرى (أكتب الاسم يدوياً)']]},{k:'tx',l:'اسم المحاضرة',t:'text',h:'يظهر عند اختيار «أخرى»'},{k:'sfx',l:'رقم المحاضرة أو موضوعها (اختياري)',t:'text',h:'مثل: المحاضرة الثالثة. يُضاف بعد اسم الكورس'},{k:'tr',req:1,l:'المدرب',t:'select',o:()=>[['','— اختر —'],...(DATA.T||[]).map(x=>[x.s,x.n[0]])]},
       {k:'plat',l:'المنصة',t:'select',o:()=>[['zoom','Zoom'],['meet','Google Meet']]},{k:'d',req:1,l:'التاريخ',t:'date'},{k:'tm',req:1,l:'الوقت (بتوقيتك الحالي)',t:'text',dir:'ltr',h:'مثل 18:30'},{k:'dur',l:'المدة بالدقائق',t:'num'},
       {t:'sep',l:'الروابط',h:zoom?'لزووم: اختر «إنشاء الاجتماع تلقائياً» فتُملأ الروابط من حساب المركز. أو الصقها يدوياً.':'أنشئ الاجتماع في حساب المركز على زووم أو قوقل ميت، ثم الصق الرابطين هنا.'},
       ...(zoom?[{k:'mk',l:'إنشاء الاجتماع تلقائياً في زووم (حساب المركز)',t:'check'}]:[]),
       {k:'join',l:'رابط الحضور للمتدربين',t:'text',dir:'ltr'},{k:'host',l:'رابط الإشراف للمدرب (لا يظهر له، ويُفتح له عند الدخول فقط)',t:'text',dir:'ltr',h:'زووم: رابط Start من صفحة الاجتماع في حساب المركز. قوقل ميت: رابط الاجتماع نفسه بعد إضافة بريد المدرب مضيفاً مشاركاً.'},
       {t:'sep',l:'فتح زر الدخول للمدرب'},{k:'auto',l:'الفتح التلقائي',t:'select',o:()=>[['0','يدوياً فقط: أفعّلها بنفسي'],['10','تلقائياً قبل الموعد بـ 10 دقائق'],['15','تلقائياً قبل الموعد بـ 15 دقيقة'],['30','تلقائياً قبل الموعد بـ 30 دقيقة'],['60','تلقائياً قبل الموعد بساعة']]},
       {k:'ok',l:'اعتمدتُ هذه المحاضرة (شرط للفتح التلقائي)',t:'check'},{k:'note',l:'ملاحظة للمدرب (اختياري)',t:'text'}];
-    editor(isNew?'محاضرة مباشرة جديدة':'تعديل المحاضرة',F,{t:x0.t||'',tr:x0.tr||'',plat:x0.plat||'zoom',d,tm,dur:x0.dur||90,join:x0.join||'',host:x0.host||'',auto:String(x0.auto||0),ok:!!x0.ok,note:x0.note||'',mk:false},async o=>{
+    const cs0=x0.cs!==undefined?x0.cs:(x0.t?(CT.find(n=>x0.t===n||x0.t.startsWith(n+' – '))||'__o'):''),sfx0=x0.sfx!==undefined?x0.sfx:(cs0&&cs0!=='__o'&&x0.t&&x0.t.startsWith(cs0+' – ')?x0.t.slice(cs0.length+3):'');
+    editor(isNew?'محاضرة مباشرة جديدة':'تعديل المحاضرة',F,{cs:cs0&&cs0!=='__o'&&!CT.includes(cs0)?'__o':cs0,tx:cs0==='__o'?(x0.tx||x0.t||''):(x0.tx||''),sfx:sfx0,t:x0.t||'',tr:x0.tr||'',plat:x0.plat||'zoom',d,tm,dur:x0.dur||90,join:x0.join||'',host:x0.host||'',auto:String(x0.auto||0),ok:!!x0.ok,note:x0.note||'',mk:false},async o=>{
+      const base=o.cs==='__o'?String(o.tx||'').trim():o.cs;if(!base)throw new Error(o.cs==='__o'?'اكتب اسم المحاضرة في خانة «اسم المحاضرة»':'اختر الكورس أو البرنامج');o.t=base+(String(o.sfx||'').trim()?' – '+String(o.sfx).trim():'');
       if(!/^\d{1,2}:\d{2}$/.test(o.tm||''))throw new Error('اكتب الوقت بصيغة 18:30');const at=new Date(`${o.d}T${o.tm.padStart(5,'0')}:00`);if(isNaN(at))throw new Error('التاريخ أو الوقت غير صحيح');
       if(o.join&&!/^https:\/\//.test(o.join))throw new Error('رابط الحضور يبدأ بـ https://');if(o.host&&!/^https:\/\//.test(o.host))throw new Error('رابط الإشراف يبدأ بـ https://');
-      const v={...(isNew?{id:'lv'+Date.now().toString(36)}:x0),t:o.t.trim(),tr:o.tr,plat:o.plat,at:at.toISOString(),dur:Math.max(15,+o.dur||60),join:o.join||'',host:o.host||'',auto:+o.auto||0,ok:!!o.ok,note:o.note||''};
+      const v={...(isNew?{id:'lv'+Date.now().toString(36)}:x0),t:o.t.trim(),cs:o.cs,tx:o.cs==='__o'?String(o.tx||'').trim():'',sfx:String(o.sfx||'').trim(),tr:o.tr,plat:o.plat,at:at.toISOString(),dur:Math.max(15,+o.dur||60),join:o.join||'',host:o.host||'',auto:+o.auto||0,ok:!!o.ok,note:o.note||''};
       if(o.mk&&o.plat==='zoom'){const r=await api('live/zoom',{method:'POST',json:{topic:v.t,at:v.at,dur:v.dur}});v.zid=r.zid;v.join=r.join||v.join}
-      if(isNew)L.items.push(v);else L.items[i]=v;await save('LIVE','حُفظت المحاضرة ✓');draw()})};
+      if(isNew)L.items.push(v);else L.items[i]=v;await save('LIVE','حُفظت المحاضرة ✓');draw()});
+    const dl=$('dlg'),sel=dl.querySelector('[data-k="cs"]'),txw=dl.querySelector('[data-k="tx"]')?.closest('.f');const sync=()=>{if(txw){txw.hidden=sel.value!=='__o';if(sel.value==='__o')setTimeout(()=>dl.querySelector('[data-k="tx"]').focus(),0)}};if(sel){sel.addEventListener('change',sync);sync()}};
   draw()};
 V.trportal=async(tab)=>{tab=tab||'edits';
   const top=head('بوابة المدربين',`<a class="btn gh" href="/trainer-portal/" target="_blank">فتح البوابة ↗</a>`)+`<div class="tools p3tabs">${[['edits','بانتظار الاعتماد'],['accounts','حسابات المدربين'],['msgs','الرسائل'],['avail','الأوقات المتاحة'],['log','سجل الطلبات']].map(([k,l])=>`<button type="button" class="btn sm${tab===k?'':' gh'}" data-tt="${k}">${l}</button>`).join('')}</div>`;
