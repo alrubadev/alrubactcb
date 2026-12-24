@@ -271,6 +271,17 @@ html[dir=ltr] .lbsts{flex-direction:row-reverse}
 #blogpage .art li{margin-bottom:5px}
 #blogpage .artfb{margin-top:22px}
 @media(max-width:640px){#blogpage .art p,#blogpage .art li{font-size:15px;line-height:1.8;text-align:start}#blogpage .art .lede{font-size:15.5px}#blogpage .art h2{font-size:18px}}
+
+/* البوابات المغلقة: «قريباً» */
+.isoff>:not(.soonbox){display:none!important}.isoff[hidden]{display:block!important}
+.soonbox{max-width:640px;margin:0 auto;text-align:center;padding:clamp(22px,3vw,34px) 20px;border:1px dashed color-mix(in srgb,var(--c,#c98f05) 55%,var(--line));border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,#f5ad48 10%,var(--card)),var(--card));display:flex;flex-direction:column;align-items:center;gap:8px}
+.soonbox h2{margin:0;font-size:clamp(19px,2.2vw,24px);color:var(--ink)}.soonbox p{margin:0 0 6px;color:var(--mut);font-size:15px;line-height:1.8;max-width:46ch}
+.soonbox .soonic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#16362d;color:#f5ad48}
+.soonbox .soonb{display:inline-block;padding:3px 14px;border-radius:20px;background:#f5ad48;color:#16362d;font-weight:700;font-size:13px;animation:soonp 2.2s ease-in-out infinite}
+@keyframes soonp{50%{box-shadow:0 0 0 6px #f5ad4833}}@media(prefers-reduced-motion:reduce){.soonbox .soonb{animation:none}}
+.ops2 .isoff .soonbox{border:0;background:none;padding:18px 8px;max-width:none}.ops2 .isoff .soonbox h2{font-size:18px}
+.soonpg{max-width:760px;margin:0 auto}.soonpg .back{margin-bottom:14px}.soonbox.big{padding:clamp(30px,5vw,56px) 22px}
+#pm .soonbox.big{border:0;margin:10px auto}
 </style>
 <style>
 .hero .wis{display:none!important}
@@ -1867,12 +1878,25 @@ function postPage(slug){
   ${rel?`<div class="rel"><h2>${t('برامج تدريبية مرتبطة بالمقال','Related training programs')}</h2><div class="grid">${rel}</div></div>`:''}${more?`<div class="rel"><h2>${t('مقالات أخرى','More articles')}</h2><div class="bgrid">${more}</div></div>`:''}`;
   postLoad(slug);return true;
 }
+
+/* إغلاق البوابات العام من لوحة التحكم: البوابة المغلقة تظهر «قريباً» بدل محتواها */
+let OFF={};
+const OFFL={programs:['البرامج التدريبية','Training programs'],calendar:['الدورات القادمة','Upcoming courses'],trainers:['المدربون','Our trainers'],courses:['الكورسات المسجلة','Recorded courses'],library:['المكتبة الإلكترونية','E-library'],blog:['المدونة العلمية','Blog'],contest:['المسابقة الشهرية','Monthly contest'],works:['الأعمال المنجزة','Completed works'],sch:['المنح والدراسة بالخارج','Scholarships & study abroad'],ft:['التدريب الميداني','Field training'],services:['خدمات المؤسسات','Services for organisations']};
+const OFFSEC={programs:['programs'],calendar:['calendar'],trainers:['trainers'],courses:['courses'],blog:['blog-home'],works:['delivered'],services:['services'],sch:['opc-sch'],ft:['opc-ft']};
+const offK=k=>!!(OFF&&OFF[k]&&OFF[k].off);
+const offOf=h=>/^#(library|library-c-[a-z0-9-]+|book-[a-z0-9-]+)$/.test(h)?'library':/^#(works|works-c-[a-z0-9-]+|work-[a-z0-9-]+|done-[a-z0-9-]+)$/.test(h)?'works':h==='#contest'?'contest':/^#(blog|blog-c-[a-z0-9-]+|post-[a-z0-9-]+)$/.test(h)?'blog':/^#scholarships/.test(h)?'sch':/^#course-/.test(h)?'courses':/^#trainer-/.test(h)?'trainers':/^#program-/.test(h)?'programs':null;
+function soonIn(k,big){const o=OFF[k]||{},m=o.m&&o.m[0]?t(o.m[0],o.m[1]||o.m[0]):t('نعمل على تجهيز هذا القسم، وسيُفتح قريباً بإذن الله. تابعنا ليصلك الإعلان.','We are preparing this section and it will open soon. Follow us for the announcement.');
+  return `<span class="soonic" aria-hidden="true"><svg viewBox="0 0 24 24" width="${big?30:24}" height="${big?30:24}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><span class="soonb">${t('قريباً','Coming soon','即将推出')}</span><h2>${esc(t(...OFFL[k]))}</h2><p>${esc(m)}</p><a class="btn ghost sm" href="https://wa.me/${WA}?text=${encodeURIComponent(t('أرغب في الاستفسار عن: ','I would like to ask about: ')+t(...OFFL[k]))}">${t('استفسر عبر واتساب','Ask on WhatsApp')}</a>`}
+function applyOff(){for(const [k,ids] of Object.entries(OFFSEC))for(const id of ids){const el=$(id);if(!el)continue;const on=offK(k);el.classList.toggle('isoff',on);let b=el.querySelector(':scope>.soonbox');if(on){if(!b){b=document.createElement('div');b.className='soonbox';el.prepend(b)}b.innerHTML=soonIn(k)}else if(b)b.remove()}
+  document.body.classList.toggle('off-programs',offK('programs'))}
+function soonPage(k){$('bbody').innerHTML=`<div class="soonpg"><button class="back" type="button" data-back="#top">${BK}<span>${t('رجوع','Back')}</span></button><div class="soonbox big">${soonIn(k,1)}</div></div>`;return true}
+function soonModal(k){$('pmbody').innerHTML=`<button class="pmx" type="button" data-close aria-label="${t('إغلاق','Close')}">×</button><div class="soonbox big">${soonIn(k,1)}</div>`;const dl=$('pm');try{if(!dl.open)dl.showModal()}catch(e){dl.setAttribute('open','')}}
 function ticker(){
   const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const it=[];
   const TK=(typeof TICK==='object'&&TICK)||{},toff=TK.off||{},tdel=TK.del||{},ttx=TK.tx||{},tov=(k,d)=>{const v=ttx[k];return v&&v[0]?t(v[0],v[1]||v[0]):d};
-  if(TK.progs!==false)E.filter(e=>!e[5]&&P[e[0]]&&new Date(e[1],e[2]-1,e[3])>=today).forEach(e=>{const k=`ev:${e[0]}:${e[1]}-${e[2]}-${e[3]}`;if(toff[k]||tdel[k])return;const p=P[e[0]];it.push([t('برنامج','Program'),'#c98f05',tov(k,`${t(p[3],p[4])} · ${evSoon(e)?t('قريباً','coming soon','即将开课'):lang==='zh'?`${e[1]}年${e[2]}月${e[3]}日开课`:`${t('يبدأ','starts')} ${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`}`),'#calendar',e[0]])});
-  {const np=(TK.np===undefined||TK.np==='')?3:Math.max(0,Math.min(10,+TK.np||0));if(TK.posts!==false)sorted().filter(p=>!toff['post:'+p.s]&&!tdel['post:'+p.s]).slice(0,np).forEach(p=>it.push([t('مقال','Article'),'#2f6f8f',tov('post:'+p.s,t(...p.t)),'#post-'+p.s]))}
+  if(TK.progs!==false&&!offK('programs')&&!offK('calendar'))E.filter(e=>!e[5]&&P[e[0]]&&new Date(e[1],e[2]-1,e[3])>=today).forEach(e=>{const k=`ev:${e[0]}:${e[1]}-${e[2]}-${e[3]}`;if(toff[k]||tdel[k])return;const p=P[e[0]];it.push([t('برنامج','Program'),'#c98f05',tov(k,`${t(p[3],p[4])} · ${evSoon(e)?t('قريباً','coming soon','即将开课'):lang==='zh'?`${e[1]}年${e[2]}月${e[3]}日开课`:`${t('يبدأ','starts')} ${e[3]} ${MO[lang][e[2]-1]} ${e[1]}`}`),'#calendar',e[0]])});
+  {const np=(TK.np===undefined||TK.np==='')?3:Math.max(0,Math.min(10,+TK.np||0));if(TK.posts!==false&&!offK('blog'))sorted().filter(p=>!toff['post:'+p.s]&&!tdel['post:'+p.s]).slice(0,np).forEach(p=>it.push([t('مقال','Article'),'#2f6f8f',tov('post:'+p.s,t(...p.t)),'#post-'+p.s]))}
   NEWS.forEach(n=>it.push([t('خبر','News'),'#16362d',t(n[0],n[1]),n[2]]));
   const one=(hid)=>it.map(x=>`<a class="ti" href="${esc(x[3])}"${x[4]!=null?` data-pd="${x[4]}"`:''} style="--k:${x[1]}"${hid?' tabindex="-1"':''}><b>${esc(x[0])}</b><span>${esc(x[2])}</span></a>`).join('');
   const tr=$('ttrack');tr.innerHTML=`<div style="display:flex">${one(0)}</div><div style="display:flex" aria-hidden="true">${one(1)}</div>`;
@@ -1949,7 +1973,8 @@ function route(scroll){
   let sec=null;
   if((m=h.match(/^#programs(?:-c-([a-z0-9-]+))?$/))){const k=m[1]&&C[m[1]]?m[1]:'all';if(cat!==k){cat=k;cats();progs()}sec='programs'}
   else if((m=h.match(/^#trainers(?:-d-([a-z0-9-]+))?$/))){const k=m[1]&&TD[m[1]]?m[1]:'all';if(tdep!==k){tdep=k;trs()}sec='trainers'}
-  if(prof())on='profile';
+  let ok_;if((ok_=offOf(h))&&offK(ok_)){soonPage(ok_);on='blogpage'}
+  else if(prof())on='profile';
   else if((m=h.match(/^#blog(?:-c-([a-z0-9-]+))?$/))){bcat=m[1]||'all';blogPage();wisBlog();on='blogpage'}
   else if((m=h.match(/^#post-([a-z0-9-]+)$/))&&postPage(m[1]))on='blogpage';
   else if((m=h.match(/^#done-([a-z0-9-]+)$/))&&donePage(m[1]))on='blogpage';
@@ -1978,7 +2003,7 @@ function route(scroll){
 fetch('blog/posts.json').then(r=>r.json()).then(d=>{if(CPOSTS)return;POSTS=Array.isArray(d)?d:[];blogHome();ticker();route(/^#(blog|post-)/.test(location.hash))}).catch(()=>{$('blog-home').hidden=true});
 let PMI=null;
 let PMPREV=null;
-function openPD(i){PMI=+i;{const sl=PIMG[i]&&PIMG[i][0];if(sl&&/^[a-z0-9-]+$/.test(sl)){if(!/^#program-/.test(curHash))PMPREV=curHash;else if(PMPREV===null)PMPREV='#programs';setLoc('#program-'+sl)}}
+function openPD(i){if(offK('programs')){soonModal('programs');return}PMI=+i;{const sl=PIMG[i]&&PIMG[i][0];if(sl&&/^[a-z0-9-]+$/.test(sl)){if(!/^#program-/.test(curHash))PMPREV=curHash;else if(PMPREV===null)PMPREV='#programs';setLoc('#program-'+sl)}}
   const p=P[i],d=PD[i],c=C[p[0]];
   const chk='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',dot='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12z"/></svg>';
   const tr=T.filter(r=>r.c.includes(+i));
@@ -2058,7 +2083,7 @@ function setLang(l){
   {const A=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,R=A('M5 12h14M13 6l6 6-6 6'),L=A('M19 12H5M11 6l-6 6 6 6');$('trprev').innerHTML=t(R,L);$('trnext').innerHTML=t(L,R)}document.title=t('مركز الربى للتدريب','Al-Ruba Training Center');document.querySelectorAll('[data-lg]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lg===l));
   try{localStorage.setItem('rb-lang',l)}catch(e){}
   try{const u=new URL(location.href);if(l!=='ar')u.searchParams.set('lang',l);else u.searchParams.delete('lang');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}catch(e){}
-  tDate();wisdom();crRender();if($('cs-topic'))csSel();gmLbl();rvSel();rvRender();dnRender();cats();selects();progs();prtDraw();stoDraw();faqDraw();evs();trs();svs();acNav();ftSel();mobLimits();blogHome();ticker();route(false);$('vres').innerHTML='';$('done').hidden=true;$('rform').hidden=false;
+  tDate();wisdom();crRender();if($('cs-topic'))csSel();gmLbl();rvSel();rvRender();dnRender();cats();selects();progs();prtDraw();stoDraw();faqDraw();evs();trs();svs();acNav();ftSel();mobLimits();blogHome();ticker();applyOff();route(false);$('vres').innerHTML='';$('done').hidden=true;$('rform').hidden=false;
 }
 document.addEventListener('click',e=>{
   const bk=e.target.closest('[data-back]');if(bk){let prev=STK.pop();if(prev===undefined||prev===curHash||prev===''||prev==='#top')prev=bk.dataset.back;go(prev||'#top',true);return}
@@ -2261,7 +2286,7 @@ function applyContent(c){if(!c||typeof c!=='object')return;if(c.ZHT&&typeof c.ZH
   if(Array.isArray(c.PARTNERS))PRT=c.PARTNERS;if(Array.isArray(c.STORIES))STO=c.STORIES;if(Array.isArray(c.FAQ))FAQ=c.FAQ;prtDraw();stoDraw();faqDraw();
   if(Array.isArray(c.QUOTES))QUOTES.splice(0,QUOTES.length,...c.QUOTES);if(c.SET)QSET=c.SET;
   if(Array.isArray(c.POSTS)){POSTS=c.POSTS;CPOSTS=true;[['design-of-experiments-mineral-processing',POSTFX],['lockout-tagout-basics',POSTCR]].forEach(([o,n])=>{const oi=POSTS.findIndex(x=>x&&x.s===o);if(oi>-1&&!POSTS.some(x=>x&&x.s===n.s))POSTS.splice(oi,1,n)});POSTS.forEach(x=>{if(x&&!x.img&&POSTIMG.includes(x.s))x.img='assets/blog/'+x.s+'.jpg?v=2'});POSTS.forEach(x=>{if(x&&!x.au&&['crushing-size-reduction','gold-extraction-method-factors'].includes(x.s))x.au='sayaf-elawad'})}
-  if(c.SCH&&typeof c.SCH==='object'){SCH=c.SCH;schAdd(SCH,SCHDEF.sc)}try{setTimeout(opsImgs,0)}catch(e){}if(c.TICK&&typeof c.TICK==='object'){TICK=c.TICK;try{ticker()}catch(e){}}if(c.PBG&&typeof c.PBG==='object'){PBG=c.PBG;heroBg();try{const v=document.body.dataset.v;if(v&&v!=='home')vBg(v)}catch(e){}}LIB=c.LIB&&typeof c.LIB==='object'?{...LIBDEF,...c.LIB,cfg:{...LIBDEF.cfg,...(c.LIB.cfg||{})}}:{...LIBDEF};LIB._ld=1;WORKS=c.WORKS&&typeof c.WORKS==='object'?{...WKDEF,...c.WORKS}:{...WKDEF};WORKS._ld=1;if(c.FT&&typeof c.FT==='object')FTI=c.FT;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
+  if(c.SCH&&typeof c.SCH==='object'){SCH=c.SCH;schAdd(SCH,SCHDEF.sc)}try{setTimeout(opsImgs,0)}catch(e){}if(c.OFF&&typeof c.OFF==='object')OFF=c.OFF;if(c.TICK&&typeof c.TICK==='object'){TICK=c.TICK;try{ticker()}catch(e){}}if(c.PBG&&typeof c.PBG==='object'){PBG=c.PBG;heroBg();try{const v=document.body.dataset.v;if(v&&v!=='home')vBg(v)}catch(e){}}LIB=c.LIB&&typeof c.LIB==='object'?{...LIBDEF,...c.LIB,cfg:{...LIBDEF.cfg,...(c.LIB.cfg||{})}}:{...LIBDEF};LIB._ld=1;WORKS=c.WORKS&&typeof c.WORKS==='object'?{...WKDEF,...c.WORKS}:{...WKDEF};WORKS._ld=1;if(c.FT&&typeof c.FT==='object')FTI=c.FT;if(c.FEAT&&typeof c.FEAT==='object')FEAT=c.FEAT;
   applySet(c.SET);ftApply(c.SET);
   $('nProg').textContent=STS.progs||P.filter((p,i)=>vis(i)).length;
   setLang(lang);if(CPOSTS){$('blog-home').hidden=!POSTS.length}
@@ -2910,7 +2935,7 @@ function opsImgs(){const ok=u=>/^https?:\/\/[^\s"'<>]+$|^assets\/[^\s"'<>]+$/.te
   const F=FTI||{},bl=$('ftbul'),mi=$('ftmini');
   if(bl){const L=[];if(F.who&&F.who[0])L.push(F.who);(F.ben||[]).slice(0,2).forEach(x=>x&&x[0]&&L.push(x));bl.innerHTML=L.map(x=>`<li><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17l9-10"/></svg><span>${esc(t(x[0],x[1]||x[0]))}</span></li>`).join('')}
   if(mi){const S=(F.stats||[]).filter(x=>x&&x.n&&x.l).slice(1,3);mi.innerHTML=S.map(x=>`<span><b>${esc(x.n)}</b>${esc(t(x.l[0],x.l[1]||x.l[0]))}</span>`).join('')}}
-function ftOpen(){ftBg();acPrefill();ftInfo();ftStep(0);try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
+function ftOpen(){if(offK('ft')){soonModal('ft');return}ftBg();acPrefill();ftInfo();ftStep(0);try{$('ftdlg').showModal()}catch(e){$('ftdlg').setAttribute('open','')}}
 $('ftopen').addEventListener('click',ftOpen);$('ftback').addEventListener('click',()=>ftStep(0));
 $('ftdlg').addEventListener('click',e=>{if(e.target.closest('[data-ftx]')||e.target===$('ftdlg'))$('ftdlg').close()});
 $('ft-same').addEventListener('change',e=>{if(e.target.checked){$('ft-cc2').value=$('ft-cc1').value;$('ft-wa').value=$('ft-phone').value}});
