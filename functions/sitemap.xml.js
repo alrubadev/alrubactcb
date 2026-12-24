@@ -19,7 +19,7 @@ export async function onRequestGet({ request, env }) {
   for (const [pth, pr] of [['/programs', '0.9'], ['/trainers', '0.8'], ['/calendar', '0.8'], ['/services', '0.7'], ['/opportunities', '0.7'], ['/about', '0.6'], ['/courses', '0.7'], ['/verify', '0.5'], ['/register', '0.6'], ['/blog', '0.7'], ['/contact', '0.5']]) urls.push(u(pth, '', pr));
   for (const c of ['mining', 'processing', 'safety', 'management', 'design-labs', 'research']) urls.push(u('/programs/' + c, '', '0.7'));
   urls.push(u('/scholarships', '', '0.8'), u('/study-abroad', '', '0.8'), u('/library', '', '0.8'), u('/works', '', '0.7'), u('/contest', '', '0.5'));
-  for (const [k, base] of [['sc', '/scholarships/'], ['pv', '/study-abroad/']]) for (const b of (C.SCH && C.SCH[k]) || []) { const sl = b && (b.slug || SLUG[k][b.id] || b.id); if (b && b.on !== false && ok(sl)) urls.push(u(base + sl, '', '0.7')); }
+  for (const [k, base] of [['sc', '/scholarships/'], ['pv', '/study-abroad/']]) for (const b of (k === 'pv' && C.SCH && C.SCH.pvClosed ? [] : (C.SCH && C.SCH[k]) || [])) { const sl = b && (b.slug || SLUG[k][b.id] || b.id); if (b && b.on !== false && ok(sl)) urls.push(u(base + sl, '', '0.7')); }
   const LB = numberBooks(C.LIB || {});
   for (const c of (Array.isArray(LB.cats) && LB.cats.length ? LB.cats : [{ id: 'engineering' }, { id: 'management' }, { id: 'computing' }, { id: 'research' }])) if (c && ok(c.id) && c.on !== false) urls.push(u('/library/' + c.id, '', '0.6'));
   for (const b of LB.books || []) if (b && b.st !== 'draft' && ok(b.slug || b.id)) urls.push(u('/library/book/' + (b.slug || b.id), /^\d{4}-\d{2}-\d{2}$/.test(b.added || '') ? b.added : '', '0.6'));

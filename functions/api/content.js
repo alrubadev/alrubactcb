@@ -10,7 +10,7 @@ function pub(key, d) {
   // ما أُخفي بزر العين في لوحة التحكم لا يُرسل للزوار
   if (key === 'NEWS' && Array.isArray(d)) return d.filter((x) => !(Array.isArray(x) && x[3]));
   if (['DONE', 'QUOTES', 'POSTS', 'SV', 'T'].includes(key) && Array.isArray(d)) return d.filter((x) => !(x && !Array.isArray(x) && x.h));
-  if (key === 'SCH' && Array.isArray(d.items)) return { ...d, items: d.items.filter((x) => x && !x.h) };
+  if (key === 'SCH' && d && typeof d === 'object') { const o = Array.isArray(d.items) ? { ...d, items: d.items.filter((x) => x && !x.h) } : { ...d }; if (o.pvClosed) o.pv = []; return o; }
   if (key === 'WORKS' && Array.isArray(d.items)) return { ...d, items: d.items.filter((x) => x && x.st !== 'draft') };
   if (key === 'LIB' && Array.isArray(d.books)) numberBooks(d);
   if (key === 'LIB' && Array.isArray(d.books)) return { ...d, books: d.books.filter((b) => b && b.st !== 'draft').map(({ file, file2, ...b }) => ({ ...b, hasFile: !!file, hasFile2: !!(file && file2) })) };

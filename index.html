@@ -97,6 +97,7 @@ body .en{display:none}html.en body .en{display:revert}html.en .ar{display:none}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 10px;font-size:13.5px;color:var(--mut)}
 .crumbs a{color:var(--mut);text-decoration:none}.crumbs a:hover{color:var(--ink);text-decoration:underline}
 .crumbs b{color:var(--ink);font-weight:600}
+.pvclosed{margin:22px 0 8px;padding:clamp(24px,4vw,44px) 20px;text-align:center;border:1px dashed color-mix(in srgb,#c98f05 55%,transparent);border-radius:18px;background:color-mix(in srgb,#f5ad48 9%,transparent)}.pvclosed>i{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#16362d;color:#f5ad48;margin-bottom:10px}.pvclosed h2{margin:0 0 8px;font-size:clamp(20px,2.4vw,26px)}.pvclosed p{margin:0 auto;max-width:560px;color:var(--muted);line-height:1.8}.pvclosed .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .schhero.hasbg,html[dir] .schhero.hasbg{background:linear-gradient(120deg,#16362de0,#24483bb3 50%,#16362d4d),var(--bgimg) center/cover no-repeat}html[dir=rtl] .schhero.hasbg{background:linear-gradient(240deg,#16362de0,#24483bb3 50%,#16362d4d),var(--bgimg) center/cover no-repeat}
 .schhero.hasbg::after{display:none}
 .schsec{font-size:21px;margin:26px 0 12px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -3199,7 +3200,7 @@ const schBg=k=>{const u=SCH.bg&&SCH.bg[k];return /^https?:\/\/|^assets\//.test(u
 const schH=(k,b)=>b?'#scholarships-'+k+'-'+schSlug(k,b):(k==='sc'?'#scholarships':'#scholarships-pv');
 let schV='';
 function schPage(){
-  const PS={sc:schSC(),pv:schPV()},LST=PS[schP]||[];
+  const pvC=!!SCH.pvClosed,PS={sc:schSC(),pv:pvC?[]:schPV()},LST=PS[schP]||[],closed=pvC&&schP==='pv';
   const PT={sc:[t('بوابة المنح الدراسية','Scholarships portal'),t('منح ممولة كلياً أو جزئياً من الحكومات والجامعات والجهات المانحة','Fully or partly funded scholarships from governments, universities and donors')],pv:[t('بوابة الدراسة على النفقة الخاصة','Self-funded study portal'),t('القبول المباشر في جامعات معترف بها بالدول المتاحة','Direct admission to recognised universities abroad')]};
   let b=schC?schFind(LST,schC):null;
   if(schC&&!b){schC='';try{history.replaceState(null,'',H2P(schH(schP))+location.search)}catch(e){}curHash=schH(schP)}
@@ -3210,10 +3211,12 @@ function schPage(){
   const openN=x=>schP==='sc'?schOf(x).filter(([y])=>!y.dl||new Date(y.dl+'T00:00')>=td0).length:0;
   const bg=schBg(schP),help=schHelp(schP);
   const crumbs=`<nav class="crumbs" aria-label="${t('مسار التصفح','Breadcrumb')}"><a href="/">${t('الرئيسية','Home')}</a><span>/</span><a href="#opps">${t('المنح والتدريب','Scholarships & training')}</a><span>/</span>${b?`<a href="${H2P(schH(schP))}">${PT[schP][0]}</a><span>/</span><b>${esc(t(...b.n))}</b>`:`<b>${PT[schP][0]}</b>`}</nav>`;
-  const hero=`<div class="schhero${bg?' hasbg':''}"${bg?` style="--bgimg:url('${esc(bg).replace(/'/g,'%27')}')"`:''}><span class="eyb">${schP==='sc'?t('فرص للطلاب والخريجين','For students & graduates'):t('ادرس في الخارج بثقة','Study abroad with confidence')}</span><h1>${b?esc(t(...b.n)):PT[schP][0]}</h1><p>${b&&b.d&&b.d[0]?esc(t(...b.d)):esc(schP==='sc'?intro:PT[schP][1])}</p>${b?'':`<div class="acts">${ME?'':`<button class="btn ghost" style="color:#fff;border-color:#ffffff77" type="button" data-acopen="up">${t('أنشئ حساباً ليصلك الجديد','Create an account for updates')}</button>`}</div>`}</div>`;
-  const ports=`<div class="schport" role="tablist">${['sc','pv'].map(k=>`<a role="tab" class="schpo" href="${H2P(schH(k))}" aria-selected="${schP===k}" aria-pressed="${schP===k}"><i>${SCHIC[k]}</i><span><b>${PT[k][0]}</b><small>${PT[k][1]}</small></span><em>${PS[k].length} ${schP==='sc'&&k==='sc'||k==='sc'?t('جهات','branches'):t('دول','countries')}</em></a>`).join('')}</div>`;
+  const hero=`<div class="schhero${bg?' hasbg':''}"${bg?` style="--bgimg:url('${esc(bg).replace(/'/g,'%27')}')"`:''}><span class="eyb">${schP==='sc'?t('فرص للطلاب والخريجين','For students & graduates'):t('ادرس في الخارج بثقة','Study abroad with confidence')}</span><h1>${b?esc(t(...b.n)):PT[schP][0]}</h1><p>${b&&b.d&&b.d[0]?esc(t(...b.d)):esc(schP==='sc'?intro:PT[schP][1])}</p>${b||closed?'':`<div class="acts">${ME?'':`<button class="btn ghost" style="color:#fff;border-color:#ffffff77" type="button" data-acopen="up">${t('أنشئ حساباً ليصلك الجديد','Create an account for updates')}</button>`}</div>`}</div>`;
+  const ports=`<div class="schport" role="tablist">${['sc','pv'].map(k=>`<a role="tab" class="schpo" href="${H2P(schH(k))}" aria-selected="${schP===k}" aria-pressed="${schP===k}"><i>${SCHIC[k]}</i><span><b>${PT[k][0]}</b><small>${PT[k][1]}</small></span><em>${k==='pv'&&pvC?t('قريباً','Soon','即将开放'):`${PS[k].length} ${k==='sc'?t('جهات','branches'):t('دول','countries')}`}</em></a>`).join('')}</div>`;
   let body='';
-  if(!b){
+  if(closed){const mt=SCH.pvMt&&SCH.pvMt[0]?t(...SCH.pvMt):t('البوابة مغلقة حالياً','This portal is currently closed','该通道暂未开放'),md=SCH.pvMd&&SCH.pvMd[0]?t(...SCH.pvMd):t('لم نبدأ استقبال طلبات الدراسة على النفقة الخاصة بعد، وسنعلن عن فتح البوابة قريباً.','We have not started accepting self-funded study applications yet. We will announce when the portal opens.','我们尚未开始受理自费留学申请，开放时将另行通知。');
+    body=`<div class="pvclosed" role="status"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></i><h2>${esc(mt)}</h2><p>${esc(md)}</p><div class="acts">${ME?'':`<button class="btn" type="button" data-acopen="up">${t('أنشئ حساباً ليصلك خبر الافتتاح','Create an account to hear when it opens')}</button>`}<a class="btn ghost" href="${H2P(schH('sc'))}">${t('تصفّح بوابة المنح الدراسية','Browse the scholarships portal')}</a></div></div>`}
+  else if(!b){
     body=LST.length?`<h2 class="schsec">${schP==='sc'?t('اختر الجهة أو الدولة المانحة','Choose a donor or country'):t('اختر الدولة','Choose a country')}</h2><div class="schbcs">${LST.map(x=>{const n=openN(x),im=/^https?:\/\/|^assets\//.test(x.img||'')?x.img:'';return `<a class="schbc" href="${H2P(schH(schP,x))}" style="--h:${schHue(x)}"><span class="bcv${im?' im':''}">${im?`<img src="${esc(im)}" alt="" loading="lazy">`:''}<span class="ab" dir="ltr">${esc(x.ab||x.id.toUpperCase())}</span></span><span class="tx"><b>${esc(t(...x.n))}</b>${x.c&&x.c[0]?`<small>${esc(t(...x.c))}</small>`:''}</span><span class="ft">${schP==='sc'?`<em>${n?t(`${n} منح متاحة`,`${n} open`):t('الشروط وطريقة التقديم','Conditions & how to apply')}</em>`:`<em>${t('الشروط والرسوم والتقديم','Conditions, fees & applying')}</em>`}<i aria-hidden="true">←</i></span></a>`}).join('')}</div>`:`<p class="acempty">${t('لا توجد عناصر مضافة حالياً.','Nothing added yet.')}</p>`;
   }else{
     const TB=schTabs(b);if(schT>=TB.length)schT=0;const tab=TB[schT][0];
@@ -3231,7 +3234,7 @@ function schPage(){
      <div class="schtc" role="tabpanel">${cont}</div></div>
      ${others.length?`<h2 class="schsec">${schP==='sc'?t('جهات منح أخرى','Other scholarship branches'):t('دول أخرى','Other countries')}</h2><div class="schct">${others.map(x=>`<a class="chip" href="${H2P(schH(schP,x))}">${esc(t(...x.n))}</a>`).join('')}</div>`:''}`}
   $('bbody').innerHTML=`<article class="schp">${crumbs}${hero}${ports}${body}
-  ${(schP==='sc'?SCH.helpScOff:SCH.helpOff)?'':`<h2 class="schsec">${t('كيف نساعدك','How we help')}<small>${schP==='sc'?t('في التقديم على المنح','with scholarship applications'):t('في الدراسة على النفقة الخاصة','with self-funded study')}</small></h2><div class="schhelp">${help.map((h,k)=>`<div><b>${k+1}</b><span>${esc(t(...h))}</span></div>`).join('')}</div>`}
+  ${closed||(schP==='sc'?SCH.helpScOff:SCH.helpOff)?'':`<h2 class="schsec">${t('كيف نساعدك','How we help')}<small>${schP==='sc'?t('في التقديم على المنح','with scholarship applications'):t('في الدراسة على النفقة الخاصة','with self-funded study')}</small></h2><div class="schhelp">${help.map((h,k)=>`<div><b>${k+1}</b><span>${esc(t(...h))}</span></div>`).join('')}</div>`}
   </article>`;
   PGT=b?t(...b.n):PT[schP][0];
   if($('scform'))acPrefill();return true}

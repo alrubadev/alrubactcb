@@ -25,6 +25,7 @@ export async function scholarships(ctx, kind, rest) {
   const C = await content(env, request, ['SCH']), S = C.SCH || {};
   const L = (Array.isArray(S[kind]) ? S[kind] : []).filter((b) => b && b.on !== false && b.n);
   const base = kind === 'sc' ? '/scholarships' : '/study-abroad';
+  if (kind === 'pv' && S.pvClosed) { const mt = pair(S.pvMt) || 'بوابة الدراسة على النفقة الخاصة مغلقة حالياً', md = pair(S.pvMd) || 'لم نبدأ استقبال طلبات الدراسة على النفقة الخاصة بعد، وسنعلن عن فتح البوابة قريباً.'; return render(env, request, { path: base, title: 'بوابة الدراسة على النفقة الخاصة', desc: clip(md), img: (S.bg && S.bg.pv) || '', type: 'website', body: `<article><h1>بوابة الدراسة على النفقة الخاصة</h1><h2>${esc(mt)}</h2><p>${esc(md)}</p></article>`, ld: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'بوابة الدراسة على النفقة الخاصة', url: SITE + base } }); }
   const portal = kind === 'sc' ? ['بوابة المنح الدراسية', 'منح ممولة كلياً أو جزئياً من الحكومات والجامعات والجهات المانحة: الصينية والهندية والسعودية والتركية وغيرها، مع مساعدة المركز في تجهيز ملف التقديم.'] : ['بوابة الدراسة على النفقة الخاصة', 'القبول المباشر في جامعات معترف بها في الصين والهند وتركيا وغيرها: الشروط والمستندات والرسوم وتقديم الطلب.'];
   if (!rest[0]) {
     const body = `<article><h1>${esc(portal[0])}</h1><p>${esc(portal[1])}</p>${list(L.map((b) => pair(b.n)))}${L.map((b) => `<a href="${base}/${esc(b.slug || SLUG[kind][b.id] || b.id)}">${esc(pair(b.n))}</a>`).join(' ')}</article>`;
