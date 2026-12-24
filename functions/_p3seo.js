@@ -3,7 +3,7 @@
 import { db, numberBooks } from './_lib.js';
 import { render, esc, pair, clip, SITE, ORG } from './_seo.js';
 
-const SLUG = { sc: { in: 'india', cn: 'china', tr: 'turkey', sa: 'saudi-arabia', isdb: 'isdb' }, pv: { cn: 'china', in: 'india', tr: 'turkey' } };
+const SLUG = { sc: { in: 'india', cn: 'china', tr: 'turkey', sa: 'saudi-arabia', isdb: 'isdb', hu: 'hungary', bn: 'brunei', em: 'erasmus-mundus' }, pv: { cn: 'china', in: 'india', tr: 'turkey' } };
 const LIBCATS = [['engineering', 'الكتب الهندسية', 'Engineering books'], ['management', 'كتب الإدارة والأعمال', 'Management & business'], ['computing', 'كتب الحاسوب وتقنية المعلومات', 'Computing & IT'], ['research', 'كتب البحث العلمي', 'Scientific research']].map(([id, a, e]) => ({ id, n: [a, e] }));
 const WKCATS = [['courses', 'الكورسات المنفذة', 'Delivered courses'], ['websites', 'المواقع الإلكترونية المصممة', 'Websites designed'], ['partnerships', 'الشراكات', 'Partnerships'], ['studies', 'الدراسات التي تمت', 'Completed studies'], ['research', 'الأبحاث المنشورة', 'Published research'], ['awards', 'الجوائز المقدمة', 'Awards']].map(([id, a, e]) => ({ id, n: [a, e] }));
 const ok = (s) => /^[a-z0-9-]{1,80}$/.test(s || '');

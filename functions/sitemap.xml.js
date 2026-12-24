@@ -1,7 +1,7 @@
 // خريطة الموقع لمحركات البحث: alrubactcb.com/sitemap.xml
 import { loadData, SITE } from './_seo.js';
 import { db, numberBooks } from './_lib.js';
-const SLUG = { sc: { in: 'india', cn: 'china', tr: 'turkey', sa: 'saudi-arabia', isdb: 'isdb' }, pv: { cn: 'china', in: 'india', tr: 'turkey' } };
+const SLUG = { sc: { in: 'india', cn: 'china', tr: 'turkey', sa: 'saudi-arabia', isdb: 'isdb', hu: 'hungary', bn: 'brunei', em: 'erasmus-mundus' }, pv: { cn: 'china', in: 'india', tr: 'turkey' } };
 
 export async function onRequestGet({ request, env }) {
   const d = await loadData(env, request);
