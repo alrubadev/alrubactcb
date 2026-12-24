@@ -282,6 +282,35 @@ html[dir=ltr] .lbsts{flex-direction:row-reverse}
 .ops2 .isoff .soonbox{border:0;background:none;padding:18px 8px;max-width:none}.ops2 .isoff .soonbox h2{font-size:18px}
 .soonpg{max-width:760px;margin:0 auto}.soonpg .back{margin-bottom:14px}.soonbox.big{padding:clamp(30px,5vw,56px) 22px}
 #pm .soonbox.big{border:0;margin:10px auto}
+
+/* صفحة المقال: البرامج المرتبطة في جانب والمقالات الأخرى في الجانب الآخر */
+.artlay{display:grid;grid-template-columns:250px minmax(0,780px) 250px;gap:26px;justify-content:center;align-items:start;max-width:1380px;margin:0 auto}
+#blogpage .artlay .art{max-width:none;margin:0}
+.artside{position:sticky;top:84px;display:grid;gap:10px}
+.artside:empty{display:block}
+.artside h2{margin:0 0 2px;font-size:15px;color:var(--ink);padding-bottom:8px;border-bottom:2px solid #f5ad48}
+.sdi{display:grid;gap:4px;padding:11px 13px;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:12px;background:var(--card);text-decoration:none;color:inherit;transition:box-shadow .2s,transform .2s}
+a.sdi:hover,.sdi:hover{box-shadow:0 6px 18px #16362d14;transform:translateY(-1px)}
+.sdi .tag{font-size:11.5px;color:var(--c);font-weight:700}
+.sdi .sdt{font:inherit;font-weight:700;font-size:14px;line-height:1.55;color:var(--ink);background:none;border:0;padding:0;text-align:start;cursor:pointer}
+.sdi small{color:var(--mut);font-size:12px}
+.sdi .lnk{justify-self:start;font-size:12.5px;padding:0}
+.sdp img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:4px}
+@media(max-width:1180px){.artlay{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:880px;gap:18px 18px}.artlay .art{grid-column:1/-1;order:-1}.artside{position:static}.artside:empty{display:none}.artside:only-of-type{grid-column:1/-1}}
+@media(max-width:1180px){.sdp{grid-template-columns:104px 1fr;column-gap:12px;align-items:center}.sdp img{grid-row:1/4;margin:0;aspect-ratio:4/3}.sdp>:not(img){grid-column:2}}
+@media(max-width:640px){.artlay{grid-template-columns:1fr}.artside{grid-column:1}}
+/* نموذج التقييم: العنوان والنجوم والاسم في سطر واحد */
+#blogpage .artfb{padding:14px 18px}
+.artfr1{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.artfr1 h2,.artfb .artfr1 h2{margin:0;font-size:17px;margin-inline-end:auto}
+.artfr1 .lbsts{margin:0}.artfr1 .lbsts label{font-size:26px}
+.artfb .artfr1 input[name=name]{width:200px;max-width:100%;padding:7px 11px}
+.artfr1 .artdone{margin:0}
+.artfr2{display:flex;gap:10px;align-items:stretch}
+.artfr2 textarea{flex:1;min-height:46px;resize:vertical}
+.artfr2 .btn{align-self:stretch;padding-inline:22px}
+.artfb form{gap:10px}.artfb #artrerr:empty{display:none}
+@media(max-width:640px){.artfr2{flex-direction:column}.artfb .artfr1 input[name=name]{width:100%}}
 </style>
 <style>
 .hero .wis{display:none!important}
@@ -1851,8 +1880,9 @@ function postFb(slug){const X=POSTX[slug];
   const list=X&&X.comments.length?`<div class="artcm"><h3>${t('تعليقات القرّاء','Readers’ comments')} (${X.comments.length})</h3>${X.comments.map(c=>`<div class="cm"><div><b>${esc(c.name||t('قارئ','Reader'))}</b><span class="cmst" aria-label="${c.stars}/5">${'★'.repeat(c.stars)}<i>${'★'.repeat(5-c.stars)}</i></span><small>${esc(c.date)}</small></div><p>${esc(c.text)}</p></div>`).join('')}</div>`:'';
   const stars=`<div class="lbsts" role="radiogroup" aria-label="${t('عدد النجوم','Stars')}">${[1,2,3,4,5].map(k=>`<label><input type="radio" name="stars" value="${k}"><span>★</span></label>`).join('')}</div>`;
   const done=X&&X.mine?`<p class="artdone">✓ ${t('شكراً لك، قيّمت هذا المقال','Thank you, you rated this article')} <span class="cmst">${'★'.repeat(X.mine.stars)}<i>${'★'.repeat(5-X.mine.stars)}</i></span></p>`:'';
-  if(done)return done+list;
-  return `<form id="artrf" data-s="${esc(slug)}"><p class="artsub">${t('ما تقييمك لهذا المقال؟','How would you rate this article?')}</p>${stars}${ME?'':`<input name="name" maxlength="60" autocomplete="name" placeholder="${t('اسمك (اختياري)','Your name (optional)')}">`}<textarea name="comment" rows="3" maxlength="800" placeholder="${t('اكتب تعليقك على المقال (اختياري)','Write your comment (optional)')}"></textarea><input name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="artrfe"><button class="btn" type="submit">${t('إرسال','Submit')}</button><p class="err" id="artrerr" aria-live="polite"></p></div></form>${list}`}
+  const hd=`<h2 id="artfb-h">${t('قيّم المقال وشاركنا رأيك','Rate this article and share your view')}</h2>`;
+  if(done)return `<div class="artfr1">${hd}${done}</div>`+list;
+  return `<form id="artrf" data-s="${esc(slug)}"><div class="artfr1">${hd}${stars}${ME?'':`<input name="name" maxlength="60" autocomplete="name" placeholder="${t('اسمك (اختياري)','Your name (optional)')}">`}</div><div class="artfr2"><textarea name="comment" rows="2" maxlength="800" placeholder="${t('اكتب تعليقك على المقال (اختياري)','Write your comment (optional)')}"></textarea><button class="btn" type="submit">${t('إرسال','Submit')}</button></div><input name="hp" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><p class="err" id="artrerr" aria-live="polite"></p></form>${list}`}
 function postLoad(slug,force){const X=POSTX[slug];if(!LIVE||(!force&&X&&Date.now()-X.at<60000))return;
   fetch('/api/blog?s='+encodeURIComponent(slug)+'&cid='+POSTCID,{headers:MTOK?{authorization:'Bearer '+MTOK}:{}}).then(r=>r.json()).then(j=>{if(!j||!j.ok)return;POSTX[slug]={...j,at:Date.now()};
     if(curHash!=='#post-'+slug)return;const v=$('artviews'),r=$('artrate'),f=$('artfbx');
@@ -1867,15 +1897,14 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='artrf')return;e.p
 function postPage(slug){
   const p=POSTS.find(x=>x.s===slug);if(!p)return false;
   const body=p.b.map(x=>x.h?`<h2>${esc(t(...x.h))}</h2>`:x.ul?`<ul>${x.ul.map(u=>`<li>${esc(t(...u))}</li>`).join('')}</ul>`:`<p>${esc(t(...x.p))}</p>`).join('');
-  const rel=(p.rel||[]).map(k=>{const q=P[k];return `<div class="pc" style="--c:${C[q[0]][2]}"><span class="tag">${esc(t(C[q[0]][0],C[q[0]][1]))}</span><h3>${esc(t(q[3],q[4]))}</h3><div class="meta"><span>${days(q[1])}</span><span>${esc(t(...LV[q[2]]))}</span></div><button class="lnk" type="button" data-reg="${k}">${t('سجّل في هذا البرنامج','Register for this program')}</button></div>`}).join('');
-  const more=sorted().filter(x=>x.s!==slug).slice(0,3).map(bcard).join('');
+  const rel=offK('programs')?'':(p.rel||[]).filter(k=>P[k]).map(k=>{const q=P[k];return `<div class="sdi" style="--c:${C[q[0]][2]}"><span class="tag">${esc(t(C[q[0]][0],C[q[0]][1]))}</span><button class="sdt" type="button" data-pd="${k}">${esc(t(q[3],q[4]))}</button><small>${days(q[1])} · ${esc(t(...LV[q[2]]))}</small><button class="lnk" type="button" data-reg="${k}">${t('سجّل في البرنامج','Register')}</button></div>`}).join('');
+  const more=sorted().filter(x=>x.s!==slug).slice(0,4).map(x=>`<a class="sdi sdp" href="/blog/${esc(x.s)}" style="--c:${C[x.cat]?C[x.cat][2]:'#16362d'}">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy">`:''}<span class="tag">${esc(C[x.cat]?t(C[x.cat][0],C[x.cat][1]):'')}</span><b class="sdt">${esc(t(...x.t))}</b><small>${fmtD(x.date)} · ${rt(x)}</small></a>`).join('');
   const w=p.au&&tFind(p.au),au=w?`<a class="aau" href="#trainer-${esc(w.s)}">${ph(w,'av2')}<span><small>${t('بقلم','By')}</small><b>${esc(t(...w.n))}</b></span></a>`:`<span class="aau"><span><small>${t('بقلم','By')}</small><b>${t('فريق تحرير مركز الربى','Al-Ruba editorial team')}</b></span></span>`;
   const PX=POSTX[slug];
-  $('bbody').innerHTML=`<article class="art art2">${(()=>{const hb=/^https?:\/\/[^\s"'<>]+$|^assets\/[^\s"'<>]+$/.test(p.hb||'')?p.hb:'';return `<div class="arthd${hb?' hasbg':''}" style="--c:${C[p.cat][2]}${hb?`;--hb:url('${esc(hb).replace(/'/g,'%27')}')`:''}">`})()}<button class="back" type="button" data-back="#blog">${BK}<span>${t('رجوع','Back')}</span></button><span class="arttag">${esc(t(C[p.cat][0],C[p.cat][1]))}</span><h1>${esc(t(...p.t))}</h1><p class="artd">${fmtD(p.date)} · ${rt(p)}</p></div>
+  $('bbody').innerHTML=`<div class="artlay"><aside class="artside artside-r">${rel?`<h2>${t('برامج تدريبية مرتبطة','Related programs')}</h2>${rel}`:''}</aside><article class="art art2">${(()=>{const hb=/^https?:\/\/[^\s"'<>]+$|^assets\/[^\s"'<>]+$/.test(p.hb||'')?p.hb:'';return `<div class="arthd${hb?' hasbg':''}" style="--c:${C[p.cat][2]}${hb?`;--hb:url('${esc(hb).replace(/'/g,'%27')}')`:''}">`})()}<button class="back" type="button" data-back="#blog">${BK}<span>${t('رجوع','Back')}</span></button><span class="arttag">${esc(t(C[p.cat][0],C[p.cat][1]))}</span><h1>${esc(t(...p.t))}</h1><p class="artd">${fmtD(p.date)} · ${rt(p)}</p></div>
   <div class="artbar">${au}<span class="artst" id="artviews" title="${t('عدد مرات القراءة','Reads')}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>${PX?PX.views:'…'}</b><span class="sr">${t('قراءة','reads')}</span></span><span class="artst artrt" id="artrate" title="${t('تقييم المقال','Article rating')}">${STAR}<b>${PX&&PX.n?PX.avg.toFixed(1):'—'}</b><small>${PX&&PX.n?`(${PX.n})`:t('لا تقييم بعد','No ratings yet')}</small></span></div>
   ${p.x&&p.x[0]?`<p class="lede">${esc(t(...p.x))}</p>`:''}${body}
-  <section class="artfb" id="artfb" aria-labelledby="artfb-h"><h2 id="artfb-h">${t('قيّم المقال وشاركنا رأيك','Rate this article and share your view')}</h2><div id="artfbx">${postFb(slug)}</div></section></article>
-  ${rel?`<div class="rel"><h2>${t('برامج تدريبية مرتبطة بالمقال','Related training programs')}</h2><div class="grid">${rel}</div></div>`:''}${more?`<div class="rel"><h2>${t('مقالات أخرى','More articles')}</h2><div class="bgrid">${more}</div></div>`:''}`;
+  <section class="artfb" id="artfb" aria-labelledby="artfb-h"><div id="artfbx">${postFb(slug)}</div></section></article><aside class="artside artside-l">${more?`<h2>${t('مقالات أخرى','More articles')}</h2>${more}`:''}</aside></div>`;
   postLoad(slug);return true;
 }
 
