@@ -249,7 +249,29 @@ html[dir=ltr] .lbsts{flex-direction:row-reverse}
 .evw .calb.calsoon,.calb.calsoon{width:auto;min-width:64px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(160deg,#b3412e,#d4602a)!important;color:#fff}.calb.calsoon b{font-size:19px;animation:soonblink 1.4s ease-in-out infinite;color:#fff}.calb.calsoon .y{font-size:11px;opacity:.9;color:#fff}
 @keyframes soonblink{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.soonb,.calb.calsoon b{animation:none}}
-.form .wack{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-size:14px;line-height:1.7;color:var(--mut);cursor:pointer}.form .wack input{width:18px;height:18px;flex:none;margin-top:4px;accent-color:#2f7d5b}</style>
+.form .wack{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-size:14px;line-height:1.7;color:var(--mut);cursor:pointer}.form .wack input{width:18px;height:18px;flex:none;margin-top:4px;accent-color:#2f7d5b}
+/* تنسيق صفحة المقال: عمود قراءة أعرض وخط أصغر ومسافات أضيق */
+#blogpage.band{padding-block:clamp(18px,2.4vw,30px) clamp(28px,3.5vw,48px)}
+#blogpage .art{max-width:880px}
+#blogpage .art2 .arthd{margin:0 0 12px;padding:12px 18px 10px}
+#blogpage .art2 .arthd .back{position:absolute;inset-inline-end:14px;top:12px;margin:0}
+#blogpage .art2 .arthd{padding-inline-end:120px}
+#blogpage .art2 .arthd.hasbg{min-height:120px}
+@media(max-width:640px){#blogpage .art2 .arthd{padding-inline-end:18px}#blogpage .art2 .arthd .back{position:static;margin:0 0 6px}}
+#blogpage .art2 .arthd h1{font-size:clamp(19px,2.1vw,24px);line-height:1.45}
+#blogpage .art2 .artbar{padding:9px 14px;margin-bottom:16px}
+#blogpage .art2 .aau .av2,#blogpage .art2 .aau img{width:34px;height:34px}
+#blogpage .art2 .aau b{font-size:14px}
+#blogpage .art .lede{font-size:16px;line-height:1.85;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+#blogpage .art p,#blogpage .art li{font-size:15.5px;line-height:1.85}
+#blogpage .art p{margin:0 0 10px}
+#blogpage .art h2{font-size:19px;margin:22px 0 6px;line-height:1.5}
+#blogpage .art h3{font-size:16.5px;margin:16px 0 4px}
+#blogpage .art ul,#blogpage .art ol{margin:0 0 10px}
+#blogpage .art li{margin-bottom:5px}
+#blogpage .artfb{margin-top:22px}
+@media(max-width:640px){#blogpage .art p,#blogpage .art li{font-size:15px;line-height:1.8;text-align:start}#blogpage .art .lede{font-size:15.5px}#blogpage .art h2{font-size:18px}}
+</style>
 <style>
 .hero .wis{display:none!important}
 /* ===== الواجهة المختصرة: الرئيسية وصفحات داخلية ===== */
