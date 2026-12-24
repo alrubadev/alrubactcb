@@ -189,13 +189,14 @@ export const PERMS = {
   mous: 'مذكرات التفاهم والشراكات',
   library: 'المكتبة الإلكترونية: الكتب وأسعارها والطلبات والمدفوعات',
   contests: 'المسابقة الشهرية: الأسئلة والمشاركات واختيار الفائزين',
+  edu: 'البوابة التعليمية للطلاب: الطلاب والمقررات والمحاضرات والاختبارات والدرجات والحضور والشهادات',
   reports: 'الإحصائيات والتقارير التشغيلية',
   settings: 'الإعدادات العامة وبنية الموقع والنسخ الاحتياطي وإعدادات البريد',
   staff: 'إدارة المستخدمين والصلاحيات وسجل التدقيق',
 };
 export const ROLES = {
   super: { n: 'مدير الموقع', p: Object.keys(PERMS) },
-  supervisor: { n: 'مشرف المحتوى والتدريب', p: ['content', 'courses', 'certs', 'requests', 'feedback', 'reviews', 'reports', 'library', 'contests'] },
+  supervisor: { n: 'مشرف المحتوى والتدريب', p: ['content', 'courses', 'certs', 'requests', 'feedback', 'reviews', 'reports', 'library', 'contests', 'edu'] },
   officer: { n: 'موظف الطلبات والمتابعة', p: ['requests', 'feedback', 'reports'] },
 };
 export function permsOf(role, extra) {

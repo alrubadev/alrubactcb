@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>البوابة التعليمية | مركز الربى للتدريب وبناء القدرات</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#16362d">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14211f;--mut:#4d5d5b;--slate:#16362d;--slate2:#24483b;--gold:#7d6a14;--gold2:#f5ad48;--line:#dbe3e1;--card:#f3f6f5;--ok:#13723a;--warn:#8a5a00;--bad:#b3412e}
+*{box-sizing:border-box}html,body{margin:0}body{font:15.5px/1.75 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--ink);background:var(--card)}
+html[dir=ltr] body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.4;margin:0}
+a{color:var(--slate2)}button,input,select,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid var(--slate);background:var(--slate);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{background:var(--slate2)}.btn.gh{background:#fff;color:var(--slate);border-color:var(--line)}.btn.gh:hover{border-color:var(--gold2);background:#f5ad4812}
+.btn.gold{background:var(--gold2);border-color:var(--gold2);color:var(--slate)}.btn.gold:hover{background:#eda238}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:13.5px;border-radius:10px}.btn[disabled]{opacity:.55;cursor:default}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold2);box-shadow:0 0 0 3px #f5ad4833}
+label.f{display:grid;gap:4px;margin-bottom:12px}label.f>span{font-weight:600;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px;background:#e9eeec;color:var(--mut);white-space:nowrap}
+.pill.ok{background:#1fa85522;color:var(--ok)}.pill.no{background:#b3412e1f;color:var(--bad)}.pill.pend{background:#f5ad4830;color:var(--warn)}.pill.dark{background:var(--slate);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.note{color:var(--mut);font-size:14px;margin:4px 0 12px}.err{color:var(--bad);font-size:14px;min-height:20px;margin:6px 0 0}.okm{color:var(--ok);font-size:14px;margin:6px 0 0}
+/* الدخول */
+#login{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(1200px 600px at 85% -10%,#7d6a1455,transparent),linear-gradient(240deg,#16362d,#24483b 60%,#2c4f3f)}
+#login .box{width:min(440px,100%);background:#fff;border-radius:22px;padding:28px;box-shadow:0 24px 60px #0005}
+#login .lg{height:44px;display:block;margin-bottom:16px}#login h1{font-size:21px}#login .col{color:var(--gold);font-weight:600;font-size:14px;margin:2px 0 14px}
+.seg{display:grid;grid-auto-flow:column;gap:4px;background:var(--card);border-radius:12px;padding:4px;margin-bottom:14px}.seg button{border:0;background:none;padding:8px;border-radius:9px;font-weight:600;color:var(--mut);cursor:pointer}.seg button[aria-pressed=true]{background:#fff;color:var(--slate);box-shadow:0 1px 4px #0001}
+#login .uno{font-size:20px;letter-spacing:2px;text-align:center;direction:ltr}#login .otp{font-size:26px;letter-spacing:10px;text-align:center;direction:ltr}
+.lgf{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;font-size:13.5px;flex-wrap:wrap}.lgf button{background:none;border:0;color:var(--slate2);text-decoration:underline;cursor:pointer;padding:0}
+/* الهيكل */
+#app{min-height:100dvh}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--slate);color:#fff}
+.top .lg{height:32px}.top .tt{font:600 14px "Readex Pro",sans-serif;opacity:.9;border-inline-start:1px solid #ffffff44;padding-inline-start:12px;line-height:1.3}.top .tt small{display:block;font:400 12px "IBM Plex Sans Arabic",sans-serif;opacity:.8}
+.top .sp{flex:1}.top .ib{position:relative;background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:10px;min-width:38px;height:38px;display:grid;place-items:center;cursor:pointer;padding:0 10px;text-decoration:none;font-size:13px}
+.top .ib em{position:absolute;top:-6px;inset-inline-end:-6px;background:var(--gold2);color:var(--slate);font:700 11px/18px sans-serif;min-width:18px;height:18px;border-radius:9px;font-style:normal;text-align:center;padding:0 4px}
+.top .me{display:flex;align-items:center;gap:10px}.top .me .av{width:36px;height:36px;border-radius:50%;background:var(--gold2);color:var(--slate);display:grid;place-items:center;font-weight:700}.top .me b{font-size:13.5px;display:block;line-height:1.3}.top .me small{font-size:12px;opacity:.8}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px;max-width:1240px;margin:0 auto;padding:18px}
+nav.side{position:sticky;top:76px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px}
+nav.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:14.5px}
+nav.side a svg{flex:none;opacity:.75}nav.side a:hover{background:var(--card)}nav.side a[aria-current=page]{background:var(--slate);color:#fff}nav.side a[aria-current=page] svg{opacity:1}
+nav.side a em{margin-inline-start:auto;font-style:normal;font-size:11.5px;font-weight:700;padding:0 8px;border-radius:20px;background:var(--gold2);color:var(--slate)}
+main{min-width:0}main>h1{font-size:23px;margin:2px 0 4px}.sub{color:var(--mut);margin:0 0 16px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit;display:block}.stat b{display:block;font:700 26px/1.2 "Readex Pro",sans-serif;color:var(--slate)}.stat span{color:var(--mut);font-size:13.5px}
+.hello{background:linear-gradient(120deg,var(--slate),var(--slate2));color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:16px;position:relative;overflow:hidden}
+.hello h1{font-size:22px}.hello p{margin:4px 0 0;opacity:.88;font-size:14.5px}.hello:after{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:#f5ad4826}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.cc{background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold2);border-radius:14px;padding:16px;text-decoration:none;color:inherit;display:grid;gap:6px;transition:box-shadow .2s,transform .2s}.cc:hover{box-shadow:0 8px 22px #16362d14;transform:translateY(-2px)}
+.cc .code{font-size:12px;color:var(--gold);font-weight:700;letter-spacing:.5px}.cc h3{font-size:16.5px}.cc small{color:var(--mut)}
+.bar{height:7px;border-radius:5px;background:#e6ecea;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--slate2),#3e8e6a);border-radius:5px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row.sb{justify-content:space-between}
+.list{display:grid;gap:8px}.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;color:inherit}.li .gr{flex:1;min-width:0}.li b{display:block}.li small{color:var(--mut)}
+.ico{flex:none;width:40px;height:40px;border-radius:11px;background:#f5ad4826;color:var(--gold);display:grid;place-items:center;font-weight:700;font-size:12px}
+.enr{display:flex;gap:8px}.enr input{direction:ltr;text-align:center;letter-spacing:3px;text-transform:uppercase;font-weight:700}
+/* المقرر والمحاضرات */
+.chd{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}.chd .code{color:var(--gold);font-weight:700;font-size:13px}.chd h1{font-size:22px;margin:2px 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);font-size:13.5px;margin-top:6px}
+.lec{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+.lec>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer}.lec>summary::-webkit-details-marker{display:none}
+.lec .no{flex:none;width:38px;height:38px;border-radius:50%;background:var(--slate);color:#fff;display:grid;place-items:center;font:700 14px "Readex Pro",sans-serif}
+.lec.lock .no{background:#c9d3d0}.lec.lock{opacity:.75}.lec .lt{flex:1;min-width:0}.lec .lt b{display:block;font-size:15.5px}.lec .lt small{color:var(--mut);font-size:12.5px}
+.lec .chev{transition:transform .2s;opacity:.6}.lec[open] .chev{transform:rotate(180deg)}
+.lb{padding:0 16px 16px;border-top:1px solid var(--line)}.lb>*{margin-top:14px}
+.vid{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}.vid>div,.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.blk h4{margin:0 0 8px;font:600 14.5px "Readex Pro",sans-serif;color:var(--slate)}
+.fl{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}.fl .gr{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.kd{flex:none;font:700 10.5px/1 sans-serif;padding:6px 7px;border-radius:7px;background:#e9eeec;color:var(--mut);text-transform:uppercase}.kd.pdf{background:#b3412e1a;color:#b3412e}.kd.ppt{background:#d0602a1a;color:#c0561f}.kd.doc{background:#2a5bd01a;color:#2a5bd0}.kd.xls{background:#1f8a4c1a;color:#1f8a4c}
+.att{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--card)}
+/* الاختبار */
+.exhd{position:sticky;top:58px;z-index:20;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:12px;box-shadow:0 6px 18px #16362d10}
+.timer{font:700 20px "Readex Pro",sans-serif;color:var(--slate);direction:ltr;min-width:80px;text-align:center;padding:2px 10px;border-radius:10px;background:var(--card)}.timer.low{background:#b3412e1a;color:var(--bad)}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px}.q .qh{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}.q .qn{flex:none;font:700 13px "Readex Pro",sans-serif;background:var(--slate);color:#fff;border-radius:8px;padding:2px 9px}.q .qt{flex:1;white-space:pre-wrap;font-weight:600}.q .qp{flex:none;font-size:12px;color:var(--mut)}
+.opt{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer}.opt input{width:auto;margin:0;accent-color:var(--slate)}.opt:has(input:checked){border-color:var(--slate);background:#16362d0a}
+.opt.right{border-color:#13723a;background:#1fa85514}.opt.wrong{border-color:#b3412e;background:#b3412e10}
+.saved{font-size:12.5px;color:var(--mut)}
+/* النوافذ */
+dialog{border:0;border-radius:18px;padding:0;width:min(980px,96vw);max-height:92dvh;box-shadow:0 24px 60px #0005}dialog::backdrop{background:#0009}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--slate);color:#fff}.dh b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dh button{background:#ffffff1f;border:0;color:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:18px}
+.dv{height:min(80dvh,900px)}.dv iframe{width:100%;height:100%;border:0;display:block}
+table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th,table.t td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}table.t th{font-weight:600;color:var(--mut);font-size:13px;background:var(--card)}
+.toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--slate);color:#fff;padding:10px 18px;border-radius:12px;z-index:99;box-shadow:0 10px 30px #0004;font-size:14.5px}.toast.bad{background:var(--bad)}
+.empty{text-align:center;color:var(--mut);padding:28px 14px}.empty svg{opacity:.4;margin-bottom:6px}
+.ld{padding:40px;text-align:center;color:var(--mut)}
+.mnav{display:none}
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;padding:12px 12px 84px}nav.side{display:none}.top .tt{display:none}.top .me div{display:none}
+  .mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+  .mnav a{display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--mut);text-decoration:none;padding:6px 2px;border-radius:10px}.mnav a[aria-current=page]{color:var(--slate);background:var(--card);font-weight:700}
+  .exhd{top:56px}main>h1{font-size:20px}
+  #more{position:fixed;inset:auto 0 64px 0;z-index:31;background:#fff;border-top:1px solid var(--line);padding:10px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;box-shadow:0 -10px 30px #0002}
+  #more a{padding:10px 12px;border-radius:10px;background:var(--card);text-decoration:none;color:var(--ink);font-weight:500}
+}
+@media print{.top,nav.side,.mnav,.noprint{display:none!important}.wrap{display:block;padding:0}body{background:#fff}.card,.chd{border:0}}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <div class="box">
+    <img class="lg" src="/assets/logo-h.png" alt="مركز الربى للتدريب وبناء القدرات">
+    <h1 data-t="البوابة التعليمية|Student Learning Portal">البوابة التعليمية</h1>
+    <p class="col" id="lcol"></p>
+    <div id="lstep1">
+      <div class="seg" id="lmode" role="group" hidden><button type="button" data-m="direct" aria-pressed="true" data-t="الرقم الجامعي|University ID">الرقم الجامعي</button><button type="button" data-m="otp" aria-pressed="false" data-t="رمز تحقق بالبريد|Email code">رمز تحقق بالبريد</button></div>
+      <form id="lf">
+        <label class="f"><span data-t="الرقم الجامعي|University ID number">الرقم الجامعي</span><input class="uno" id="luno" inputmode="text" autocomplete="username" required maxlength="30"></label>
+        <button class="btn" style="width:100%" type="submit" id="lbtn" data-t="دخول|Sign in">دخول</button>
+        <p class="err" id="lerr" aria-live="polite"></p>
+      </form>
+    </div>
+    <form id="of" hidden>
+      <p class="note" id="oto"></p>
+      <label class="f"><span data-t="رمز التحقق|Verification code">رمز التحقق</span><input class="otp" id="ocode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+      <button class="btn" style="width:100%" type="submit" data-t="تأكيد الدخول|Confirm">تأكيد الدخول</button>
+      <p class="err" id="oerr" aria-live="polite"></p>
+      <div class="lgf"><button type="button" id="oback" data-t="← رجوع|← Back">← رجوع</button><button type="button" id="oresend" data-t="إرسال رمز جديد|Send a new code">إرسال رمز جديد</button></div>
+    </form>
+    <form id="rf" hidden>
+      <p class="note" id="rnote"></p>
+      <label class="f"><span data-t="الرقم الجامعي *|University ID *">الرقم الجامعي *</span><input id="r-uno" required maxlength="30" dir="ltr"></label>
+      <label class="f"><span data-t="الاسم الرباعي *|Full name (four parts) *">الاسم الرباعي *</span><input id="r-name" required maxlength="160"></label>
+      <div class="row" style="align-items:start"><label class="f" style="flex:1"><span data-t="رقم الهاتف *|Phone *">رقم الهاتف *</span><input id="r-phone" required dir="ltr" inputmode="tel" maxlength="18"></label><label class="f" style="flex:1"><span data-t="رقم واتساب|WhatsApp">رقم واتساب</span><input id="r-wa" dir="ltr" inputmode="tel" maxlength="18"></label></div>
+      <label class="f"><span data-t="البريد الإلكتروني (لرمز التحقق)|Email (for verification codes)">البريد الإلكتروني (لرمز التحقق)</span><input id="r-email" type="email" dir="ltr" maxlength="160"></label>
+      <div id="r-more">
+        <div class="row" style="align-items:start"><label class="f" style="flex:1"><span data-t="الفرقة|Year">الفرقة</span><select id="r-year"></select></label><label class="f" style="flex:1"><span data-t="الفرع|Branch">الفرع</span><select id="r-branch"><option value="m" data-t="طلاب|Male students">طلاب</option><option value="f" data-t="طالبات|Female students">طالبات</option></select></label></div>
+        <div class="row" style="align-items:start"><label class="f" style="flex:1"><span data-t="القسم|Department">القسم</span><select id="r-dept"></select></label><label class="f" style="flex:1"><span data-t="التخصص|Major">التخصص</span><select id="r-major"></select></label></div>
+      </div>
+      <button class="btn" style="width:100%" type="submit" data-t="إرسال التسجيل|Register">إرسال التسجيل</button>
+      <p class="err" id="rerr" aria-live="polite"></p>
+      <div class="lgf"><button type="button" id="rback" data-t="← العودة للدخول|← Back to sign in">← العودة للدخول</button></div>
+    </form>
+    <div class="lgf" id="lfoot"><button type="button" id="lreg" hidden data-t="ليس لديك حساب؟ سجّل الآن|No account? Register">ليس لديك حساب؟ سجّل الآن</button><button type="button" class="lang" data-t="English|العربية">English</button></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <img class="lg" src="/assets/logo-white.png" alt="مركز الربى">
+    <div class="tt"><span data-t="البوابة التعليمية|Learning Portal">البوابة التعليمية</span><small id="tcol"></small></div>
+    <span class="sp"></span>
+    <button class="ib lang" type="button" data-t="EN|ع">EN</button>
+    <a class="ib" href="#/notifs" aria-label="الإشعارات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><em id="nbadge" hidden></em></a>
+    <div class="me"><span class="av" id="mav"></span><div><b id="mname"></b><small id="muno" dir="ltr"></small></div></div>
+    <button class="ib" type="button" id="logout" data-t="خروج|Sign out">خروج</button>
+  </header>
+  <div class="wrap">
+    <nav class="side" id="side" aria-label="أقسام البوابة"></nav>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <nav class="mnav" id="mnav"></nav>
+  <div id="more" hidden></div>
+</div>
+
+<dialog id="dlg"><div class="dh"><b id="dlgt"></b><a class="btn sm gh" id="dlgo" target="_blank" rel="noopener" style="min-height:30px" data-t="فتح في نافذة|Open in tab">فتح في نافذة</a><button type="button" id="dlgx" aria-label="إغلاق">×</button></div><div class="dv" id="dlgb"></div></dialog>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LANG=(()=>{try{return localStorage.getItem('edu_lang')||'ar'}catch(e){return 'ar'}})();
+const T=(a,e)=>LANG==='en'?(e||a):a;
+const TL=v=>Array.isArray(v)?(LANG==='en'?(v[1]||v[0]):v[0]):v||'';
+let TOK=(()=>{try{return localStorage.getItem('edu_tok')||''}catch(e){return ''}})();
+let ME=null,SET=null,CFG=null,CACHE={};
+const fmtD=d=>{if(!d)return '';const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString(LANG==='en'?'en-GB':'ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})};
+const fmtDT=d=>{if(!d)return '';const x=new Date(d);return isNaN(x)?'':x.toLocaleString(LANG==='en'?'en-GB':'ar-EG-u-nu-latn',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+const n2=n=>n===null||n===undefined?'—':(Math.round(n*100)/100).toLocaleString(LANG==='en'?'en':'ar-EG-u-nu-latn');
+function toast(m,b){const d=document.createElement('div');d.className='toast'+(b?' bad':'');d.textContent=m;d.setAttribute('role','status');document.body.appendChild(d);setTimeout(()=>d.remove(),3600)}
+async function api(p,o={}){
+  const h={...(o.body&&!(o.body instanceof FormData)?{'content-type':'application/json'}:{}),...(TOK?{authorization:'Bearer '+TOK}:{})};
+  const r=await fetch('/api/edu/'+p,{...o,headers:h,body:o.body&&!(o.body instanceof FormData)?JSON.stringify(o.body):o.body});
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&j.error==='auth'&&p!=='login'){logout(true);throw new Error(j.detail||'auth')}
+  if(!r.ok||j.ok===false){const e=new Error(j.detail||T('تعذّر الاتصال، حاول مرة أخرى.','Connection failed, please try again.'));e.code=j.error;throw e}
+  return j}
+function applyLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='en'?'ltr':'rtl';document.querySelectorAll('[data-t]').forEach(el=>{const [a,e]=el.dataset.t.split('|');el.textContent=T(a,e)});document.title=T('البوابة التعليمية','Learning Portal')+' | '+T('مركز الربى للتدريب وبناء القدرات','Al-Ruba Center');if(CFG){$('lcol').textContent=colName();$('tcol').textContent=colName()}}
+document.addEventListener('click',e=>{if(e.target.closest('.lang')){LANG=LANG==='en'?'ar':'en';try{localStorage.setItem('edu_lang',LANG)}catch(x){}applyLang();if(ME){nav();route()}else lmodes()}});
+const colName=()=>[TL(CFG.col),TL(CFG.uni)].filter(Boolean).join(' – ');
+const IC={home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>',courses:'<path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/><path d="M18 8h2v12"/>',exams:'<path d="M9 4h6v3H9z"/><path d="M6 6h12v15H6z"/><path d="m9 13 2 2 4-4"/>',files:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',grades:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',att:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M9 15l2 2 4-4"/>',certs:'<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>',notifs:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',more:'<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>'};
+const svg=(k,s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const NAVL=()=>[['home',T('الرئيسية','Home')],['courses',T('مقرراتي','My courses')],['exams',T('الاختبارات','Exams')],['files',T('الملفات والمواد','Files & materials')],['grades',T('درجاتي','My grades')],['att',T('الحضور','Attendance')],['certs',T('شهاداتي','My certificates')],['notifs',T('الإشعارات','Notifications')],['me',T('بياناتي','My profile')]];
+let UNREAD=0;
+function nav(){const cur=(location.hash.split('/')[1]||'home').replace(/^(course)$/,'courses').replace(/^exam$/,'exams');
+  $('side').innerHTML=NAVL().map(([k,l])=>`<a href="#/${k}" ${cur===k?'aria-current="page"':''}>${svg(k)}<span>${l}</span>${k==='notifs'&&UNREAD?`<em>${UNREAD}</em>`:''}</a>`).join('');
+  const M=[['home',T('الرئيسية','Home')],['courses',T('مقرراتي','Courses')],['exams',T('الاختبارات','Exams')],['grades',T('درجاتي','Grades')],['more',T('المزيد','More')]];
+  $('mnav').innerHTML=M.map(([k,l])=>`<a href="${k==='more'?'#':'#/'+k}" data-k="${k}" ${cur===k||(k==='more'&&['files','att','certs','notifs','me'].includes(cur))?'aria-current="page"':''}>${svg(k,20)}<span>${l}</span></a>`).join('');
+  $('more').innerHTML=NAVL().slice(3).filter(x=>x[0]!=='grades').map(([k,l])=>`<a href="#/${k}">${l}</a>`).join('');
+  const b=$('nbadge');b.hidden=!UNREAD;b.textContent=UNREAD}
+$('mnav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.k==='more'){e.preventDefault();$('more').hidden=!$('more').hidden}});
+document.addEventListener('click',e=>{if(!e.target.closest('#more')&&!e.target.closest('[data-k=more]'))$('more').hidden=true});
+
+/* ---------- الدخول ---------- */
+let MODE='direct',PUNO='';
+function lmodes(){const L=CFG.login;$('lmode').hidden=!(L.direct&&L.otp);if(!L.direct)MODE='otp';if(!L.otp)MODE='direct';$('lmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE));
+  $('lbtn').textContent=MODE==='otp'?T('إرسال رمز التحقق','Send verification code'):T('دخول','Sign in');$('lreg').hidden=CFG.reg==='off'}
+$('lmode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){MODE=b.dataset.m;lmodes()}});
+async function doLogin(uno){$('lerr').textContent='';const btn=$('lbtn');btn.disabled=true;
+  try{const r=await api('login',{method:'POST',body:{uno,mode:MODE}});
+    if(r.otp){PUNO=uno;$('lstep1').hidden=true;$('lfoot').hidden=true;$('of').hidden=false;$('oto').textContent=T('أرسلنا رمز تحقق من 6 أرقام إلى بريدك ','We sent a 6-digit code to ')+r.to+T('. اكتبه هنا (صالح 10 دقائق).','. Enter it below (valid for 10 minutes).');$('ocode').value='';$('ocode').focus();return}
+    signedIn(r)}catch(e){$('lerr').textContent=e.message}finally{btn.disabled=false}}
+$('lf').addEventListener('submit',e=>{e.preventDefault();const v=$('luno').value.trim();if(v)doLogin(v)});
+$('of').addEventListener('submit',async e=>{e.preventDefault();$('oerr').textContent='';try{signedIn(await api('otp',{method:'POST',body:{uno:PUNO,code:$('ocode').value}}))}catch(x){$('oerr').textContent=x.message}});
+$('oback').onclick=()=>{$('of').hidden=true;$('lstep1').hidden=false;$('lfoot').hidden=false};
+$('oresend').onclick=()=>{MODE='otp';$('of').hidden=true;$('lstep1').hidden=false;$('lfoot').hidden=false;doLogin(PUNO)};
+$('lreg').onclick=()=>{$('lstep1').hidden=true;$('lfoot').hidden=true;$('rf').hidden=false;const op=(a)=>`<option value="">${T('— اختر —','— choose —')}</option>`+(a||[]).map(x=>`<option>${esc(x)}</option>`).join('');
+  $('r-year').innerHTML=op(CFG.years);$('r-dept').innerHTML=op(CFG.depts);$('r-major').innerHTML=op(CFG.majors);
+  $('r-dept').closest('label').hidden=!(CFG.depts||[]).length;$('r-major').closest('label').hidden=!(CFG.majors||[]).length;
+  $('r-more').hidden=CFG.reg==='list';$('rnote').textContent=CFG.reg==='list'?T('اكتب رقمك الجامعي كما هو في قوائم الكلية، ثم أكمل بيانات التواصل.','Enter your university ID as listed by the faculty, then complete your contact details.'):T('أكمل بياناتك، وسيُفعَّل حسابك بعد مراجعة الإدارة.','Complete your details; your account will be activated after review.')};
+$('rback').onclick=()=>{$('rf').hidden=true;$('lstep1').hidden=false;$('lfoot').hidden=false};
+$('rf').addEventListener('submit',async e=>{e.preventDefault();$('rerr').textContent='';const g=id=>$(id).value.trim();
+  try{const r=await api('register',{method:'POST',body:{uno:g('r-uno'),name:g('r-name'),phone:g('r-phone'),wa:g('r-wa'),email:g('r-email'),year:g('r-year'),dept:g('r-dept'),major:g('r-major'),branch:g('r-branch')}});
+    $('rf').innerHTML=`<p class="okm" style="font-size:15px">✓ ${r.active?T('تم التسجيل، يمكنك الدخول الآن برقمك الجامعي.','Registered. You can sign in with your university ID now.'):T('وصل طلب تسجيلك، وسيُفعَّل حسابك بعد مراجعة الإدارة.','Your registration was received and will be activated after review.')}</p><button class="btn" type="button" onclick="location.reload()">${T('العودة للدخول','Back to sign in')}</button>`}catch(x){$('rerr').textContent=x.message}});
+function signedIn(r){TOK=r.token;try{localStorage.setItem('edu_tok',TOK)}catch(e){}ME=r.me;$('login').hidden=true;startApp()}
+function logout(expired){TOK='';try{localStorage.removeItem('edu_tok')}catch(e){}ME=null;CACHE={};$('app').hidden=true;$('login').hidden=false;$('of').hidden=true;$('rf').hidden=true;$('lstep1').hidden=false;$('lfoot').hidden=false;if(expired)$('lerr').textContent=T('انتهت الجلسة، سجّل الدخول من جديد.','Session expired, please sign in again.');history.replaceState(null,'',location.pathname)}
+$('logout').onclick=()=>logout();
+
+/* ---------- التطبيق ---------- */
+async function startApp(){$('app').hidden=false;const nm=ME.name||'';$('mav').textContent=nm.trim().charAt(0);$('mname').textContent=nm.split(/\s+/).slice(0,2).join(' ');$('muno').textContent=ME.uno;applyLang();if(!location.hash.startsWith('#/'))location.hash='#/home';else route()}
+window.addEventListener('hashchange',()=>{if(ME)route()});
+const main=()=>$('main');
+const loading=()=>{main().innerHTML=`<div class="ld">${T('جارٍ التحميل…','Loading…')}</div>`};
+const empty=(m,ic='courses')=>`<div class="empty">${svg(ic,40)}<p>${m}</p></div>`;
+let EXT=null;
+async function route(){if(EXT){EXT();EXT=null}nav();window.scrollTo(0,0);const [,v,id]=location.hash.split('/');loading();
+  try{
+    if(v==='course'&&id)await vCourse(id);else if(v==='exam'&&id)await vExam(id);
+    else await (V[v]||V.home)();
+  }catch(e){main().innerHTML=`<div class="card"><p class="err">${esc(e.message)}</p><button class="btn gh" onclick="location.reload()">${T('إعادة المحاولة','Retry')}</button></div>`}
+  main().focus({preventScroll:true})}
+const V={};
+const enrollBox=()=>`<div class="card"><h2 style="font-size:16px">${T('التسجيل في مقرر بالكود','Join a course with a code')}</h2><p class="note">${T('اكتب كود المقرر الذي أرسله لك الأستاذ.','Enter the course code your instructor sent you.')}</p><form class="enr" id="enrf"><input id="enrc" maxlength="20" placeholder="ABC123" required aria-label="كود المقرر"><button class="btn gold" type="submit">${T('تسجيل','Join')}</button></form><p class="err" id="enre"></p></div>`;
+function bindEnroll(){const f=$('enrf');if(!f)return;f.onsubmit=async e=>{e.preventDefault();$('enre').textContent='';try{const r=await api('enroll',{method:'POST',body:{code:$('enrc').value}});toast(r.already?T('أنت مسجّل في هذا المقرر مسبقاً.','You are already enrolled.'):T('تم تسجيلك في مقرر ','Enrolled in ')+r.name+' ✓');location.hash='#/course/'+r.id}catch(x){$('enre').textContent=x.message}}}
+const ccard=c=>{const p=c.lectures?Math.round(c.done/c.lectures*100):0;return `<a class="cc" href="#/course/${c.id}">${c.code?`<span class="code" dir="ltr">${esc(c.code)}</span>`:''}<h3>${esc(c.name)}</h3><small>${[c.teacher,c.term].filter(Boolean).map(esc).join(' · ')}</small><div class="bar" title="${p}%"><i style="width:${p}%"></i></div><small>${T('المحاضرات المكتملة','Lectures completed')}: ${c.done}/${c.lectures}</small></a>`};
+
+V.home=async()=>{const d=await api('me');ME=d.me;SET=d.set;UNREAD=d.unread;nav();
+  const due=d.due.slice(0,6);
+  main().innerHTML=`<div class="hello"><h1>${T('مرحباً','Welcome')}، ${esc(ME.name.split(/\s+/)[0])}</h1><p>${esc(TL(SET.welcome)||T('هنا تجد مقرراتك ومحاضراتك واختباراتك ودرجاتك في مكان واحد.','Your courses, lectures, exams and grades in one place.'))}</p></div>
+  <div class="grid"><a class="stat" href="#/courses"><b>${d.courses.length}</b><span>${T('مقررات مسجّل فيها','Enrolled courses')}</span></a><a class="stat" href="#/exams"><b>${d.due.length}</b><span>${T('اختبارات مطلوبة','Exams to take')}</span></a><a class="stat" href="#/att"><b>${d.att.pct===null?'—':n2(d.att.pct)+'%'}</b><span>${T('نسبة الحضور','Attendance')}</span></a><a class="stat" href="#/notifs"><b>${d.unread}</b><span>${T('إشعارات جديدة','New notifications')}</span></a><a class="stat" href="#/certs"><b>${d.certs}</b><span>${T('شهادات إنجاز','Certificates')}</span></a></div>
+  ${due.length?`<div class="card"><h2 style="font-size:17px;margin-bottom:10px">${T('الاختبارات المطلوبة','Exams to take')}</h2><div class="list">${due.map(x=>`<a class="li" href="#/exam/${x.id}"><span class="ico">${svg('exams',20)}</span><span class="gr"><b>${esc(x.t)}</b><small>${esc((d.courses.find(c=>c.id===x.course)||{}).name||'')}${x.end?' · '+T('ينتهي','ends')+' '+fmtDT(x.end):''}</small></span>${x.win==='soon'?`<span class="pill pend">${T('يبدأ','starts')} ${fmtDT(x.start)}</span>`:`<span class="pill ok">${T('متاح الآن','Open now')}</span>`}</a>`).join('')}</div></div>`:''}
+  <div class="row sb" style="margin:6px 0 10px"><h2 style="font-size:17px">${T('مقرراتي','My courses')}</h2><a href="#/courses" style="font-size:14px">${T('عرض الكل','View all')}</a></div>
+  ${d.courses.length?`<div class="cgrid" style="margin-bottom:14px">${d.courses.slice(0,6).map(ccard).join('')}</div>`:empty(T('لم تُسجَّل في أي مقرر بعد. إن أرسل لك الأستاذ كود مقرر فاكتبه هنا.','You are not enrolled in any course yet. If your instructor sent you a code, enter it below.'))}
+  ${enrollBox()}`;bindEnroll()};
+
+V.courses=async()=>{const d=await api('courses');main().innerHTML=`<h1>${T('مقرراتي','My courses')}</h1><p class="sub">${T('المقررات المسجّل فيها هذا الفصل.','Courses you are enrolled in.')}</p>${d.items.length?`<div class="cgrid" style="margin-bottom:16px">${d.items.map(ccard).join('')}</div>`:empty(T('لا توجد مقررات بعد.','No courses yet.'))}${enrollBox()}`;bindEnroll()};
+
+/* ---------- صفحة المقرر ---------- */
+const kd=k=>({pdf:'PDF',ppt:'PPT',doc:'DOC',xls:'XLS',img:'IMG',zip:'ZIP'}[k]||'FILE');
+const stPill=s=>s==='p'?`<span class="pill ok">✓ ${T('حاضر','Present')}</span>`:s==='i'?`<span class="pill pend">${T('لم يستكمل','Incomplete')}</span>`:s==='a'?`<span class="pill no">${T('غائب','Absent')}</span>`:`<span class="pill">${T('لم تبدأ','Not started')}</span>`;
+const attHow=a=>({open:T('يُسجَّل حضورك بمجرد فتح المحاضرة.','Attendance is recorded when you open the lecture.'),video:T('يُسجَّل حضورك بعد مشاهدة الفيديو حتى النهاية (90% على الأقل).','Attendance is recorded after watching at least 90% of the video.'),quiz:T('يُسجَّل حضورك بعد اجتياز الاختبار القصير لهذه المحاضرة.','Attendance is recorded after passing this lecture\'s quiz.'),code:T('أدخل رمز الحضور الذي يعطيه الأستاذ لتسجيل حضورك.','Enter the attendance code given by your instructor.'),manual:T('يسجّل الأستاذ الحضور يدوياً.','Your instructor records attendance manually.')}[a]||'');
+async function vCourse(id){const d=await api('course?id='+encodeURIComponent(id));CACHE['c'+id]=d;const c=d.course;
+  const exOf=lid=>d.exams.filter(x=>x.lecture_id===lid);
+  main().innerHTML=`<div class="chd"><a href="#/courses" style="font-size:13.5px;text-decoration:none">${T('→ مقرراتي','← My courses')}</a>${c.code?`<div class="code" dir="ltr" style="margin-top:6px">${esc(c.code)}</div>`:''}<h1>${esc(c.name)}</h1><div class="meta">${c.teacher?`<span>👤 ${esc(c.teacher)}</span>`:''}${c.term?`<span>${esc(c.term)}</span>`:''}${c.year?`<span>${esc(c.year)}</span>`:''}${c.dept?`<span>${esc(c.dept)}</span>`:''}</div>${c.descr?`<p style="margin:10px 0 0;white-space:pre-wrap">${esc(c.descr)}</p>`:''}</div>
+  <h2 style="font-size:17px;margin:4px 0 10px">${T('المحاضرات','Lectures')}</h2>
+  ${d.lectures.length?d.lectures.map(l=>l.locked?`<div class="lec lock"><summary style="cursor:default"><span class="no">${l.i+1}</span><span class="lt"><b>${esc(l.t)}</b><small>${l.from?T('تُتاح في ','Available on ')+fmtDT(l.from):T('غير متاحة بعد','Not available yet')}</small></span><span>🔒</span></summary></div>`:
+    `<details class="lec" data-l="${l.id}"><summary><span class="no">${l.i+1}</span><span class="lt"><b>${esc(l.t)}</b><small>${[l.video?T('فيديو','Video'):'',l.files.length?l.files.length+' '+T('ملفات','files'):'',exOf(l.id).length?T('اختبار قصير','Quiz'):'',l.assign?T('واجب','Assignment'):''].filter(Boolean).join(' · ')}</small></span><span data-st="${l.id}">${stPill(l.status)}</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></summary><div class="lb" id="lb-${l.id}"></div></details>`).join(''):empty(T('لم تُضف محاضرات بعد.','No lectures yet.'))}
+  ${d.exams.filter(x=>!x.lecture_id).length?`<h2 style="font-size:17px;margin:16px 0 10px">${T('اختبارات المقرر','Course exams')}</h2><div class="list">${d.exams.filter(x=>!x.lecture_id).map(exLi).join('')}</div>`:''}`;
+  main().querySelectorAll('details.lec').forEach(dt=>dt.addEventListener('toggle',()=>{if(dt.open&&!dt.dataset.r){dt.dataset.r=1;lecBody(d,d.lectures.find(l=>l.id===dt.dataset.l))}}));
+  const first=main().querySelector('details.lec');if(first&&d.lectures.filter(l=>!l.locked).length===1)first.open=true}
+const exLi=x=>`<a class="li" href="#/exam/${x.id}"><span class="ico">${svg('exams',20)}</span><span class="gr"><b>${esc(x.title)}</b><small>${x.nq} ${T('سؤال','questions')}${x.time?' · '+x.time+' '+T('دقيقة','min'):''}${x.end?' · '+T('حتى','until')+' '+fmtDT(x.end):''}</small></span>${x.score!==null?`<span class="pill ok">${n2(x.score)} / ${n2(x.out)}</span>`:x.pending?`<span class="pill pend">${T('بانتظار التصحيح','Awaiting grading')}</span>`:x.win==='closed'?`<span class="pill">${T('انتهى','Closed')}</span>`:x.win==='soon'?`<span class="pill pend">${T('لم يبدأ','Not started')}</span>`:x.used&&x.tries&&x.used>=x.tries?`<span class="pill">${T('مكتمل','Done')}</span>`:`<span class="pill ok">${T('متاح','Open')}</span>`}</a>`;
+function lecBody(d,l){const c=d.course,box=$('lb-'+l.id);const ex=d.exams.filter(x=>x.lecture_id===l.id);
+  box.innerHTML=`${l.d?`<p style="white-space:pre-wrap">${esc(l.d)}</p>`:''}
+  ${l.video?`<div class="vid"><div id="yt-${l.id}"></div></div>`:''}
+  <div class="att"><span style="flex:1;font-size:13.5px">${attHow(l.att)}</span>${l.att==='code'&&l.status!=='p'?`<form class="enr" data-code="${l.id}" style="max-width:260px"><input maxlength="20" placeholder="${T('رمز الحضور','Code')}" required><button class="btn sm" type="submit">${T('تسجيل','Submit')}</button></form>`:''}</div>
+  ${l.files.length?`<div class="blk"><h4>${T('الملفات والمواد','Files & materials')}</h4>${l.files.map(f=>`<div class="fl"><span class="kd ${f.k}">${kd(f.k)}</span><span class="gr">${esc(f.n)}</span>${f.ext?`<button class="btn sm gh" data-fo="${l.id}|${f.j}">${T('فتح','Open')}</button>`:`${f.k==='pdf'||f.k==='img'?`<button class="btn sm gh" data-fv="${l.id}|${f.j}">${T('عرض','View')}</button>`:''}${f.dl?`<button class="btn sm" data-fd="${l.id}|${f.j}">${T('تنزيل','Download')}</button>`:''}`}</div>`).join('')}</div>`:''}
+  ${l.links.length?`<div class="blk"><h4>${T('روابط ومراجع','Links & references')}</h4>${l.links.map(x=>`<div class="fl"><span class="kd">URL</span><span class="gr">${esc(x.n||x.u)}</span><a class="btn sm gh" href="${esc(x.u)}" target="_blank" rel="noopener">${T('فتح','Open')} ↗</a></div>`).join('')}</div>`:''}
+  ${ex.length?`<div class="blk"><h4>${T('الاختبار القصير','Quiz')}</h4><div class="list">${ex.map(exLi).join('')}</div></div>`:''}
+  ${l.assign?`<div class="blk"><h4>${T('الواجب','Assignment')}</h4><div class="card" style="margin:0;padding:14px"><p style="white-space:pre-wrap;margin:0 0 8px">${esc(l.assign.t)}</p><div class="meta">${l.assign.due?`<span>${T('آخر موعد','Due')}: ${fmtDT(l.assign.due)}</span>`:''}<span>${T('الدرجة','Marks')}: ${n2(l.assign.max)}</span></div>${assignState(c,l)}</div></div>`:''}`;
+  if(l.video)ytMount(c.id,l);
+  api('prog',{method:'POST',body:{course:c.id,lecture:l.id,ev:'open'}}).then(r=>setSt(l,r.status)).catch(()=>{});
+  box.querySelectorAll('[data-code]').forEach(f=>f.onsubmit=async e=>{e.preventDefault();try{const r=await api('prog',{method:'POST',body:{course:c.id,lecture:l.id,ev:'code',code:f.querySelector('input').value}});setSt(l,r.status);toast(T('تم تسجيل حضورك ✓','Attendance recorded ✓'));f.remove()}catch(x){toast(x.message,1)}});
+  const af=box.querySelector('[data-asg]');if(af)af.onsubmit=async e=>{e.preventDefault();const fd=new FormData();fd.append('course',c.id);fd.append('lecture',l.id);fd.append('body',af.querySelector('textarea').value);const fi=af.querySelector('input[type=file]');if(fi&&fi.files[0])fd.append('file',fi.files[0]);const b=af.querySelector('button[type=submit]');b.disabled=true;
+    try{await api('sub',{method:'POST',body:fd});toast(T('تم تسليم الواجب ✓','Assignment submitted ✓'));const nd=await api('course?id='+c.id);const nl=nd.lectures.find(x=>x.id===l.id);l.assign=nl.assign;box.parentNode.dataset.r='';lecBody(nd,nl)}catch(x){toast(x.message,1);b.disabled=false}}}
+function assignState(c,l){const s=l.assign.sub,late=l.assign.due&&new Date(l.assign.due)<new Date();
+  if(s&&s.mark!==null&&s.mark!==undefined)return `<p class="okm">✓ ${T('صُحّح واجبك','Graded')}: <b>${n2(s.mark)} / ${n2(l.assign.max)}</b></p>${s.fb?`<p class="note">${T('ملاحظة الأستاذ','Feedback')}: ${esc(s.fb)}</p>`:''}`;
+  const sent=s?`<p class="okm">✓ ${T('سلّمت الواجب في','Submitted on')} ${fmtDT(s.created_at)}${s.file?` · <a href="#" data-sf="${c.id}|${l.id}">${T('ملفك','your file')}</a>`:''}</p>`:'';
+  if(late)return sent||`<p class="err">${T('انتهى موعد التسليم.','The deadline has passed.')}</p>`;
+  return `${sent}<form data-asg="1" style="display:grid;gap:8px;margin-top:8px"><textarea rows="4" maxlength="6000" placeholder="${T('اكتب إجابتك هنا…','Write your answer…')}">${esc(s&&s.body||'')}</textarea>${l.assign.file?`<input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.jpg,.jpeg,.png,.zip">`:''}<div><button class="btn" type="submit">${s?T('تحديث التسليم','Update submission'):T('تسليم الواجب','Submit')}</button></div></form>`}
+function setSt(l,s){if(!s)return;l.status=s;const el=document.querySelector(`[data-st="${l.id}"]`);if(el)el.innerHTML=stPill(s)}
+document.addEventListener('click',async e=>{
+  const v=e.target.closest('[data-fv],[data-fd],[data-fo]');if(v){e.preventDefault();const [lid,j]=(v.dataset.fv||v.dataset.fd||v.dataset.fo).split('|');const cid=location.hash.split('/')[2]||v.closest('[data-cid]')?.dataset.cid;
+    const w=v.dataset.fd?window.open('about:blank'):null;
+    try{const r=await api(`file?c=${encodeURIComponent(cid)}&l=${encodeURIComponent(lid)}&f=${j}${v.dataset.fd?'&dl=1':''}`);if(w){w.location=r.url;return}if(v.dataset.fo){window.open(r.url,'_blank','noopener');return}
+      const nm=v.closest('.fl').querySelector('.gr').textContent;$('dlgt').textContent=nm;$('dlgo').href=r.url;$('dlgb').innerHTML=r.k==='img'?`<div style="height:100%;overflow:auto;text-align:center;background:#111"><img src="${esc(r.url)}" alt="" style="max-width:100%"></div>`:`<iframe src="${esc(r.url)}#toolbar=${r.dl?1:0}" title="${esc(nm)}"></iframe>`;$('dlg').showModal()}catch(x){if(w)w.close();toast(x.message,1)}return}
+  const sf=e.target.closest('[data-sf]');if(sf){e.preventDefault();const [cid,lid]=sf.dataset.sf.split('|');try{const r=await api(`subfile?c=${cid}&l=${lid}`);window.open(r.url,'_blank','noopener')}catch(x){toast(x.message,1)}}});
+$('dlgx').onclick=()=>{$('dlg').close();$('dlgb').innerHTML=''};$('dlg').addEventListener('close',()=>{$('dlgb').innerHTML=''});
+
+/* يوتيوب: تتبّع نسبة المشاهدة لتسجيل الحضور */
+let YTP=null;
+function ytApi(){return window.YT&&YT.Player?Promise.resolve():YTP||(YTP=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{YTP=null;no()};document.head.appendChild(s);setTimeout(()=>{if(!(window.YT&&YT.Player))no()},8000)}))}
+function ytMount(cid,l){ytApi().then(()=>{const el=$('yt-'+l.id);if(!el)return;let sent=0,timer=null;
+  const send=pct=>{if(pct<=sent)return;const mark=[25,50,75,90,100].filter(x=>pct>=x).pop();if(!mark||mark<=sent)return;sent=mark;api('prog',{method:'POST',body:{course:cid,lecture:l.id,ev:'video',pct:mark}}).then(r=>{setSt(l,r.status);if(mark>=90&&l.att==='video'&&r.status==='p')toast(T('اكتملت مشاهدة المحاضرة وسُجّل حضورك ✓','Lecture completed, attendance recorded ✓'))}).catch(()=>{})};
+  const p=new YT.Player(el,{videoId:l.video,host:'https://www.youtube-nocookie.com',playerVars:{rel:0,modestbranding:1,playsinline:1},events:{onStateChange:ev=>{clearInterval(timer);if(ev.data===1)timer=setInterval(()=>{const d=p.getDuration(),t=p.getCurrentTime();if(d)send(Math.floor(t/d*100))},4000);if(ev.data===0)send(100)}}});
+  const prev=EXT;EXT=()=>{prev&&prev();clearInterval(timer);try{p.destroy()}catch(e){}}}).catch(()=>{const el=$('yt-'+l.id);if(el)el.outerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(l.video)}?rel=0" allowfullscreen title="video"></iframe>`})}
+
+/* ---------- الاختبارات ---------- */
+V.exams=async()=>{const d=await api('courses');const all=[];for(const c of d.items){const cd=CACHE['c'+c.id]||await api('course?id='+c.id);CACHE['c'+c.id]=cd;for(const x of cd.exams)all.push({...x,cname:c.name})}
+  const open=all.filter(x=>x.win!=='closed'&&!(x.tries&&x.used>=x.tries&&!x.open)),past=all.filter(x=>!open.includes(x));
+  main().innerHTML=`<h1>${T('الاختبارات','Exams')}</h1><p class="sub">${T('الاختبارات المتاحة والقادمة ونتائج ما أديته.','Open and upcoming exams, and your results.')}</p>
+  <div class="card"><h2 style="font-size:16px;margin-bottom:10px">${T('المتاحة والقادمة','Open & upcoming')}</h2>${open.length?`<div class="list">${open.map(x=>exLi(x).replace('</b>',`</b><small style="display:block">${esc(x.cname)}</small>`)).join('')}</div>`:`<p class="note">${T('لا توجد اختبارات مطلوبة الآن.','No exams to take right now.')}</p>`}</div>
+  ${past.length?`<div class="card"><h2 style="font-size:16px;margin-bottom:10px">${T('السابقة','Past')}</h2><div class="list">${past.map(x=>exLi(x).replace('</b>',`</b><small style="display:block">${esc(x.cname)}</small>`)).join('')}</div></div>`:''}`};
+async function vExam(id){const d=await api('exam?id='+encodeURIComponent(id));const x=d.exam,A=d.attempts;const open=A.find(a=>a.status==='open');
+  const left=x.tries?x.tries-A.length:null,can=x.win==='open'&&(open||left===null||left>0);
+  main().innerHTML=`<div class="chd"><a href="#/course/${x.course}" style="font-size:13.5px;text-decoration:none">→ ${esc(x.cname||T('المقرر','Course'))}</a><h1 style="margin-top:6px">${esc(x.title)}</h1>${x.desc?`<p style="white-space:pre-wrap;margin:6px 0 0">${esc(x.desc)}</p>`:''}
+  <div class="grid" style="margin:14px 0 0"><div class="stat"><b>${x.nq}</b><span>${T('عدد الأسئلة','Questions')}</span></div><div class="stat"><b>${x.time||'∞'}</b><span>${T('الزمن بالدقائق','Time (minutes)')}</span></div><div class="stat"><b>${x.tries||'∞'}</b><span>${T('المحاولات المسموحة','Attempts allowed')}</span></div><div class="stat"><b>${x.pass}%</b><span>${T('درجة النجاح','Pass mark')}</span></div></div>
+  <div class="meta" style="margin-top:10px">${x.start?`<span>${T('يبدأ','Starts')}: ${fmtDT(x.start)}</span>`:''}${x.end?`<span>${T('ينتهي','Ends')}: ${fmtDT(x.end)}</span>`:''}</div>
+  <div style="margin-top:14px">${can?`<button class="btn gold" id="exgo">${open?T('متابعة المحاولة','Resume attempt'):A.length?T('بدء محاولة جديدة','Start a new attempt'):T('بدء الاختبار','Start exam')}</button> <span class="note">${x.time&&!open?T('يبدأ العدّ التنازلي فور البدء، وتُحفظ إجاباتك تلقائياً.','The timer starts immediately and your answers save automatically.'):''}</span>`:`<p class="note">${x.win==='soon'?T('لم يبدأ الاختبار بعد.','The exam has not started yet.'):x.win==='closed'?T('انتهى وقت الاختبار.','The exam has closed.'):T('استنفدت عدد المحاولات.','No attempts left.')}</p>`}</div></div>
+  ${A.filter(a=>a.status!=='open').length?`<div class="card"><h2 style="font-size:16px;margin-bottom:10px">${T('محاولاتي','My attempts')}</h2><table class="t"><thead><tr><th>#</th><th>${T('التسليم','Submitted')}</th><th>${T('الحالة','Status')}</th><th>${T('الدرجة','Score')}</th></tr></thead><tbody>${A.filter(a=>a.status!=='open').map(a=>`<tr><td>${a.n}</td><td>${fmtDT(a.submitted_at)}</td><td>${a.status==='pending'?`<span class="pill pend">${T('بانتظار التصحيح','Awaiting grading')}</span>`:a.score===null?`<span class="pill">${T('تُعلن لاحقاً','Announced later')}</span>`:(a.score/a.out*100>=x.pass?`<span class="pill ok">${T('ناجح','Passed')}</span>`:`<span class="pill no">${T('لم يجتز','Not passed')}</span>`)}</td><td><b>${a.score===null?'—':n2(a.score)+' / '+n2(a.out)}</b></td></tr>`).join('')}</tbody></table>
+  ${A.filter(a=>a.review).map(a=>`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600">${T('مراجعة إجابات المحاولة','Review attempt')} ${a.n}</summary><div style="margin-top:10px">${a.review.map((q,i)=>qReview(q,i)).join('')}</div></details>`).join('')}</div>`:''}`;
+  const g=$('exgo');if(g)g.onclick=()=>takeExam(x.id)}
+function qReview(q,i){const mine=q.mine,key=q.key;let body='';
+  if(q.o){const isSel=k=>Array.isArray(mine)?mine.map(Number).includes(k):Number(mine)===k&&mine!==null&&mine!=='';const isKey=k=>Array.isArray(key)?key.includes(k):key===k;
+    body=q.o.map(o=>`<div class="opt ${isKey(o.i)?'right':isSel(o.i)?'wrong':''}" style="cursor:default"><span>${isSel(o.i)?'●':'○'}</span><span>${esc(o.t)}</span>${isKey(o.i)?' ✓':''}</div>`).join('')}
+  else body=`<p style="white-space:pre-wrap;background:var(--card);padding:10px;border-radius:10px;margin:0">${esc(mine||'—')}</p>${q.type==='short'&&key&&key.length?`<p class="note">${T('الإجابة المقبولة','Accepted answer')}: ${esc(key.join(' / '))}</p>`:''}`;
+  return `<div class="q"><div class="qh"><span class="qn">${i+1}</span><span class="qt">${esc(q.t)}</span><span class="qp">${q.got===null||q.got===undefined?'…':n2(q.got)} / ${n2(q.pts)}</span></div>${body}</div>`}
+async function takeExam(id){let d;try{d=await api('exam/start',{method:'POST',body:{exam:id}})}catch(x){toast(x.message,1);return}
+  const at=d.attempt,qs=d.qs,ans={...at.answers};const skew=Date.now()-new Date(at.now).getTime();const dl=at.deadline?new Date(at.deadline).getTime()+skew:null;
+  let dirty=false,saving=false,done=false;
+  main().innerHTML=`<div class="exhd"><b style="flex:1">${esc(d.exam.title)}</b><span class="saved" id="svd"></span>${dl?`<span class="timer" id="tmr">--:--</span>`:''}<button class="btn gold sm" id="exsub">${T('تسليم','Submit')}</button></div>
+  <form id="exf">${qs.map((q,i)=>`<div class="q" data-q="${q.id}"><div class="qh"><span class="qn">${i+1}</span><span class="qt">${esc(q.t)}</span><span class="qp">${n2(q.pts)} ${T('درجة','pts')}</span></div>${
+    q.type==='mc'||q.type==='tf'?q.o.map(o=>`<label class="opt"><input type="radio" name="${q.id}" value="${o.i}" ${String(ans[q.id])===String(o.i)?'checked':''}><span>${esc(o.t)}</span></label>`).join(''):
+    q.type==='ms'?`<p class="note" style="margin:0 0 6px">${T('اختر كل الإجابات الصحيحة.','Select all correct answers.')}</p>`+q.o.map(o=>`<label class="opt"><input type="checkbox" name="${q.id}" value="${o.i}" ${(ans[q.id]||[]).map(Number).includes(o.i)?'checked':''}><span>${esc(o.t)}</span></label>`).join(''):
+    q.type==='short'?`<input name="${q.id}" maxlength="500" value="${esc(ans[q.id]||'')}" placeholder="${T('إجابة قصيرة','Short answer')}">`:
+    `<textarea name="${q.id}" rows="6" maxlength="8000" placeholder="${T('اكتب إجابتك…','Write your answer…')}">${esc(ans[q.id]||'')}</textarea>`}</div>`).join('')}
+  <div style="text-align:center;margin:16px 0"><button class="btn gold" type="submit">${T('تسليم الاختبار','Submit exam')}</button></div></form>`;
+  const f=$('exf');
+  const read=()=>{for(const q of qs){if(q.type==='ms')ans[q.id]=[...f.querySelectorAll(`input[name="${q.id}"]:checked`)].map(x=>+x.value);else if(q.type==='mc'||q.type==='tf'){const c=f.querySelector(`input[name="${q.id}"]:checked`);if(c)ans[q.id]=+c.value}else{const el=f.elements[q.id];if(el)ans[q.id]=el.value}}};
+  const save=async()=>{if(!dirty||saving||done)return;saving=true;dirty=false;read();try{await api('exam/save',{method:'POST',body:{attempt:at.id,answers:ans}});$('svd').textContent=T('حُفظت الإجابات ✓','Saved ✓')}catch(x){dirty=true;$('svd').textContent=T('تعذّر الحفظ، سنعيد المحاولة','Save failed, retrying')}saving=false};
+  f.addEventListener('input',()=>{dirty=true;$('svd').textContent=T('جارٍ الحفظ…','Saving…')});f.addEventListener('change',()=>{dirty=true});
+  const iv=setInterval(save,5000);
+  const submit=async(auto)=>{if(done)return;if(!auto){read();const un=qs.filter(q=>ans[q.id]===undefined||ans[q.id]===''||(Array.isArray(ans[q.id])&&!ans[q.id].length)).length;if(!confirm(un?T(`لم تُجب عن ${un} من الأسئلة. هل تريد التسليم؟`,`${un} questions unanswered. Submit anyway?`):T('تسليم الاختبار نهائياً؟','Submit the exam now?')))return}
+    done=true;clearInterval(iv);clearInterval(ti);read();try{const r=await api('exam/submit',{method:'POST',body:{attempt:at.id,answers:ans}});
+      main().innerHTML=`<div class="card" style="text-align:center;padding:30px"><div style="font-size:44px">✓</div><h1 style="font-size:21px">${T('تم تسليم الاختبار','Exam submitted')}</h1>${r.late?`<p class="note">${T('انتهى الوقت وسُلّمت إجاباتك تلقائياً.','Time ended and your answers were submitted automatically.')}</p>`:''}<p style="font-size:18px">${r.status==='pending'?T('بعض الأسئلة تحتاج تصحيحاً من الأستاذ، وستظهر درجتك بعده.','Some questions need manual grading; your score will appear afterwards.'):r.score!==null?T('درجتك','Your score')+': <b>'+n2(r.score)+' / '+n2(r.out)+'</b>':T('ستُعلن النتيجة لاحقاً.','Results will be announced later.')}</p><a class="btn" href="#/exam/${id}">${T('عرض التفاصيل','View details')}</a></div>`}catch(x){done=false;toast(x.message,1)}};
+  let ti=null;if(dl){const tick=()=>{const s=Math.max(0,Math.round((dl-Date.now())/1000));const el=$('tmr');if(!el)return;el.textContent=`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;el.classList.toggle('low',s<=60);if(s<=0)submit(true)};tick();ti=setInterval(tick,1000)}
+  f.onsubmit=e=>{e.preventDefault();submit(false)};$('exsub').onclick=()=>submit(false);
+  const bu=e=>{if(!done){save();e.preventDefault();e.returnValue=''}};window.addEventListener('beforeunload',bu);
+  EXT=()=>{clearInterval(iv);clearInterval(ti);window.removeEventListener('beforeunload',bu);if(!done){read();dirty=true;save()}}}
+
+/* ---------- الملفات ---------- */
+V.files=async()=>{const d=await api('courses');const out=[];for(const c of d.items){const cd=CACHE['c'+c.id]||await api('course?id='+c.id);CACHE['c'+c.id]=cd;const fs=[];for(const l of cd.lectures.filter(x=>!x.locked)){for(const f of l.files)fs.push({...f,l});if(l.assign)fs.push({asg:1,l})}out.push({c,fs})}
+  main().innerHTML=`<h1>${T('الملفات والمواد التعليمية','Files & materials')}</h1><p class="sub">${T('كل ملفات المحاضرات والمذكرات والعروض والواجبات في مقرراتك.','All lecture files, notes, slides and assignments in your courses.')}</p>${out.length?out.map(({c,fs})=>`<div class="card" data-cid="${c.id}"><h2 style="font-size:16px;margin-bottom:10px">${esc(c.name)}</h2>${fs.length?fs.map(f=>f.asg?`<div class="fl"><span class="kd">${T('واجب','TASK')}</span><span class="gr">${esc(f.l.t)} — ${esc((f.l.assign.t||'').slice(0,80))}</span><a class="btn sm gh" href="#/course/${c.id}">${T('فتح','Open')}</a></div>`:`<div class="fl"><span class="kd ${f.k}">${kd(f.k)}</span><span class="gr">${esc(f.n)}<small style="display:block;color:var(--mut)">${esc(f.l.t)}</small></span>${f.ext?`<button class="btn sm gh" data-fo="${f.l.id}|${f.j}">${T('فتح','Open')}</button>`:`${f.k==='pdf'||f.k==='img'?`<button class="btn sm gh" data-fv="${f.l.id}|${f.j}">${T('عرض','View')}</button>`:''}${f.dl?`<button class="btn sm" data-fd="${f.l.id}|${f.j}">${T('تنزيل','Download')}</button>`:''}`}</div>`).join(''):`<p class="note">${T('لا توجد ملفات بعد.','No files yet.')}</p>`}</div>`).join(''):empty(T('لا توجد مقررات بعد.','No courses yet.'),'files')}`};
+
+/* ---------- درجاتي ---------- */
+V.grades=async()=>{const d=await api('grades');
+  main().innerHTML=`<h1>${T('درجاتي','My grades')}</h1><p class="sub">${T('درجات الاختبارات والواجبات في كل مقرر، والدرجة النهائية بعد اعتمادها.','Exam and assignment marks per course, and the final grade once approved.')}</p>${d.items.length?d.items.map(c=>`<div class="card"><div class="row sb"><h2 style="font-size:17px">${esc(c.name)}</h2>${c.approved&&c.result?`<span class="pill ${c.result==='pass'?'ok':'no'}">${c.result==='pass'?T('ناجح','Passed'):T('راسب','Failed')}</span>`:`<span class="pill">${T('النتيجة النهائية لم تُعتمد بعد','Final result not yet approved')}</span>`}</div>
+    <table class="t" style="margin-top:10px"><thead><tr><th>${T('البند','Item')}</th><th>${T('النوع','Type')}</th><th>${T('الدرجة','Score')}</th></tr></thead><tbody>${c.items.length?c.items.map(it=>`<tr><td>${esc(it.t)}</td><td>${it.k==='exam'?T('اختبار','Exam'):T('واجب','Assignment')}</td><td>${it.score!==null?`<b>${n2(it.score)}</b> / ${n2(it.out)}`:it.pending?`<span class="pill pend">${T('بانتظار التصحيح','Awaiting grading')}</span>`:it.hidden?`<span class="pill">${T('تُعلن لاحقاً','Later')}</span>`:it.missing?`<span class="pill no">${T('لم يُؤدَّ','Missed')} (0)</span>`:it.submitted?`<span class="pill pend">${T('سُلّم','Submitted')}</span>`:'—'}</td></tr>`).join(''):`<tr><td colspan="3" class="note">${T('لا توجد درجات بعد.','No marks yet.')}</td></tr>`}</tbody></table>
+    <div class="grid" style="margin:12px 0 0"><div class="stat"><b>${n2(c.got)} / ${n2(c.max)}</b><span>${T('مجموع ما صُحّح','Total graded')}</span></div><div class="stat"><b>${c.pct===null?'—':n2(c.pct)+'%'}</b><span>${T('نسبة التحصيل','Achievement')}</span></div><div class="stat"><b>${c.approved&&c.final!==null?n2(c.final):'—'}</b><span>${T('الدرجة النهائية','Final grade')}</span></div><div class="stat"><b>${n2(c.pass)}%</b><span>${T('درجة النجاح','Pass mark')}</span></div></div>${c.approved&&c.note?`<p class="note">${esc(c.note)}</p>`:''}</div>`).join(''):empty(T('لا توجد مقررات بعد.','No courses yet.'),'grades')}`};
+
+/* ---------- الحضور ---------- */
+V.att=async()=>{const d=await api('att');const tot=d.items.reduce((a,c)=>a+c.total,0),pr=d.items.reduce((a,c)=>a+c.pres,0);
+  main().innerHTML=`<h1>${T('الحضور','Attendance')}</h1><p class="sub">${T('حالة حضورك في كل محاضرة متاحة.','Your attendance for each available lecture.')}</p>
+  <div class="grid"><div class="stat"><b>${tot}</b><span>${T('إجمالي المحاضرات','Total lectures')}</span></div><div class="stat"><b>${pr}</b><span>${T('مرات الحضور','Attended')}</span></div><div class="stat"><b>${tot?n2(pr/tot*100)+'%':'—'}</b><span>${T('النسبة المئوية','Percentage')}</span></div></div>
+  ${d.items.map(c=>`<div class="card"><div class="row sb"><h2 style="font-size:16.5px">${esc(c.name)}</h2><span class="pill dark">${c.pres}/${c.total} · ${c.pct===null?'—':n2(c.pct)+'%'}</span></div>${c.lectures.length?`<table class="t" style="margin-top:10px"><thead><tr><th>${T('المحاضرة','Lecture')}</th><th>${T('الحالة','Status')}</th><th>${T('تاريخ الحضور','Date')}</th></tr></thead><tbody>${c.lectures.map(l=>`<tr><td>${esc(l.t)}</td><td>${stPill(l.status)}</td><td>${l.at?fmtDT(l.at):'—'}</td></tr>`).join('')}</tbody></table>`:`<p class="note">${T('لا توجد محاضرات متاحة بعد.','No lectures available yet.')}</p>`}</div>`).join('')||empty(T('لا توجد مقررات بعد.','No courses yet.'),'att')}`};
+
+/* ---------- شهاداتي ---------- */
+V.certs=async()=>{const d=await api('certs');main().innerHTML=`<h1>${T('شهاداتي','My certificates')}</h1><p class="sub">${T('شهادات الإنجاز الصادرة لك. افتح الشهادة لتنزيلها PDF، وفيها رمز QR للتحقق من صحتها.','Your certificates of achievement. Open one to download it as a PDF with a QR verification code.')}</p>${d.items.length?`<div class="list">${d.items.map(c=>`<div class="li"><span class="ico">${svg('certs',20)}</span><span class="gr"><b>${esc(c.title)}</b><small dir="ltr" style="display:inline-block">${esc(c.code)}</small><small> · ${fmtD(c.issued)}</small></span><a class="btn sm" href="${esc(c.url)}" target="_blank" rel="noopener">${T('عرض وتنزيل PDF','View & download PDF')}</a></div>`).join('')}</div>`:empty(T('لم تصدر لك شهادات بعد.','No certificates yet.'),'certs')}`};
+
+/* ---------- الإشعارات ---------- */
+V.notifs=async()=>{const d=await api('notifs');const un=d.items.filter(n=>!n.read).map(n=>n.id);
+  main().innerHTML=`<h1>${T('الإشعارات','Notifications')}</h1><p class="sub">${T('رسائل الإدارة والأساتذة إليك.','Messages from the administration and instructors.')}</p>${d.items.length?`<div class="list">${d.items.map(n=>`<div class="li" style="align-items:flex-start;${n.read?'':'border-color:var(--gold2);background:#fffaf0'}"><span class="ico">${svg('notifs',20)}</span><span class="gr"><b>${esc(n.title)} ${n.read?'':`<span class="pill pend">${T('جديد','New')}</span>`}</b>${n.body?`<span style="display:block;white-space:pre-wrap;margin:4px 0">${esc(n.body)}</span>`:''}<small>${fmtDT(n.created_at)}</small></span></div>`).join('')}</div>`:empty(T('لا توجد إشعارات.','No notifications.'),'notifs')}`;
+  if(un.length){api('notifs',{method:'POST',body:{ids:un}}).catch(()=>{});UNREAD=0;nav()}};
+
+/* ---------- بياناتي ---------- */
+V.me=async()=>{const d=await api('me');const m=d.me;const row=(a,b,ltr)=>`<tr><th style="width:38%">${a}</th><td ${ltr?'dir="ltr" style="text-align:start"':''}>${esc(b||'—')}</td></tr>`;
+  main().innerHTML=`<h1>${T('بياناتي','My profile')}</h1><p class="sub">${T('بياناتك الشخصية والأكاديمية كما سجّلتها الكلية. لتعديل أي بيان راجع إدارة الكلية.','Your personal and academic details as recorded by the faculty. Contact the administration to change any of them.')}</p><div class="card"><table class="t"><tbody>${row(T('الاسم الرباعي','Full name'),m.name)}${row(T('الرقم الجامعي','University ID'),m.uno,1)}${row(T('الفرع','Branch'),m.branch==='f'?T('طالبات','Female students'):T('طلاب','Male students'))}${row(T('الفرقة الدراسية','Year'),m.year)}${row(T('القسم الأكاديمي','Department'),m.dept)}${row(T('التخصص','Major'),m.major)}${row(T('رقم الهاتف','Phone'),m.phone,1)}${row(T('رقم واتساب','WhatsApp'),m.wa,1)}${row(T('البريد الإلكتروني','Email'),m.email,1)}</tbody></table></div><button class="btn gh" type="button" onclick="document.getElementById('logout').click()">${T('تسجيل الخروج','Sign out')}</button>`};
+
+/* ---------- البدء ---------- */
+(async()=>{applyLang();try{CFG=(await (await fetch('/api/edu/config')).json()).set}catch(e){CFG=null}
+  if(!CFG){$('login').hidden=false;$('lerr').textContent=T('تعذّر الاتصال بالبوابة. حاول لاحقاً.','Could not reach the portal. Please try later.');return}
+  applyLang();lmodes();
+  if(TOK){try{const d=await api('me');ME=d.me;startApp();return}catch(e){}}
+  $('login').hidden=false;$('luno').focus()})();
+})();
+</script>
+</body>
+</html>

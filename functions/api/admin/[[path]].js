@@ -7,6 +7,7 @@ import { uploadPrivate } from '../../_lib.js';
 import { list as bkList, make as bkMake, weekly as bkWeekly, fetchOne as bkOne } from '../../_backup.js';
 import { statsRoutes, hourly } from '../../_p4.js';
 import { trainerAdmin } from '../../_trainer.js';
+import { eduAdmin } from '../../_edu.js';
 import { reqReply, staffRoutes, mailRoutes, translate, notifs, feedbackRoutes, REQ_STATUS } from '../../_admin2.js';
 
 const KEYS = ['P', 'PD', 'PIMG', 'T', 'E', 'NEWS', 'SV', 'DONE', 'POSTS', 'SET', 'QUOTES', 'FEAT', 'SCH', 'FT', 'PARTNERS', 'STORIES', 'FAQ', 'CERTTPL', 'DUES', 'PROPS', 'FTAPPS', 'MOUS', 'ZHT', 'LIB', 'WORKS', 'COUPONS', 'LIVE', 'PBG', 'TICK', 'WAREM', 'OFF', 'WHY', 'WHYH'];
@@ -25,8 +26,9 @@ export async function onRequest(ctx) {
   const admin = await authAdmin(env, request);
   if (!admin) return json({ ok: false, error: 'auth' }, 401);
   const route = [].concat(params.path || []).join('/');
-  if (!(route in ROUTE)) return json({ ok: false, error: 'not found' }, 404);
-  if (!can(admin, ROUTE[route])) return json({ ok: false, error: 'forbidden', detail: 'لا تملك صلاحية هذه العملية' }, 403);
+  const isEdu = route.startsWith('edu/');
+  if (!(route in ROUTE) && !isEdu) return json({ ok: false, error: 'not found' }, 404);
+  if (!can(admin, isEdu ? ['edu'] : ROUTE[route])) return json({ ok: false, error: 'forbidden', detail: 'لا تملك صلاحية هذه العملية' }, 403);
   const m = request.method;
   // حذف الطلبات صلاحية مستقلة
   if (route === 'requests' && m === 'DELETE' && !admin.perms.has('requests_delete')) return json({ ok: false, error: 'forbidden', detail: 'حذف الطلبات يتطلب صلاحية «حذف الطلبات»' }, 403);
@@ -57,6 +59,7 @@ async function handle(ctx, admin, route, body) {
     if (route === 'backups/file' && m === 'GET') { const d = await bkOne(env, q('name')); return d ? json({ ok: true, doc: d }) : json({ ok: false, error: 'not found' }, 404); }
     if (route === 'analytics' || route === 'errors' || route === 'watch') return await statsRoutes(env, admin, route, request, body);
     if (route.startsWith('trainers/') || route.startsWith('live/')) return await trainerAdmin(ctx, admin, route, body);
+    if (route.startsWith('edu/')) return await eduAdmin(ctx, admin, route, body);
     if (route === 'stats' && m === 'GET') {
       ctx.waitUntil(bkWeekly(env).catch(() => {}));
       ctx.waitUntil(hourly(env).catch(() => {}));

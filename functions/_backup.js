@@ -3,7 +3,7 @@
 import { db } from './_lib.js';
 
 const BUCKET = 'ctcb-backup', KEEP = 12, EVERY = 7 * 864e5;
-const TABLES = ['ctcb_requests', 'ctcb_members', 'ctcb_certs', 'ctcb_courses', 'ctcb_course_codes', 'ctcb_enrollments', 'ctcb_ratings', 'ctcb_reviews', 'ctcb_feedback', 'ctcb_staff', 'ctcb_orders', 'ctcb_contests', 'ctcb_contest_entries', 'ctcb_newsletters', 'ctcb_watch'];
+const TABLES = ['ctcb_requests', 'ctcb_members', 'ctcb_certs', 'ctcb_courses', 'ctcb_course_codes', 'ctcb_enrollments', 'ctcb_ratings', 'ctcb_reviews', 'ctcb_feedback', 'ctcb_staff', 'ctcb_orders', 'ctcb_contests', 'ctcb_contest_entries', 'ctcb_newsletters', 'ctcb_watch', 'ctcb_edu_students', 'ctcb_edu_courses', 'ctcb_edu_enroll', 'ctcb_edu_exams', 'ctcb_edu_attempts', 'ctcb_edu_att', 'ctcb_edu_subs', 'ctcb_edu_marks', 'ctcb_edu_certs', 'ctcb_edu_notifs'];
 const HIDE = { ctcb_members: ['code_hash', 'code_exp', 'code_tries', 'code_sent_at'] };
 const base = (env) => String(env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
 const hdr = (env) => { const k = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim(); return { apikey: k, ...(k.startsWith('sb_') ? {} : { Authorization: `Bearer ${k}` }) }; };

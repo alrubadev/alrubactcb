@@ -6,6 +6,7 @@ import { db, json, sha256 } from '../_lib.js';
 const LIMITS = [
   ['/api/send', 12], ['/api/feedback', 10], ['/api/reviews', 6], ['/api/library/order', 10], ['/api/contest', 40],
   ['/api/account', 60], ['/api/lms', 300], ['/api/courses', 30], ['/api/admin-reset', 6], ['/api/track', 900], ['/api/err', 120], ['/api/trainer', 80],
+  ['/api/edu/login', 40], ['/api/edu/otp', 40], ['/api/edu/register', 10], ['/api/edu', 900],
 ];
 const SKIP = ['/api/admin/', '/api/mail-events', '/api/cron/'];
 
