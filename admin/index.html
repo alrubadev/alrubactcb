@@ -2231,12 +2231,12 @@ V.trainers0=async()=>listView({title:'المدربون',key:'T',newTitle:'مدر
 /* المدونة */
 V.posts=async()=>listView({title:'المدونة العلمية',key:'POSTS',hideIdx:'h',newTitle:'مقال جديد',sort:([a],[b])=>String(b.date).localeCompare(String(a.date)),
   cols:[['المقال',x=>`<b>${esc(x.t[0])}</b>`],['التاريخ',x=>esc(x.date)],['المجال',x=>esc((META.C[x.cat]||[''])[0])]],
-  fields:[{k:'t',req:1,l:'العنوان',t:'pair'},{k:'x',l:'المقتطف (يظهر في البطاقة)',t:'pairarea',r:2},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'date',l:'تاريخ النشر',t:'date'},{k:'au',l:'كاتب المقال',t:'select',o:()=>[['','فريق تحرير مركز الربى'],...DATA.T.map(y=>[y.s,y.n[0]])],h:'يظهر اسمه أعلى المقال مع رابط لصفحته'},{k:'img',l:'صورة المقال (غلاف)',t:'image',folder:'blog',h:'صورة أفقية 16:9 (مثل 1600×900). تظهر أعلى المقال وفي بطاقته'},
+  fields:[{k:'t',req:1,l:'العنوان',t:'pair'},{k:'x',l:'المقتطف (يظهر في البطاقة)',t:'pairarea',r:2},{k:'cat',l:'المجال',t:'select',o:catOpts},{k:'date',l:'تاريخ النشر',t:'date'},{k:'au',l:'كاتب المقال',t:'select',o:()=>[['','فريق تحرير مركز الربى'],...DATA.T.map(y=>[y.s,y.n[0]])],h:'يظهر اسمه أعلى المقال مع رابط لصفحته'},{k:'img',l:'صورة بطاقة المقال',t:'image',folder:'blog',h:'صورة أفقية 16:9 (مثل 1600×900). تظهر في بطاقة المقال في المدونة وعند مشاركة رابطه، ولا تظهر داخل صفحة المقال'},{k:'hb',l:'صورة شريط العنوان داخل المقال (اختياري)',t:'image',folder:'blog',h:'صورة عرضية بلا كتابة (مثل 1600×500)، تظهر خلف عنوان المقال في الشريط العلوي بطبقة داكنة شفافة. اتركها فارغة لشريط بلون القسم'},
     {k:'b',req:1,l:'محتوى المقال',t:'blocks',h:'أضف فقرات وعناوين فرعية وقوائم؛ لكل منها نص عربي وإنجليزي'},{k:'rel',l:'برامج مرتبطة بالمقال',t:'chk',o:()=>progOpts()},{k:'s',l:'اسم الرابط',t:'text',dir:'ltr',h:'بالإنجليزية بلا مسافات'}],
-  blank:()=>({img:'',au:'',t:['',''],x:['',''],cat:'proc',date:new Date().toISOString().slice(0,10),b:[],rel:[],s:''}),
+  blank:()=>({img:'',hb:'',au:'',t:['',''],x:['',''],cat:'proc',date:new Date().toISOString().slice(0,10),b:[],rel:[],s:''}),
   toObj:x=>({...x,rel:(x.rel||[]).map(String)}),
   fromObj:(o,i)=>{if(!o.t[0]||!o.b.length)return false;let s=slugify(o.s)||slugify(o.t[1])||('post-'+Date.now().toString(36));if(DATA.POSTS.some((x,j)=>x.s===s&&j!==i))s+='-'+Date.now().toString(36).slice(-3);
-    return {s,cat:o.cat,date:o.date,img:o.img||'',au:o.au||'',t:[o.t[0],o.t[1]||o.t[0]],x:[o.x[0],o.x[1]||o.x[0]],b:o.b,rel:o.rel.map(Number)}}});
+    return {s,cat:o.cat,date:o.date,img:o.img||'',hb:o.hb||'',au:o.au||'',t:[o.t[0],o.t[1]||o.t[0]],x:[o.x[0],o.x[1]||o.x[0]],b:o.b,rel:o.rel.map(Number)}}});
 
 /* الخدمات */
 V.services=async()=>listView({title:'الخدمات المتقدمة للمؤسسات',key:'SV',hideIdx:'h',newTitle:'خدمة جديدة',
