@@ -312,6 +312,7 @@ a.sdi:hover,.sdi:hover{box-shadow:0 6px 18px #16362d14;transform:translateY(-1px
 .artfb form{gap:10px}.artfb #artrerr:empty{display:none}
 @media(max-width:640px){.artfr2{flex-direction:column}.artfb .artfr1 input[name=name]{width:100%}}
 .whyoff{display:none!important}
+#ftform .ftls+input:not([hidden]){margin-top:8px}
 </style>
 <style>
 .hero .wis{display:none!important}
@@ -1335,10 +1336,10 @@ html[dir=rtl] .schhero{background:linear-gradient(240deg,#16362d,#24483b 55%,#7d
   <div class="fti" id="ftinfo"></div>
   <form class="rvf" id="ftform" novalidate hidden>
     <label class="w"><span><span class="ar">الاسم الكامل</span><span class="en">Full name</span> *</span><input id="ft-name" maxlength="120" required autocomplete="name"></label>
-    <label><span><span class="ar">الجامعة</span><span class="en">University</span> *</span><input id="ft-uni" maxlength="160" required></label>
-    <label><span><span class="ar">التخصص</span><span class="en">Major</span> *</span><input id="ft-major" maxlength="160" required></label>
+    <label><span><span class="ar">الجامعة</span><span class="en">University</span> *</span><select id="ft-uni-s" class="ftls" data-for="ft-uni" required></select><input id="ft-uni" maxlength="160" required placeholder=""></label>
+    <label><span><span class="ar">التخصص</span><span class="en">Major</span> *</span><select id="ft-major-s" class="ftls" data-for="ft-major" required></select><input id="ft-major" maxlength="160" required placeholder=""></label>
     <label><span><span class="ar">سنة التخرج</span><span class="en">Graduation year</span> *</span><select id="ft-year" required></select></label>
-    <label><span><span class="ar">المنطقة / المدينة</span><span class="en">Region / city</span> *</span><input id="ft-region" maxlength="120" required></label>
+    <label><span><span class="ar">الولاية / المنطقة</span><span class="en">State / region</span> *</span><select id="ft-region-s" class="ftls" data-for="ft-region" required></select><input id="ft-region" maxlength="160" required placeholder=""></label>
     <label><span><span class="ar">رقم الهاتف</span><span class="en">Phone number</span> *</span><span class="ph"><select id="ft-cc1" class="ccs" aria-label="country code"></select><input id="ft-phone" type="tel" dir="ltr" inputmode="tel" maxlength="16" required autocomplete="tel-national"></span></label>
     <label><span><span class="ar">رقم الواتساب</span><span class="en">WhatsApp number</span> *</span><span class="ph"><select id="ft-cc2" class="ccs" aria-label="country code"></select><input id="ft-wa" type="tel" dir="ltr" inputmode="tel" maxlength="16" required></span><small class="ftsame"><label><input type="checkbox" id="ft-same"> <span class="ar">نفس رقم الهاتف</span><span class="en">Same as phone</span></label></small></label>
     <label class="w"><span><span class="ar">البريد الإلكتروني</span><span class="en">Email</span> *</span><input id="ft-email" type="email" dir="ltr" maxlength="160" required autocomplete="email"></label>
@@ -2945,7 +2946,18 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='acedit')return;e.
 /* ---- التدريب الميداني ---- */
 let FTI={"stats": [{"n": "332", "l": ["متدرباً قدّموا عبر استمارة التدريب", "applicants through the training form"]}, {"n": "12", "l": ["شركة انضمت للمبادرة", "companies joined the initiative"]}, {"n": "70", "l": ["متدرباً أكملوا فترتهم، و6 آخرون تحت التدريب", "trainees completed their placement, 6 more in training"]}, {"n": "30", "l": ["يوماً (شهر واحد) الفترة المقترحة للتدريب", "days (one month) proposed placement period"]}], "who": ["خريجو هندسة التعدين ومعالجة الخامات", "Graduates of mining engineering and mineral processing"], "co": [["بان سودان للتعدين", "Pan Sudan Mining (PSR)"], ["صحاري للتعدين", "Sahari Mining"], ["أم القرى للتعدين", "Um Algura Mining"], ["الاختيار الأفضل الهندسية", "Best Choice Engineering"], ["أبوسنينة للتعدين", "Abo Snaina Gold Mining"], ["ود البطانة للتعدين", "Wad Albutana Mining"], ["رواء لمخلفات التعدين", "Rawaa Mining Waste"], ["الشركة السودانية للموارد المعدنية المحدودة", "Sudanese Mineral Resources Co. (SMRC)"], ["المرسال للتعدين المحدودة", "Almursal Mining Co."], ["دلقو للتعدين", "Delgo Mining Co."], ["أبورقية للتعدين", "Abo Rugia Mining"], ["سهل البطانة للتعدين", "Sahil Elbutana Mining"]], "ben": [["اكتساب الخبرة العملية", "Gaining practical experience"], ["تطوير المهارات التقنية والمهنية", "Developing technical and professional skills"], ["زيادة فرص التوظيف", "Better employment chances"], ["توسيع الشبكات المهنية", "Growing your professional network"], ["التأهيل لمتطلبات سوق العمل", "Readiness for the job market"], ["تشجيع الابتكار وحل المشكلات", "Innovation and problem solving"]], "out": ["15 متدرباً من المبادرة أنهوا تدريبهم بالتوظيف، و27 تم استيعابهم في برنامج التدريب بالشركة السودانية للموارد المعدنية.", "15 trainees from the initiative finished their training with a job, and 27 joined the training program of the Sudanese Mineral Resources Company."], "tag": ["تدريب اليوم… فرص الغد", "Training Today, Opportunities Tomorrow"]};
 let FTOFF=false,FTY=[2020,2030],MOBN={tr:2,sv:3,cr:2};
-function ftSel(){fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.value,Y=new Date().getFullYear(),y1=Math.min(FTY[0],FTY[1]),y2=Math.max(FTY[0],FTY[1]);
+
+/* قوائم نموذج التدريب الميداني: الجامعات والتخصصات والولايات تُحدَّد من لوحة التحكم، ومعها خيار «أخرى» */
+const FTREG0=[['الخرطوم','Khartoum'],['الجزيرة','Gezira'],['نهر النيل','River Nile'],['الشمالية','Northern'],['البحر الأحمر','Red Sea'],['كسلا','Kassala'],['القضارف','Gedaref'],['سنار','Sennar'],['النيل الأزرق','Blue Nile'],['النيل الأبيض','White Nile'],['شمال كردفان','North Kordofan'],['جنوب كردفان','South Kordofan'],['غرب كردفان','West Kordofan'],['شمال دارفور','North Darfur'],['جنوب دارفور','South Darfur'],['شرق دارفور','East Darfur'],['غرب دارفور','West Darfur'],['وسط دارفور','Central Darfur']];
+function ftLists(){const F=typeof FTI==='object'&&FTI?FTI:{};const L={'ft-uni':F.unis,'ft-major':F.majors,'ft-region':Array.isArray(F.regs)&&F.regs.length?F.regs:FTREG0};
+  const ph={'ft-uni':t('اكتب اسم جامعتك','Type your university'),'ft-major':t('اكتب تخصصك','Type your major'),'ft-region':t('اكتب الولاية أو المدينة','Type your state or city')};
+  for(const [id,arr] of Object.entries(L)){const sel=$(id+'-s'),inp=$(id);if(!sel||!inp)continue;const A=(arr||[]).filter(x=>x&&x[0]);inp.placeholder=ph[id];
+    if(!A.length){sel.hidden=true;sel.required=false;inp.hidden=false;continue}
+    const cur=sel.value;sel.hidden=false;sel.required=true;
+    sel.innerHTML=`<option value="">${t('اختر من القائمة','Choose from the list')}</option>`+A.map(x=>`<option value="${esc(x[0])}">${esc(t(x[0],x[1]||x[0]))}</option>`).join('')+`<option value="__o">${t('أخرى (اكتبها)','Other (type it)')}</option>`;
+    if(cur)sel.value=cur;const o=sel.value==='__o';inp.hidden=!o;if(!o)inp.value=sel.value;
+    sel.onchange=()=>{const o=sel.value==='__o';inp.hidden=!o;inp.value=o?'':sel.value;sel.removeAttribute('aria-invalid');if(o)inp.focus()}}}
+function ftSel(){ftLists();fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.value,Y=new Date().getFullYear(),y1=Math.min(FTY[0],FTY[1]),y2=Math.max(FTY[0],FTY[1]);
   y.innerHTML=`<option value="">${t('اختر السنة','Choose year')}</option>`+Array.from({length:y2-y1+1},(_,k)=>y2-k).map(n=>`<option value="${n}">${n}${n>Y?' '+t('(متوقعة)','(expected)'):''}</option>`).join('');if(v)y.value=v;
   const a=$('ft-area'),av=a.value;a.innerHTML=`<option value="">${t('غير محدد','Not specified')}</option>`+Object.entries(C).filter(([k])=>k!=='all').map(([k,c])=>`<option value="${esc(c[0])}">${esc(t(c[0],c[1]))}</option>`).join('');if(av)a.value=av;}
 function ftApply(S){S=S||{};FTOFF=!!S.ftOff;$('ftclosed').hidden=!FTOFF;
@@ -2986,9 +2998,9 @@ $('ftform').addEventListener('submit',e=>{e.preventDefault();
   const req=['ft-name','ft-uni','ft-major','ft-year','ft-region'].find(id=>!g(id));
   document.querySelectorAll('#ftform [required]').forEach(x=>x.removeAttribute('aria-invalid'));
   const bad=req||(ph.length<6||ph.length>14?'ft-phone':'')||(wa.length<6||wa.length>14?'ft-wa':'')||(!EMRE.test(em)?'ft-email':'');
-  if(bad){$(bad).setAttribute('aria-invalid','true');$(bad).focus();err.textContent=t('جميع الحقول المعلّمة بـ * إلزامية، تحقّق من رقمي الهاتف والواتساب والبريد.','All fields marked * are required. Check the phone, WhatsApp and email.');return}
+  if(bad){const bs=$(bad+'-s'),be=bs&&!bs.hidden&&$(bad).hidden?bs:$(bad);be.setAttribute('aria-invalid','true');be.focus();err.textContent=t('جميع الحقول المعلّمة بـ * إلزامية، تحقّق من رقمي الهاتف والواتساب والبريد.','All fields marked * are required. Check the phone, WhatsApp and email.');return}
   const P1=$('ft-cc1').value+ph,P2=$('ft-cc2').value+wa;
-  const msg=['طلب تدريب ميداني عملي','الاسم / Name: '+g('ft-name'),'الجامعة / University: '+g('ft-uni'),'التخصص / Major: '+g('ft-major'),'سنة التخرج / Graduation: '+g('ft-year'),'المنطقة / Region: '+g('ft-region'),'الهاتف / Phone: '+P1,'واتساب / WhatsApp: '+P2,'البريد / Email: '+em,g('ft-area')?'المجال المفضل / Area: '+g('ft-area'):'',g('ft-bio')?'نبذة / Bio:\n'+g('ft-bio'):''].filter(Boolean).join('\n');
+  const msg=['طلب تدريب ميداني عملي','الاسم / Name: '+g('ft-name'),'الجامعة / University: '+g('ft-uni'),'التخصص / Major: '+g('ft-major'),'سنة التخرج / Graduation: '+g('ft-year'),'الولاية / State: '+g('ft-region'),'الهاتف / Phone: '+P1,'واتساب / WhatsApp: '+P2,'البريد / Email: '+em,g('ft-area')?'المجال المفضل / Area: '+g('ft-area'):'',g('ft-bio')?'نبذة / Bio:\n'+g('ft-bio'):''].filter(Boolean).join('\n');
   const f=$('ftform'),ok=()=>{f.innerHTML=`<p class="rvok w">✓ ${t('وصل طلبك للتدريب الميداني. سيراجعه فريق المركز ويتواصل معك عند توفر فرصة مناسبة.','Your field training application was received. The center team will review it and contact you when a suitable placement is available.')}</p>`};
   const alt=()=>{f.innerHTML=`<p class="rvok w">${t('أرسل طلبك بإحدى الطريقتين:','Send your application one of these ways:')}</p><div class="w acts" style="justify-content:center;margin:0 0 8px"><a class="btn" href="https://wa.me/${WA}?text=${encodeURIComponent(msg)}">${t('إرسال عبر واتساب','Send via WhatsApp')}</a><a class="btn ghost" href="mailto:${MAIL}?subject=${encodeURIComponent('Field training application')}&body=${encodeURIComponent(msg)}">${t('إرسال بالبريد','Send by email')}</a></div>`};
   if(!LIVE){alt();return}
