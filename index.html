@@ -2951,10 +2951,11 @@ let FTOFF=false,FTY=[2020,2030],MOBN={tr:2,sv:3,cr:2};
 const FTREG0=[['الخرطوم','Khartoum'],['الجزيرة','Gezira'],['نهر النيل','River Nile'],['الشمالية','Northern'],['البحر الأحمر','Red Sea'],['كسلا','Kassala'],['القضارف','Gedaref'],['سنار','Sennar'],['النيل الأزرق','Blue Nile'],['النيل الأبيض','White Nile'],['شمال كردفان','North Kordofan'],['جنوب كردفان','South Kordofan'],['غرب كردفان','West Kordofan'],['شمال دارفور','North Darfur'],['جنوب دارفور','South Darfur'],['شرق دارفور','East Darfur'],['غرب دارفور','West Darfur'],['وسط دارفور','Central Darfur']];
 function ftLists(){const F=typeof FTI==='object'&&FTI?FTI:{};const L={'ft-uni':F.unis,'ft-major':F.majors,'ft-region':Array.isArray(F.regs)&&F.regs.length?F.regs:FTREG0};
   const ph={'ft-uni':t('اكتب اسم جامعتك','Type your university'),'ft-major':t('اكتب تخصصك','Type your major'),'ft-region':t('اكتب الولاية أو المدينة','Type your state or city')};
-  for(const [id,arr] of Object.entries(L)){const sel=$(id+'-s'),inp=$(id);if(!sel||!inp)continue;const A=(arr||[]).filter(x=>x&&x[0]);inp.placeholder=ph[id];
+  const NO=F.noOther||{},NK={'ft-uni':'unis','ft-major':'majors','ft-region':'regs'};
+  for(const [id,arr] of Object.entries(L)){const sel=$(id+'-s'),inp=$(id),oth=!NO[NK[id]];if(!sel||!inp)continue;const A=(arr||[]).filter(x=>x&&x[0]);inp.placeholder=ph[id];
     if(!A.length){sel.hidden=true;sel.required=false;inp.hidden=false;continue}
     const cur=sel.value;sel.hidden=false;sel.required=true;
-    sel.innerHTML=`<option value="">${t('اختر من القائمة','Choose from the list')}</option>`+A.map(x=>`<option value="${esc(x[0])}">${esc(t(x[0],x[1]||x[0]))}</option>`).join('')+`<option value="__o">${t('أخرى (اكتبها)','Other (type it)')}</option>`;
+    sel.innerHTML=`<option value="">${t('اختر من القائمة','Choose from the list')}</option>`+A.map(x=>`<option value="${esc(x[0])}">${esc(t(x[0],x[1]||x[0]))}</option>`).join('')+(oth?`<option value="__o">${t('أخرى (اكتبها)','Other (type it)')}</option>`:'');
     if(cur)sel.value=cur;const o=sel.value==='__o';inp.hidden=!o;if(!o)inp.value=sel.value;
     sel.onchange=()=>{const o=sel.value==='__o';inp.hidden=!o;inp.value=o?'':sel.value;sel.removeAttribute('aria-invalid');if(o)inp.focus()}}}
 function ftSel(){ftLists();fillCC('ft-cc1');fillCC('ft-cc2');const y=$('ft-year'),v=y.value,Y=new Date().getFullYear(),y1=Math.min(FTY[0],FTY[1]),y2=Math.max(FTY[0],FTY[1]);
