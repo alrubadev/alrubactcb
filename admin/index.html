@@ -30,7 +30,7 @@ aside{background:var(--g);color:#e3ece8;padding:16px 10px;position:sticky;top:0;
 aside .brand{display:flex;align-items:center;gap:8px;padding:4px 8px 14px;border-bottom:1px solid #ffffff22;margin-bottom:10px}aside .brand img{height:34px}aside .brand b{font-size:14px;line-height:1.3}
 aside nav button{display:flex;width:100%;align-items:center;gap:8px;padding:8px 12px;border:0;border-radius:8px;background:none;color:inherit;cursor:pointer;text-align:start}
 aside nav button:hover{background:#ffffff14}aside nav button[aria-current=true]{background:var(--o);color:var(--g);font-weight:700}
-aside nav .grp{font-size:11.5px;color:#9fb5ae;margin:12px 12px 4px}aside nav .n{margin-inline-start:auto;background:#b3261e;color:#fff;border-radius:999px;font-size:11px;padding:0 7px}
+aside nav .grp{font-size:11.5px;color:#9fb5ae;margin:12px 12px 4px}aside nav .ng{margin-top:4px;border-top:1px solid #ffffff14;padding-top:4px}aside nav .ngh{font-weight:700;color:#e9f1ee;font-size:14px}aside nav .ngh .chv{margin-inline-start:auto;flex:none;opacity:.75;transition:transform .2s}aside nav .ngh .n+.chv{margin-inline-start:6px}aside nav .ng.open .ngh .chv{transform:rotate(180deg)}aside nav .ngi{display:none;padding-inline-start:10px;margin-inline-start:8px;border-inline-start:2px solid #ffffff1f}aside nav .ng.open .ngi{display:block}aside nav .ngi button{font-size:14px;padding:7px 10px;color:#d4e2dd}aside nav .ngi button[aria-current=true]{color:var(--g)}aside nav .nq{padding:2px 4px 8px}aside nav .nq input{width:100%;padding:8px 10px;border-radius:8px;border:1px solid #ffffff2b;background:#ffffff12;color:#fff;font:inherit;font-size:13.5px}aside nav .nq input::placeholder{color:#a9bfb8}aside nav .nqe{color:#a9bfb8;font-size:13px;margin:8px 12px}aside nav .n{margin-inline-start:auto;background:#b3261e;color:#fff;border-radius:999px;font-size:11px;padding:0 7px}
 aside .me{margin-top:14px;padding:10px 12px;border-top:1px solid #ffffff22;font-size:12.5px;color:#c6d6d1;word-break:break-all}
 main{padding:22px clamp(14px,3vw,32px);min-width:0}
 .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}.hd h1{font-size:22px;margin:0;flex:1}
@@ -275,7 +275,16 @@ async function uploadFile(file,folder){
 
 /* ---------- الأقسام ---------- */
 const V={};let CUR='home',BADGE={};
-const NAV=[['home','الرئيسية'],['stats','الإحصاءات وسجل الأخطاء'],['g','التواصل'],['requests','الطلبات والحجوزات','newRequests'],['feedback','المقترحات والملاحظات','newFeedback'],['ftapps','متقدمو التدريب الميداني'],['reminders','التذكيرات التلقائية'],['reviews','آراء المتدربين (عامة)','pendingReviews'],['ratings','تقييم الدورات والمدربين'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],['g','المحتوى المتجدد'],['feat','الحدث الأبرز (نافذة)'],['events','الدورات القادمة'],['news','شريط الأخبار'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],['g','المالية والعروض'],['dues','مستحقات المدربين'],['props','عروض البرامج التدريبية'],['webprops','عروض تصميم المواقع'],['mous','مذكرات التفاهم'],['g','محتوى الموقع'],['pbg','صور رؤوس الصفحات'],['ft','التدريب الميداني'],['sch','المنح والدراسة بالخارج'],['lib','المكتبة الإلكترونية','pendingOrders'],['contests','المسابقة الشهرية'],['works','الأعمال المنجزة'],['courses','الكورسات المسجلة'],['lms','تقدّم المتدربين والاختبارات'],['quotes','مقولة الأسبوع'],['programs','البرامج التدريبية'],['trainers','المدربون'],['trportal','بوابة المدربين','trainerPending'],['live','المحاضرات المباشرة'],['posts','المدونة العلمية'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],['g','الإدارة والنظام'],['staff','المستخدمون والصلاحيات'],['audit','سجل التدقيق'],['mail','البريد الإلكتروني'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
+const NAV=[['home','الرئيسية'],['stats','الإحصاءات وسجل الأخطاء'],
+['g','الطلبات والتواصل'],['requests','الطلبات والحجوزات','newRequests'],['feedback','المقترحات والملاحظات','newFeedback'],['ftapps','متقدمو التدريب الميداني'],['reminders','التذكيرات التلقائية'],['members','أعضاء الموقع'],['newsletter','النشرة البريدية'],
+['g','الآراء والتقييمات'],['reviews','آراء المتدربين (عامة)','pendingReviews'],['ratings','تقييم الدورات والمدربين'],
+['g','واجهة الموقع'],['feat','الحدث الأبرز (نافذة)'],['news','شريط الأخبار'],['pbg','صور رؤوس الصفحات'],['quotes','مقولة الأسبوع'],['services','الخدمات'],['partners','شركاء النجاح'],['stories','قصص النجاح'],['faq','الأسئلة الشائعة'],
+['g','البرامج والمدربون'],['programs','البرامج التدريبية'],['events','الدورات القادمة'],['trainers','المدربون'],['trportal','بوابة المدربين','trainerPending'],['live','المحاضرات المباشرة'],
+['g','التعلّم والمحتوى'],['courses','الكورسات المسجلة'],['lms','تقدّم المتدربين والاختبارات'],['lib','المكتبة الإلكترونية','pendingOrders'],['posts','المدونة العلمية'],['contests','المسابقة الشهرية'],['works','الأعمال المنجزة'],
+['g','المنح والتدريب الميداني'],['sch','المنح والدراسة بالخارج'],['ft','التدريب الميداني'],
+['g','الشهادات'],['certs','شهادات المتدربين'],['trcerts','شهادات المدربين'],['certtpl','قوالب الشهادات'],
+['g','المالية والعروض'],['dues','مستحقات المدربين'],['props','عروض البرامج التدريبية'],['webprops','عروض تصميم المواقع'],['mous','مذكرات التفاهم'],
+['g','الإدارة والنظام'],['staff','المستخدمون والصلاحيات'],['audit','سجل التدقيق'],['mail','البريد الإلكتروني'],['settings','الإعدادات العامة'],['backup','النسخ الاحتياطي']];
 /* الصلاحيات في الواجهة (الخادم يطبقها فعلياً على كل عملية) */
 let ADM={perms:[]};
 const VPERM={requests:'requests',ftapps:'requests',reminders:'requests',feedback:'feedback',reviews:'reviews',ratings:'reviews',members:'members',newsletter:'members',
@@ -283,9 +292,20 @@ const VPERM={requests:'requests',ftapps:'requests',reminders:'requests',feedback
   certs:'certs',trcerts:'certs',certtpl:'certs',dues:'finance',props:'finance',webprops:'finance',mous:'mous',courses:'courses',lms:'courses',
   staff:'staff',audit:'staff',mail:'settings',settings:'settings',backup:'settings'};
 const can=p=>!p||(ADM.perms||[]).includes(p);const canV=v=>can(VPERM[v]);
-function nav(){const L=NAV.filter(([k],i)=>k==='g'?NAV.slice(i+1).findIndex(x=>x[0]==='g')!==0&&NAV.slice(i+1,(()=>{const j=NAV.slice(i+1).findIndex(x=>x[0]==='g');return j<0?NAV.length:i+1+j})()).some(([v])=>canV(v)):canV(k));
-  $('nav').innerHTML=L.map(([k,l,b])=>k==='g'?`<div class="grp">${esc(l)}</div>`:`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`).join('')}
-$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)};
+let NAVQ='',NAVO=(()=>{try{return JSON.parse(localStorage.getItem('adm_navo')||'{}')||{}}catch(e){return {}}})();
+const navSaveO=()=>{try{localStorage.setItem('adm_navo',JSON.stringify(NAVO))}catch(e){}};
+const NCHV='<svg class="chv" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function nav(){const G=[];let cur={l:'',it:[]};G.push(cur);
+  for(const x of NAV){if(x[0]==='g'){cur={l:x[1],it:[]};G.push(cur)}else if(canV(x[0]))cur.it.push(x)}
+  const q=NAVQ.trim(),qm=x=>!q||x[1].includes(q);
+  const btn=([k,l,b])=>`<button type="button" data-v="${k}"${CUR===k?' aria-current="true"':''}>${esc(l)}${b&&BADGE[b]?`<span class="n">${BADGE[b]}</span>`:''}</button>`;
+  const h=G.map((g,gi)=>{const it=g.it.filter(qm);if(!it.length)return '';if(!g.l)return it.map(btn).join('');
+    const has=g.it.some(x=>x[0]===CUR),open=!!q||has||!!NAVO[g.l],sum=g.it.reduce((a,x)=>a+(x[2]&&+BADGE[x[2]]||0),0);
+    return `<div class="ng${open?' open':''}"><button type="button" class="ngh" data-g="${esc(g.l)}" aria-expanded="${open}">${esc(g.l)}${sum&&!open?`<span class="n">${sum}</span>`:''}${NCHV}</button><div class="ngi">${it.map(btn).join('')}</div></div>`}).join('');
+  $('nav').innerHTML=`<div class="nq"><input type="search" id="navq" placeholder="ابحث في الأقسام…" value="${esc(NAVQ)}" autocomplete="off"></div>${h||'<p class="nqe">لا يوجد قسم بهذا الاسم</p>'}`;
+  const qi=$('navq');qi.oninput=()=>{NAVQ=qi.value;const p=qi.selectionStart;nav();const n=$('navq');n.focus();try{n.setSelectionRange(p,p)}catch(e){}};
+  qi.onkeydown=e=>{if(e.key==='Enter'){const f=$('nav').querySelector('[data-v]');if(f){NAVQ='';go(f.dataset.v)}}else if(e.key==='Escape'){NAVQ='';nav()}}}
+$('nav').onclick=e=>{const g=e.target.closest('[data-g]');if(g){const k=g.dataset.g,o=g.getAttribute('aria-expanded')!=='true';NAVO[k]=o;if(!o&&g.closest('.ng').querySelector('[aria-current=true]'))NAVO[k]=false;navSaveO();const w=g.closest('.ng');w.classList.toggle('open',o);g.setAttribute('aria-expanded',o);const n=g.querySelector('.n');if(n)n.hidden=o;return}const b=e.target.closest('[data-v]');if(b){if(NAVQ){NAVQ=''}go(b.dataset.v)}};
 async function go(v){if(!canV(v)){$('main').innerHTML=head('غير مسموح')+'<div class="card"><b>لا تملك صلاحية الوصول إلى هذا القسم.</b><p class="note">تواصل مع مدير الموقع إن احتجت هذه الصلاحية.</p></div>';return}CUR=v;nav();$('side').classList.remove('open');$('main').innerHTML='<p class="note">جارٍ التحميل…</p>';try{await V[v]()}catch(e){$('main').innerHTML=`<p class="err">تعذّر التحميل: ${esc(e.message)}</p>`}}
 const PBGV={home:'home',lib:'lib',contests:'contest',courses:'courses',programs:'org',certs:'verify',requests:'register'};
 const head=(t,extra='')=>{if(PBGV[CUR]&&!/data-pbg=/.test(extra))extra=`<button class="btn" type="button" data-pbg="${PBGV[CUR]}">${PBGV[CUR]==='home'?'صورة غلاف الموقع':'صورة رأس الصفحة'}</button>`+extra;return `<div class="hd"><button class="btn sm gh burger" type="button" onclick="document.getElementById('side').classList.toggle('open')">☰</button><h1>${esc(t)}</h1>${extra}</div>`};
