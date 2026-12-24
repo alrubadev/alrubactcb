@@ -1,5 +1,5 @@
 // تفاعل المقالات: عدد مرات القراءة، ومتوسط التقييم، والتعليقات.
-// التقييم بالنجوم متاح لأي زائر (مرة لكل متصفح، وبحد أقصى 3 تقييمات من الشبكة نفسها للمقال)، والتعليق لأعضاء الموقع فقط
+// التقييم والتعليق متاحان لأي زائر دون تسجيل (مرة لكل متصفح، وبحد أقصى 3 من الشبكة نفسها للمقال، وبلا روابط في التعليق)، ويمكن للإدارة إخفاء أي تعليق أو حذفه
 import { json, clean, db, sha256 } from '../_lib.js';
 import { member } from '../_p3.js';
 
@@ -23,7 +23,7 @@ export async function onRequestGet({ request, env }) {
   const comments = R.filter((r) => r.comment).slice(0, 100).map((r) => ({ name: String(r.name || '').split(/\s+/).slice(0, 2).join(' '), stars: r.stars, text: r.comment, date: String(r.created_at).slice(0, 10) }));
   let mine = null; const m = await member(env, request), cid = new URL(request.url).searchParams.get('cid') || '';
   if (m) { const M = await rows(env, s, `&email=eq.${enc(m.email)}&select=stars,comment`); if (M.length) mine = { stars: M[0].stars, comment: M[0].comment || '' }; }
-  if (!mine && okCid(cid)) { const M = await rows(env, s, `&email=like.${enc('anon:*:' + cid)}&select=stars`); if (M.length) mine = { stars: M[0].stars, comment: '' }; }
+  if (!mine && okCid(cid)) { const M = await rows(env, s, `&email=like.${enc('anon:*:' + cid)}&select=stars,comment`); if (M.length) mine = { stars: M[0].stars, comment: M[0].comment || '' }; }
   return json({ ok: true, views, avg, n, comments, mine, me: !!m });
 }
 
@@ -37,14 +37,16 @@ export async function onRequestPost({ request, env }) {
     if ((await rows(env, s, `&email=eq.${enc(m.email)}&select=id`)).length) return json({ ok: false, error: 'dup' }, 409);
     row = { member_id: m.id, email: m.email, name: clean(m.name, 80), kind: 'post', target: s, title: clean(b.title, 200), stars, comment: clean(b.comment, 800) };
   } else {
-    // زائر غير مسجّل: نجوم فقط بلا تعليق، ولا يُحفظ عنوانه بل بصمة مختصرة منه
+    // زائر غير مسجّل: لا يُحفظ عنوانه بل بصمة مختصرة منه
+    if (b.hp) return json({ ok: true }); // حقل مخفي لصد الرسائل الآلية
     if (!okCid(cid)) return json({ ok: false, error: 'invalid' }, 400);
-    if (clean(b.comment, 10)) return json({ ok: false, error: 'login' }, 401);
+    const cm = clean(b.comment, 800), nm = clean(b.name, 60);
+    if (/(https?:\/\/|www\.|\b[\w-]+\.(com|net|org|info|xyz|ru|io|me|top)\b)/i.test(cm + ' ' + nm)) return json({ ok: false, error: 'link' }, 400);
     const ip = request.headers.get('cf-connecting-ip') || request.headers.get('x-forwarded-for') || '0';
     const h = (await sha256('postrate|' + ip)).replace(/[^a-zA-Z0-9]/g, '').slice(0, 16);
     if ((await rows(env, s, `&email=like.${enc('anon:*:' + cid)}&select=id`)).length) return json({ ok: false, error: 'dup' }, 409);
     if ((await rows(env, s, `&email=like.${enc('anon:' + h + ':*')}&select=id`)).length >= 3) return json({ ok: false, error: 'limit' }, 429);
-    row = { email: `anon:${h}:${cid}`, name: '', kind: 'post', target: s, title: clean(b.title, 200), stars, comment: '' };
+    row = { email: `anon:${h}:${cid}`, name: nm, kind: 'post', target: s, title: clean(b.title, 200), stars, comment: cm };
   }
   const put = (r) => db(env, 'ctcb_ratings', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(r) });
   try { await put(row); }
