@@ -1683,19 +1683,36 @@ footer{border-top:1px solid #ffffff1f;background:#0e241c;color:#a9bfba;font-size
  .ct .fol{flex-wrap:nowrap;gap:8px;margin-inline-start:auto}.ct .fol .soc{gap:6px}.ct .fol .soc a{width:32px!important;height:32px!important}.ct .fol .wch{padding:6px 12px;font-size:13px;white-space:nowrap;height:32px}}
 @media(min-width:1100px) and (max-width:1279px){.ct .fol .wch span{display:none}.ct .fol .wch{padding:0;width:32px;justify-content:center}}
 @media(max-width:760px){.ct .wrap{flex-direction:column;align-items:flex-start;gap:14px!important;padding:14px 0 18px!important}.ct .cinfo{display:grid!important;grid-template-columns:1fr;gap:10px!important}.ct .ci2 b{white-space:normal}}
+
+/* إخفاء الهاتف أو العنوان من لوحة التحكم: البريد ومنصات التواصل في المنتصف */
+.ci2[hidden]{display:none!important}.brandh{display:none}
+.wktabs a{flex:none!important;min-width:max-content!important;width:auto!important;height:auto!important;aspect-ratio:auto!important}.wktabs{-webkit-overflow-scrolling:touch}
+#contact.ctmin .wrap{justify-content:center!important;gap:14px 46px!important}
+#contact.ctmin .cmid{justify-self:center}#contact.ctmin .fol{margin-inline-start:0!important}
+@media(max-width:760px){
+ #contact.ctmin .wrap{align-items:center!important;text-align:center}#contact.ctmin .wrap>div,#contact.ctmin .fol{width:100%!important;display:flex!important;flex-direction:column;align-items:center!important}#contact.ctmin .cinfo{width:100%;justify-items:center!important;justify-content:center!important}#contact.ctmin .cmid{display:flex!important;justify-content:center!important;width:100%}#contact.ctmin .ci2{justify-content:center}#contact.ctmin .fol .soc{justify-content:center!important;width:100%}#contact.ctmin .cth{text-align:center!important;width:100%}#contact.ctmin .fol .wch{align-self:center!important;margin-inline:auto!important}
+ /* الهاتف: الشعار الأفقي، ثم العنوان في سطر واحد، ثم الوصف والزر */
+ #contact #start{grid-template-columns:1fr!important;justify-items:center!important;text-align:center!important;gap:12px!important}
+ #contact #start .brandw{display:none!important}
+ #contact #start .brandh{display:block;grid-column:1;grid-row:1;width:min(300px,80vw);height:auto;margin:0 auto 4px}
+ #contact #start .ctt{grid-column:1!important;grid-row:2!important;border:0!important;padding:0!important;align-items:center;text-align:center!important}
+ #contact #start h2{white-space:nowrap;font-size:clamp(17px,5.1vw,22px)!important;margin:0 0 6px!important}
+ #contact #start p{text-align:center!important;font-size:clamp(13px,3.6vw,14.5px)!important;max-width:34ch!important;margin:0 auto!important}
+ #contact #start .acts{grid-row:3!important;width:100%}
+}
 </style>
 <section class="ct" id="contact" aria-label="contact">
   <img class="ctbg" src="assets/hero-1024.jpg" srcset="assets/hero-1024.jpg 1024w, assets/hero-2048.jpg 2048w" sizes="100vw" width="2048" height="768" alt="" loading="lazy">
   <div class="ctcta" id="start">
-    <img class="brandw" src="assets/logo-white.png" width="123" height="72" alt="مركز الربى للتدريب وبناء القدرات">
+    <img class="brandw" src="assets/logo-white.png" width="123" height="72" alt="مركز الربى للتدريب وبناء القدرات"><img class="brandh" src="assets/logo-h-white.png" width="779" height="120" alt="مركز الربى للتدريب وبناء القدرات" loading="lazy">
     <div class="ctt"><h2><span class="ar">ابدأ رحلتك التدريبية مع الربى</span><span class="en">Start your training journey with Al-Ruba</span></h2><p><span class="ar">سجّل في برنامج، أو اطلب برنامجاً مصمماً لفريقك، ونرد عليك خلال يوم عمل.</span><span class="en">Join a program or request one built for your team. We reply within one business day.</span></p></div>
     <div class="acts"><a class="btn" href="#register"><span class="ar">سجّل الآن</span><span class="en">Register now</span></a></div>
   </div>
   <div class="wrap">
     <div><p class="cth"><span class="ar">تواصل معنا</span><span class="en">Get in touch</span></p><div class="cinfo">
-      <a class="ci2" href="https://wa.me/249127128740"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-phone"/></svg></i><span><b dir="ltr">+249 127 128 740</b></span></a>
+      <a class="ci2" id="ciPhone" href="https://wa.me/249127128740"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-phone"/></svg></i><span><b dir="ltr">+249 127 128 740</b></span></a>
       <div class="cmid"><a class="ci2" href="mailto:info@alrubactcb.com"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-mail"/></svg></i><span><b>info@alrubactcb.com</b></span></a>
-      <div class="ci2"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-pin"/></svg></i><span><b id="setAddr"><span class="ar">جدة، المملكة العربية السعودية</span><span class="en">Jeddah, Saudi Arabia</span></b></span></div><div class="ci2" id="ciHours" hidden><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-clock"/></svg></i><span><b id="setHours"><span class="ar">الأحد إلى الخميس، 8 ص إلى 5 م</span><span class="en">Sun to Thu, 8 AM to 5 PM</span></b></span></div></div>
+      <div class="ci2" id="ciAddr"><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-pin"/></svg></i><span><b id="setAddr"><span class="ar">جدة، المملكة العربية السعودية</span><span class="en">Jeddah, Saudi Arabia</span></b></span></div><div class="ci2" id="ciHours" hidden><i><svg width="18" height="18" fill="currentColor" aria-hidden="true"><use href="#i-clock"/></svg></i><span><b id="setHours"><span class="ar">الأحد إلى الخميس، 8 ص إلى 5 م</span><span class="en">Sun to Thu, 8 AM to 5 PM</span></b></span></div></div>
       
     </div>
     </div>
@@ -2318,6 +2335,7 @@ function applySet(S){if(!S)return;STS=S;
   if(S.email){MAIL=S.email;document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{a.href='mailto:'+S.email;const b=a.querySelector('b');if(b)b.textContent=S.email;else if(/@/.test(a.textContent))a.textContent=S.email})}
   const pr=(id,v)=>{if(v&&(v[0]||v[1]))$(id).innerHTML=`<span class="ar">${esc(v[0]||v[1])}</span><span class="en">${esc(v[1]||v[0])}</span>`};
   pr('setAddr',S.addr);pr('setHours',S.hours);{const h=$('ciHours');if(h)h.hidden=!S.hoursOn}
+  {const ph=$('ciPhone'),ad=$('ciAddr');if(ph)ph.hidden=!!S.phoneOff;if(ad)ad.hidden=!!S.addrOff;$('contact').classList.toggle('ctmin',!!(S.phoneOff||S.addrOff))}
   if(S.duaOff)$('dua').hidden=true;
   else if(S.dua&&S.dua.trim()){const it=a=>`<span class="duai"${a?' aria-hidden="true"':''}>${S.duaT?`<b>${esc(S.duaT)}</b> ✦ `:''}${esc(S.dua.trim())}</span>`;$('dua').querySelector('.duat').innerHTML=it(0)+it(1);$('dua').hidden=false}
 }
