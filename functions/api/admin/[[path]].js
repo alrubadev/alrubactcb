@@ -147,7 +147,7 @@ async function handle(ctx, admin, route, body) {
         const okLid = (v) => /^[a-z0-9]{4,12}$/.test(v || '') || /^k\d{1,3}$/.test(v || '');
         const used = new Set(b.lessons.map((l) => (l && okLid(l.id) ? l.id : null)).filter(Boolean));
         const lid = (l, k) => { if (l && okLid(l.id)) return l.id; let v = 'k' + k; if (used.has(v)) v = lessonId({}); used.add(v); return v; };
-        const lessons = b.lessons.slice(0, 300).map((l, k) => { const qz = cleanQs(l.quiz); return { id: lid(l, k), t: [clean(l.t?.[0], 200), clean(l.t?.[1], 200)], url: /^https:\/\/[^\s"'<>]+$/.test(l.url || '') ? String(l.url).slice(0, 600) : '', kind: ['video', 'file', 'link'].includes(l.kind) ? l.kind : 'video', dur: clean(l.dur, 20), ...(qz.length ? { quiz: qz } : {}) }; });
+        const lessons = b.lessons.slice(0, 300).map((l, k) => { const qz = cleanQs(l.quiz); return { id: lid(l, k), t: [clean(l.t?.[0], 200), clean(l.t?.[1], 200)], url: /^https:\/\/[^\s"'<>]+$/.test(l.url || '') ? String(l.url).slice(0, 600) : '', kind: ['video', 'file', 'link'].includes(l.kind) ? l.kind : 'video', dur: clean(l.dur, 20), ...(/^https:\/\/[^\s"'<>]+$/.test(l.att || '') ? { att: String(l.att).slice(0, 600) } : {}), ...(l.soon ? { soon: true } : {}), ...(qz.length ? { quiz: qz } : {}) }; });
         const row = { id, info: b.info, lessons, published: !!b.published, sort: parseInt(b.sort, 10) || 0, updated_at: new Date().toISOString() };
         if (b.exam !== undefined) row.exam = cleanExam(b.exam);
         // إن لم يُشغَّل ملف lms.sql بعد: نحفظ الكورس بدون إعدادات الاختبارات حتى لا يتعطل الحفظ

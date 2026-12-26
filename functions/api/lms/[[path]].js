@@ -15,7 +15,7 @@ function view(c, enr) {
   const st = state(c, enr);
   return {
     id: c.id, cfg: { on: c.cfg.on, n: c.cfg.n, pass: c.cfg.pass, tries: c.cfg.tries, fpass: c.cfg.fpass, ftries: c.cfg.ftries, cert: c.cfg.cert },
-    lessons: c.lessons.map((l, k) => { const s = st.les[k]; return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...(s.locked ? {} : { url: l.url || '' }), ...s }; }),
+    lessons: c.lessons.map((l, k) => { const s = st.les[k]; return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...(s.locked ? {} : { url: l.url || '', ...(l.att ? { att: l.att } : {}) }), ...s }; }),
     fin: st.fin, complete: st.complete, pct: st.pct, status: enr.status, cert: enr.cert_code || null, enrolled: enr.created_at,
   };
 }

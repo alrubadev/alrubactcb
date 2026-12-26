@@ -53,7 +53,7 @@ export function state(c, enr) {
     const s = L[l.id] || {}, q = hasQuiz(c, l);
     const done = q ? !!s.p : !!s.v;
     const left = q && c.cfg.tries ? Math.max(0, c.cfg.tries - (s.n || 0)) : null;
-    les.push({ id: l.id, q, nq: q ? Math.min(c.cfg.n, l.quiz.length) : 0, done, viewed: !!s.v, best: s.b ?? null, tries: s.n || 0, left, locked: gate ? !open : false });
+    les.push({ id: l.id, q, nq: q ? Math.min(c.cfg.n, l.quiz.length) : 0, done, viewed: !!s.v, best: s.b ?? null, tries: s.n || 0, left, ...(l.soon ? { soon: true } : {}), locked: !!l.soon || (gate ? !open : false) });
     if (gate && !done) open = false;
   }
   const allDone = les.every((x) => x.done);
