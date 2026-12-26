@@ -1,5 +1,5 @@
 // المرحلة الثالثة: المكتبة الإلكترونية (الوصول والطلبات) والمسابقة الشهرية — أدوات مشتركة للموقع ولوحة التحكم
-import { json, db, clean, sendMail, readToken, uploadPrivate, signedUrl , numberBooks } from './_lib.js';
+import { json, db, clean, sendMail, readToken, uploadPrivate, signedUrl , numberBooks, upload } from './_lib.js';
 import { applyCoupon, winnerCerts, bookRate } from './_p4.js';
 
 const enc = encodeURIComponent;
@@ -151,11 +151,11 @@ export async function contestPublic(env, request, route) {
     const act = rows.find((c) => c.end_at > now);
     const m = await member(env, request);
     let mine = null;
-    if (m && act) { try { const [e] = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(act.id)}&email=eq.${enc(m.email)}&select=started_at,submitted_at,score,total`)) || []; mine = e || null; } catch (e) {} }
-    const strip = (c) => ({ id: c.id, title: c.title, intro: c.intro, rules: c.rules, prize: c.prize, img: c.img, start_at: c.start_at, end_at: c.end_at, announce_at: c.announce_at, n: (c.questions || []).length, limit: (c.settings || {}).limit || 0 });
+    if (m && act) { try { const [e] = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(act.id)}&email=eq.${enc(m.email)}&select=started_at,submitted_at,score,total,manual`)) || []; mine = e || null; } catch (e) {} }
+    const strip = (c) => ({ id: c.id, title: c.title, intro: c.intro, rules: c.rules, prize: c.prize, img: c.img, start_at: c.start_at, end_at: c.end_at, announce_at: c.announce_at, n: (c.questions || []).length, limit: (c.settings || {}).limit || 0, fbReq: !!(c.settings || {}).fbReq, proofReq: !!(c.settings || {}).proofReq });
     const past = rows.filter((c) => c.end_at <= now).map((c) => ({ ...strip(c), winners: c.announce_at <= now && Array.isArray(c.winners) ? c.winners.map((w) => ({ rank: w.rank, name: shortName(w.name), score: w.score, total: w.total })) : null }));
     const showScore = mine && mine.submitted_at && act && (act.settings || {}).showScore;
-    return json({ ok: true, now, active: act ? { ...strip(act), mine: mine ? { started: !!mine.started_at, submitted: !!mine.submitted_at, ...(showScore ? { score: mine.score, total: mine.total } : {}) } : null } : null, past });
+    return json({ ok: true, now, active: act ? { ...strip(act), mine: mine ? { started: !!mine.started_at && !(mine.manual && mine.manual.pre && !mine.manual.begun), submitted: !!mine.submitted_at, shared: !!(mine.manual && mine.manual.share && mine.manual.share.clicked_at), proof: !!(mine.manual && mine.manual.share && mine.manual.share.img), ...(showScore ? { score: mine.score, total: mine.total } : {}) } : null } : null, past });
   }
   if (route === 'start' && method === 'POST') {
     const m = await member(env, request); if (!m) return json({ ok: false, error: 'login' }, 401);
@@ -164,6 +164,8 @@ export async function contestPublic(env, request, route) {
     if (!c || c.status !== 'published' || c.start_at > now || c.end_at <= now) return json({ ok: false, error: 'closed' }, 403);
     let [e] = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(c.id)}&email=eq.${enc(m.email)}&select=*`)) || [];
     if (e && e.submitted_at) return json({ ok: false, error: 'done' }, 409);
+    if ((c.settings || {}).fbReq && !(e && e.manual && e.manual.share && e.manual.share.clicked_at)) return json({ ok: false, error: 'share' }, 403);
+    if (e && e.manual && e.manual.pre && !e.manual.begun) { const man = { ...e.manual, begun: true }; await db(env, `ctcb_contest_entries?id=eq.${e.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ started_at: now, manual: man }) }); e = { ...e, started_at: now, manual: man }; }
     if (!e) { try { [e] = await db(env, 'ctcb_contest_entries', { method: 'POST', body: JSON.stringify({ contest_id: c.id, member_id: m.id, email: m.email, name: m.name, started_at: now }) }); } catch (x) { [e] = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(c.id)}&email=eq.${enc(m.email)}&select=*`)) || []; } }
     let qs = (c.questions || []).map(pubQ);
     if ((c.settings || {}).shuffle) { const seed = [...String(e.id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7); qs = qs.map((q, i) => [q, (seed * (i + 13) * 2654435761) % 4294967296]).sort((a, b) => a[1] - b[1]).map((x) => x[0]); }
@@ -187,12 +189,49 @@ export async function contestPublic(env, request, route) {
     await db(env, `ctcb_contest_entries?id=eq.${e.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ answers, score: g.score, total: g.total, submitted_at: new Date(tNow).toISOString(), duration_ms: tNow - t0 }) });
     return json({ ok: true, ...((c.settings || {}).showScore ? { score: g.score, total: g.total, pending: g.pending } : {}) });
   }
+  // تسجيل الضغط على «مشاركة على فيسبوك» (شرط قبل البدء إذا فُعّل)
+  if (route === 'share' && method === 'POST') {
+    const m = await member(env, request); if (!m) return json({ ok: false, error: 'login' }, 401);
+    let b = {}; try { b = await request.json(); } catch (e) {}
+    const c = await contestById(env, clean(b.id, 60).toLowerCase());
+    if (!c || c.status !== 'published' || c.start_at > now || c.end_at <= now) return json({ ok: false, error: 'closed' }, 403);
+    let [e] = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(c.id)}&email=eq.${enc(m.email)}&select=id,manual`)) || [];
+    if (!e) { try { [e] = await db(env, 'ctcb_contest_entries', { method: 'POST', body: JSON.stringify({ contest_id: c.id, member_id: m.id, email: m.email, name: m.name, started_at: now, manual: { pre: true, share: { clicked_at: now } } }) }); return json({ ok: true }); } catch (x) { [e] = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(c.id)}&email=eq.${enc(m.email)}&select=id,manual`)) || []; } }
+    if (!e) return json({ ok: false, error: 'store' }, 500);
+    const man = e.manual || {};
+    if (!(man.share && man.share.clicked_at)) await db(env, `ctcb_contest_entries?id=eq.${e.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ manual: { ...man, share: { ...(man.share || {}), clicked_at: now } } }) });
+    return json({ ok: true });
+  }
+  // إرفاق صورة منشور المشاركة على فيسبوك (ورابطه اختيارياً) — تُحفظ في المخزن الخاص ولا تظهر إلا للإدارة
+  if (route === 'proof' && method === 'POST') {
+    const m = await member(env, request); if (!m) return json({ ok: false, error: 'login' }, 401);
+    const f = await request.formData().catch(() => null); if (!f) return json({ ok: false, error: 'invalid' }, 400);
+    const c = await contestById(env, clean(f.get('id'), 60).toLowerCase());
+    if (!c || c.status !== 'published' || c.start_at > now || c.announce_at <= now) return json({ ok: false, error: 'closed' }, 403);
+    const [e] = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(c.id)}&email=eq.${enc(m.email)}&select=id,manual`)) || [];
+    if (!e) return json({ ok: false, error: 'start' }, 409);
+    const file = f.get('file'), link = clean(f.get('link'), 400);
+    if (link && !/^https:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.watch)\/\S*$/i.test(link)) return json({ ok: false, error: 'link' }, 400);
+    const man = e.manual || {}, sh = { ...(man.share || {}) };
+    if (file && typeof file !== 'string' && file.size) {
+      const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+      if (!ext || file.size > 5 * 1024 * 1024) return json({ ok: false, error: 'file' }, 400);
+      const rnd = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+      const path = `contest/${c.id}/${rnd}.${ext}`, buf = await file.arrayBuffer();
+      try { sh.img = await uploadPrivate(env, path, buf, file.type); } catch (x) { sh.img = await upload(env, `contest-proof/${rnd}.${ext}`, buf, file.type); }
+    } else if (!sh.img && !link) return json({ ok: false, error: 'file' }, 400);
+    if (link) sh.link = link;
+    sh.at = now; if (!sh.clicked_at) sh.clicked_at = now;
+    await db(env, `ctcb_contest_entries?id=eq.${e.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ manual: { ...man, share: sh } }) });
+    return json({ ok: true });
+  }
   return json({ ok: false, error: 'not found' }, 404);
 }
 
 // ترتيب المشاركين: الأعلى درجة، ثم الأقل زمناً، ثم الأسبق تسليماً؛ وعند التعادل التام قرعة موثّقة بقيمة ثابتة
 export function rankEntries(c, entries) {
-  const L = entries.filter((e) => e.submitted_at && !e.flagged).map((e) => ({ ...e, final: (+e.score || 0) + (e.manual && +e.manual.add ? +e.manual.add : 0) }));
+  const pr = !!(c.settings || {}).proofReq;
+  const L = entries.filter((e) => e.submitted_at && !e.flagged && (!pr || (e.manual && e.manual.share && e.manual.share.img))).map((e) => ({ ...e, final: (+e.score || 0) + (e.manual && +e.manual.add ? +e.manual.add : 0) }));
   const seed = (s) => [...String(c.id + '|' + s)].reduce((a, ch) => (a * 33 + ch.charCodeAt(0)) >>> 0, 5381);
   L.sort((a, b) => b.final - a.final || (+a.duration_ms || 0) - (+b.duration_ms || 0) || String(a.submitted_at).localeCompare(String(b.submitted_at)) || seed(a.email) - seed(b.email));
   return L.map((e, i) => ({ rank: i + 1, name: e.name, email: e.email, score: e.final, total: +e.total || 0, duration_ms: +e.duration_ms || 0, submitted_at: e.submitted_at, tie: i > 0 && L[i - 1].final === e.final }));
@@ -218,7 +257,7 @@ export async function contestsAdmin(env, admin, request, route, body) {
     if (m === 'PUT') {
       const b = await body(); const id = String(b.id || '').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
       const d = (v) => { const x = new Date(v); return isNaN(x) ? null : x.toISOString(); };
-      const row = { id, title: pair(b.title, 200), intro: pair(b.intro, 3000), rules: pair(b.rules, 4000), prize: pair(b.prize, 500), img: /^https:\/\/[^\s"'<>]+$/.test(b.img || '') ? b.img : null, start_at: d(b.start_at), end_at: d(b.end_at), announce_at: d(b.announce_at), questions: (Array.isArray(b.questions) ? b.questions : []).slice(0, 100).map(cleanContestQ).filter(Boolean), settings: { winners: Math.min(10, Math.max(1, parseInt((b.settings || {}).winners, 10) || 1)), limit: Math.min(600, Math.max(0, parseInt((b.settings || {}).limit, 10) || 0)), shuffle: !!(b.settings || {}).shuffle, showScore: !!(b.settings || {}).showScore }, status: b.status === 'published' ? 'published' : 'draft', updated_at: nowIso() };
+      const row = { id, title: pair(b.title, 200), intro: pair(b.intro, 3000), rules: pair(b.rules, 4000), prize: pair(b.prize, 500), img: /^https:\/\/[^\s"'<>]+$/.test(b.img || '') ? b.img : null, start_at: d(b.start_at), end_at: d(b.end_at), announce_at: d(b.announce_at), questions: (Array.isArray(b.questions) ? b.questions : []).slice(0, 100).map(cleanContestQ).filter(Boolean), settings: { winners: Math.min(10, Math.max(1, parseInt((b.settings || {}).winners, 10) || 1)), limit: Math.min(600, Math.max(0, parseInt((b.settings || {}).limit, 10) || 0)), shuffle: !!(b.settings || {}).shuffle, showScore: !!(b.settings || {}).showScore, fbReq: !!(b.settings || {}).fbReq, proofReq: !!(b.settings || {}).proofReq }, status: b.status === 'published' ? 'published' : 'draft', updated_at: nowIso() };
       if (!id || !row.title[0] || !row.start_at || !row.end_at || !row.announce_at) return json({ ok: false, error: 'invalid', detail: 'أدخل العنوان وتواريخ البداية والنهاية وإعلان النتائج' }, 400);
       if (row.end_at <= row.start_at || row.announce_at < row.end_at) return json({ ok: false, error: 'invalid', detail: 'النهاية بعد البداية، وإعلان النتائج بعد النهاية' }, 400);
       if (row.status === 'published' && !row.questions.length) return json({ ok: false, error: 'invalid', detail: 'أضف سؤالاً واحداً على الأقل قبل النشر' }, 400);
@@ -233,12 +272,13 @@ export async function contestsAdmin(env, admin, request, route, body) {
     if (m === 'GET') {
       const c = await contestById(env, cid); if (!c) return json({ ok: false, error: 'not found' }, 404);
       const entries = (await db(env, `ctcb_contest_entries?contest_id=eq.${enc(cid)}&select=*&order=submitted_at.asc`)) || [];
-      return json({ ok: true, contest: c, entries, ranking: rankEntries(c, entries) });
+      const shown = await Promise.all(entries.map(async (e) => { const im = e.manual && e.manual.share && e.manual.share.img; if (!im || /^https:/.test(im)) return { ...e, proofUrl: im || '' }; return { ...e, proofUrl: (await signedUrl(env, im, 3600).catch(() => null)) || '' }; }));
+      return json({ ok: true, contest: c, entries: shown, ranking: rankEntries(c, entries) });
     }
     if (m === 'PATCH') {
       const b = await body(); if (!uuid(b.id)) return json({ ok: false, error: 'invalid' }, 400);
       const up = {}; if (b.flagged !== undefined) up.flagged = !!b.flagged;
-      if (b.add !== undefined) up.manual = { add: Math.max(-1000, Math.min(1000, +b.add || 0)), by: admin.email, at: nowIso(), note: clean(b.note, 300) };
+      if (b.add !== undefined) { const [cur] = (await db(env, `ctcb_contest_entries?id=eq.${b.id}&select=manual`)) || []; const keep = (cur && cur.manual) || {}; up.manual = { ...keep, add: Math.max(-1000, Math.min(1000, +b.add || 0)), by: admin.email, at: nowIso(), note: clean(b.note, 300) }; }
       await db(env, `ctcb_contest_entries?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(up) });
       return json({ ok: true });
     }
