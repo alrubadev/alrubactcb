@@ -20,9 +20,8 @@ export async function onRequestPost({ request, env }) {
     const TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'application/pdf': 'pdf' };
     const ym = new Date().toISOString().slice(0, 7);
     for (const [k, label] of [['cert', 'الشهادة / إفادة التخرج'], ['idf', 'إثبات الهوية']]) {
-      const mode = docs[k === 'idf' ? 'id' : k] || 'opt', file = f.get(k);
+      const mode = docs[k === 'idf' ? 'id' : k] === 'opt' ? 'opt' : 'req', file = f.get(k);
       const has = file && typeof file !== 'string' && file.size > 0;
-      if (mode === 'off') continue;
       if (!has) { if (mode === 'req') return json({ ok: false, error: 'doc', doc: k }, 400); continue; }
       const ext = TYPES[file.type];
       if (!ext || file.size > 3 * 1024 * 1024) return json({ ok: false, error: 'file', doc: k }, 400);
