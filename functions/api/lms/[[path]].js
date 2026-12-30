@@ -11,11 +11,15 @@ async function save(env, enr, up) {
   Object.assign(enr, up);
 }
 // الكورس كما يراه المتدرب: روابط الدروس المفتوحة فقط، وبلا أي إجابات
+const isPdfUrl = (u) => /\.pdf($|\?)/i.test(u || '');
+// «بعد الفيديو» تنطبق فقط على درس له فيديو فعلي؛ الدرس الذي محتواه PDF وحده يبقى ملفه متاحاً
+const pdfAfter = (c, l) => (c.info && c.info.pdf) === 'after' && !!l.url && l.kind !== 'file' && !isPdfUrl(l.url);
 function view(c, enr) {
   const st = state(c, enr);
   return {
     id: c.id, cfg: { on: c.cfg.on, n: c.cfg.n, pass: c.cfg.pass, tries: c.cfg.tries, fpass: c.cfg.fpass, ftries: c.cfg.ftries, cert: c.cfg.cert },
-    lessons: c.lessons.map((l, k) => { const s = st.les[k]; return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...(s.locked ? {} : { url: l.url || '', ...(l.att ? { att: l.att } : {}) }), ...s }; }),
+    // ملف PDF المرافق: متاح دائماً، أو (إن اختارت الإدارة ذلك) لا يُرسل إلا بعد أن يؤكد المتدرب مشاهدة فيديو المحاضرة
+    lessons: c.lessons.map((l, k) => { const s = st.les[k]; const hold = !s.locked && !!l.att && pdfAfter(c, l) && !s.viewed && !s.done; return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...(s.locked ? {} : { url: l.url || '', ...(l.att && !hold ? { att: l.att } : {}) }), ...(hold ? { pdfHold: true } : {}), ...s }; }),
     fin: st.fin, complete: st.complete, pct: st.pct, status: enr.status, cert: enr.cert_code || null, enrolled: enr.created_at,
   };
 }
