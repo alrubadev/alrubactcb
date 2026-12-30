@@ -2186,6 +2186,9 @@ function openSV(i){
   dl.scrollTop=0;
 }
 let REGC='';
+/* «سجّل الآن» في الكورس المسجل: إنشاء حساب في الموقع (أو الدخول إن كان البريد مسجلاً)، ثم العودة إلى صفحة الكورس مباشرة */
+function crRegAcc(c){if(ME){go('#course-'+c.id);setTimeout(()=>{const i=$('crc');if(i){i.scrollIntoView({block:'center',behavior:'smooth'});i.focus({preventScroll:true})}},400);siteToast(t('أنت مسجّل الدخول. أدخل كود الدخول الذي يصلك من المركز لفتح الكورس.','You are signed in. Enter the access code you receive from the center to open the course.'));return}
+  acOpen('up');AC.next={id:c.id,t:t(...(c.info.t||[c.id,c.id])),reg:1};AC.msg=`<span class="acok">${t('أنشئ حسابك لتسجّل في الكورس «','Create your account to register for «')}${esc(AC.next.t)}${t('»، وبعدها تعود إلى صفحة الكورس مباشرة.','», then you return straight to the course page.')}</span>`;acDraw()}
 /* التسجيل المباشر في كورس مسجل: نافذة خاصة بالكورس لا تتأثر بإغلاق نموذج التسجيل العام */
 function crRegOpen(c){const ti=t(...(c.info.t||[c.id,c.id])),m=ME||{};
   $('pmbody').innerHTML=`<div class="pmh" style="--c:#f5ad48"><div><span class="tag">${t('التسجيل في كورس مسجل','Register for a recorded course','报名录播课程')}</span><h2 id="pmtitle" style="margin:4px 0 0;font-size:20px">${esc(ti)}</h2></div><button class="pmx" type="button" data-close aria-label="${t('إغلاق','Close')}">×</button></div>
@@ -2236,7 +2239,7 @@ document.addEventListener('click',e=>{
   const ln=e.target.closest('a[href^="#"]');
   if(ln&&!e.target.closest('[data-close]')&&!ln.hasAttribute('data-reg')&&!ln.hasAttribute('data-regc')&&!ln.hasAttribute('data-pd')){const h=ln.getAttribute('href');if(h.length>1){e.preventDefault();$('links').classList.remove('open');go(h);return}}
   const s=e.target.closest('.cat');if(s){cat=s.dataset.c;cats();progs();setLoc(cat==='all'?'#programs':'#programs-c-'+cat);return}
-  const rc=e.target.closest('[data-regc]');if(rc){e.preventDefault();const cc=CRS.find(x=>x.id===rc.dataset.regc);if(cc&&cc.info&&cc.info.reg!=='general'){crRegOpen(cc);return}REGC=rc.dataset.regc;try{selects()}catch(x){}$('f-prog').value='c:'+REGC;$('done').hidden=true;$('rform').hidden=false;go('#register');setTimeout(()=>$('f-name').focus({preventScroll:true}),300);return}
+  const rc=e.target.closest('[data-regc]');if(rc){e.preventDefault();const cc=CRS.find(x=>x.id===rc.dataset.regc);if(cc&&cc.info&&cc.info.reg!=='general'){crRegAcc(cc);return}REGC=rc.dataset.regc;try{selects()}catch(x){}$('f-prog').value='c:'+REGC;$('done').hidden=true;$('rform').hidden=false;go('#register');setTimeout(()=>$('f-name').focus({preventScroll:true}),300);return}
   const r=e.target.closest('[data-reg]');if(r){{const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}}$('f-prog').value=r.dataset.reg;$('done').hidden=true;$('rform').hidden=false;if(document.body.classList.contains('pg')||document.body.dataset.v!=='register'){go('#register')}else $('register').scrollIntoView();$('f-name').focus({preventScroll:true});return}
   const sq=e.target.closest('[data-svreq]');if(sq){const v=SV[sq.dataset.svreq];try{$('pm').close()}catch(x){}$('f-prog').value='custom';$('f-type').value='o';ftype();$('f-note').value=t('طلب خدمة: ','Service request: ')+t(...v.t);$('done').hidden=true;$('rform').hidden=false;go('#register');return}
   const svc=e.target.closest('[data-sv]');if(svc){openSV(svc.dataset.sv);return}
@@ -2962,7 +2965,7 @@ async function acSubmit(id,btn){btn.disabled=true;try{
     if(!LIVE){AC.pending={name,cc,phone,email,subscribed:$('ac-sub').checked};AC.v='code';AC.until=Date.now()+45e3;AC.msg='';return acDraw()}
     const r=await acApi('signup',{method:'POST',json:{name,cc,phone,email,subscribed:$('ac-sub').checked,lang,website:$('ac-hp').value}});
     if(r.ok){AC.v='code';AC.until=Date.now()+45e3;AC.msg='';return acDraw()}
-    if(r.error==='exists'){AC.v='in';AC.msg=t('لديك حساب بهذا البريد، اطلب رمز الدخول.','You already have an account with this email. Request a sign-in code.');return acDraw()}
+    if(r.error==='exists'){AC.v='in';AC.msg=`<span class="acok">${t('هذا البريد مسجّل في الموقع من قبل، ويمكنك الدخول من خلاله. اطلب رمز الدخول.','This email is already registered on the site, and you can sign in with it. Request a sign-in code.')}</span>`;acDraw();const le=$('ac-lemail');if(le&&!le.value)le.value=email;return}
     return acErr(acMsg(r))}
   if(id==='acin'){const email=$('ac-lemail').value.trim().toLowerCase();if(!EMRE.test(email))return acErr(t('اكتب بريداً صحيحاً.','Enter a valid email.'));AC.email=email;
     if(!LIVE){AC.pending={name:t('متدرب تجريبي','Demo trainee'),cc:'+249',phone:'912345678',email,subscribed:true};AC.v='code';AC.until=Date.now()+45e3;AC.msg='';return acDraw()}
@@ -2973,9 +2976,14 @@ async function acSubmit(id,btn){btn.disabled=true;try{
   if(id==='accode'){const code=$('ac-code').value.replace(/\D/g,'');if(code.length!==6)return acErr(t('الرمز من 6 أرقام.','The code has 6 digits.'));
     if(!LIVE){ME={...AC.pending,created_at:new Date().toISOString(),data:{}};try{sessionStorage.setItem('ctcb-demo-me',JSON.stringify(ME))}catch(e){}acDemo()}
     else{const r=await acApi('verify',{method:'POST',json:{email:AC.email,code}});if(!r.ok)return acErr(acMsg(r));MTOK=r.token;try{localStorage.setItem('ctcb-mtok',MTOK)}catch(e){}await acLoad()}
-    acNav();acPrefill();$('acdlg').close();AC.v='in';go('#account')}
+    acNav();acPrefill();$('acdlg').close();AC.v='in';
+    // جاء من «سجّل الآن» في كورس مسجل: يُبلَّغ المركز بالتسجيل، ويعود الشخص إلى صفحة الكورس
+    const nx=AC.next;AC.next=null;
+    if(nx){if(nx.reg&&LIVE&&ME){const fd=new FormData(),ph=((ME.cc||'')+' '+(ME.phone||'')).trim();fd.append('name',ME.name||'');fd.append('phone',ph);fd.append('email',ME.email||'');fd.append('subject','طلب تسجيل في كورس مسجل');fd.append('course',nx.id);fd.append('message',['طلب تسجيل في كورس مسجل - مركز الربى','الكورس: '+nx.t,'الاسم: '+(ME.name||''),'الهاتف: '+ph,'البريد: '+(ME.email||''),'(أنشأ حسابه أو دخل من زر «سجّل الآن» في صفحة الكورس)'].join('\n'));api('send',{method:'POST',body:fd}).catch(()=>{})}
+      go('#course-'+nx.id);if(nx.reg)siteToast(t('مرحباً بك! سيصلك كود الدخول إلى الكورس على بريدك، فأدخله هنا لفتح الكورس.','Welcome! Your course access code will be emailed to you; enter it here to open the course.'));return}
+    go('#account')}
 }finally{btn.disabled=false}}
-$('acb').addEventListener('click',()=>acOpen());
+$('acb').addEventListener('click',()=>{AC.next=null;acOpen()});
 $('acdlg').addEventListener('click',e=>{const v=e.target.closest('[data-acv]');if(v){AC.v=v.dataset.acv;AC.msg='';acDraw();return}
   if(e.target.closest('[data-acx]')||e.target===$('acdlg'))$('acdlg').close();
   if(e.target.id==='acresend'){(async()=>{if(LIVE){const r=await acApi('code',{method:'POST',json:{email:AC.email,lang}});if(!r.ok){acErr(acMsg(r));return}}AC.until=Date.now()+45e3;acTick();acErr(`<span class="acok">${t('أرسلنا رمزاً جديداً.','A new code was sent.')}</span>`)})()}});
@@ -3110,7 +3118,7 @@ document.addEventListener('submit',async e=>{
 // تحديث الحساب عند العودة إلى الصفحة (مثلاً بعد أن يؤكد المركز الحجز)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIVE&&MTOK&&(/^#account/.test(curHash)||/^#course-/.test(curHash))&&Date.now()-ACT>15000)acLoad()});
 document.addEventListener('click',async e=>{
-  const o=e.target.closest('[data-acopen]');if(o){acOpen(o.dataset.acopen);return}
+  const o=e.target.closest('[data-acopen]');if(o){const mc=/^#course-([a-z0-9-]+)$/.exec(curHash||'');AC.next=mc&&o.closest('.lockbox')?{id:mc[1],t:''}:null;acOpen(o.dataset.acopen);return}
   if(e.target.closest('#acedb')){$('acedit').hidden=!$('acedit').hidden;return}
   if(e.target.closest('#actrsw')){const b=e.target.closest('#actrsw');b.disabled=true;(async()=>{try{const r=await fetch('/api/trainer/switch',{method:'POST',headers:{authorization:'Bearer '+MTOK}});const j=await r.json().catch(()=>({}));if(!r.ok||!j.token)throw 0;try{localStorage.setItem('ctcb-ttok',j.token)}catch(x){}location.href='/trainer-portal/'}catch(x){b.disabled=false;alert(t('تعذّر التبديل إلى بوابة المدرب. حاول مجدداً.','Could not switch to the trainer portal.'))}})();return}
   if(e.target.closest('#aclogout')){MTOK='';ME=null;LIBO=[];CTQ=null;SCHW=null;MREQ=[];MCERT=[];MLMS=[];MFB=[];MRATE={courses:[],trainers:[]};MRTS=[];CRS.forEach(c=>{c.L=null;c.Lat=0;c.Q=null;c.R=null});try{localStorage.removeItem('ctcb-mtok');sessionStorage.removeItem('ctcb-demo-me')}catch(x){}acNav();go('#top');return}
