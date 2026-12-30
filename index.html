@@ -872,7 +872,8 @@ html.en .sv>div::after{content:"→"}
 .crc .lk{position:absolute;inset-inline-start:10px;bottom:10px;display:inline-flex;align-items:center;gap:5px;background:#16362de6;color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
 .crc .demo{position:absolute;top:10px;inset-inline-end:10px;font-size:11px;padding:2px 8px;border-radius:999px;background:#f5ad48;color:#16362d;font-weight:700}
 .crc .cb{padding:12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}.crc h3{font-size:16px;margin:0}.crc .m{font-size:13px;color:var(--mut)}
-.crp .crro{border:1px solid var(--line,#e5e2d8);border-radius:12px;background:#f4f1ea;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#pmbody .crrf{display:grid;gap:10px;padding:18px 26px 24px;max-width:640px;margin:0 auto;box-sizing:border-box}#pmbody .crrf .btn{justify-self:start}.crrf label{display:grid;gap:4px}.crrf label>span{font-weight:600;font-size:14px}.crrf input,.crrf textarea{font:inherit;padding:10px 12px;border:1px solid var(--line,#e5e2d8);border-radius:10px;width:100%;box-sizing:border-box}
+.crro{border:1px solid var(--line,#e5e2d8);border-radius:12px;background:#f4f1ea;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .crro-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line,#e5e2d8);position:sticky;top:0;z-index:2;font-size:14px}.crro-sp{flex:1}
 .crro-b{font:inherit;font-size:14px;min-width:36px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line,#e5e2d8);background:#fff;color:var(--ink);cursor:pointer}.crro-b:hover{background:#f4f1ea}
 .crro-pages{direction:ltr;height:min(78vh,760px);overflow:auto;padding:10px;margin:0 auto;box-sizing:border-box;max-width:none}.crro:fullscreen .crro-pages{height:calc(100vh - 50px)}
@@ -2185,11 +2186,30 @@ function openSV(i){
   dl.scrollTop=0;
 }
 let REGC='';
+/* التسجيل المباشر في كورس مسجل: نافذة خاصة بالكورس لا تتأثر بإغلاق نموذج التسجيل العام */
+function crRegOpen(c){const ti=t(...(c.info.t||[c.id,c.id])),m=ME||{};
+  $('pmbody').innerHTML=`<div class="pmh" style="--c:#f5ad48"><div><span class="tag">${t('التسجيل في كورس مسجل','Register for a recorded course','报名录播课程')}</span><h2 id="pmtitle" style="margin:4px 0 0;font-size:20px">${esc(ti)}</h2></div><button class="pmx" type="button" data-close aria-label="${t('إغلاق','Close')}">×</button></div>
+  <form id="crrf" class="crrf" novalidate><p class="note" style="margin:0 0 4px">${t('سجّل بياناتك، وسيصلك كود الدخول إلى الكورس على بريدك بعد مراجعة الطلب.','Enter your details. Your course access code will be emailed to you once the request is reviewed.')}</p>
+  <label><span>${t('الاسم الكامل','Full name')} *</span><input name="name" required maxlength="120" value="${esc(m.name||'')}" autocomplete="name"></label>
+  <label><span>${t('رقم الهاتف / واتساب','Phone / WhatsApp')} *</span><input name="phone" required maxlength="40" dir="ltr" inputmode="tel" value="${esc(((m.cc||'')+' '+(m.phone||'')).trim())}" autocomplete="tel"></label>
+  <label><span>${t('البريد الإلكتروني','Email')} *</span><input name="email" type="email" required maxlength="160" dir="ltr" value="${esc(m.email||'')}" autocomplete="email"><small class="note">${t('استخدم البريد الذي ستنشئ به حسابك في الموقع، فالكورس يُفتح من حسابك.','Use the email of your site account, since the course opens from your account.')}</small></label>
+  <label><span>${t('ملاحظة (اختياري)','Note (optional)')}</span><textarea name="note" rows="2" maxlength="600"></textarea></label>
+  <input name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+  <p class="err" id="crre"></p><button class="btn" type="submit">${t('إرسال طلب التسجيل','Send registration request')}</button></form>`;
+  const dl=$('pm');try{if(!dl.open)dl.showModal()}catch(e){dl.setAttribute('open','')}
+  const F=$('crrf');F.onsubmit=ev=>{ev.preventDefault();const v=k=>(F.elements[k].value||'').trim(),er=$('crre');
+    if(!v('name')||!v('phone')||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email'))){er.textContent=t('أكمل الحقول المطلوبة بشكل صحيح.','Please complete the required fields correctly.');return}
+    const msg=[t('طلب تسجيل في كورس مسجل - مركز الربى','Recorded course registration - Al-Ruba Center'),t('الكورس: ','Course: ')+ti,t('الاسم: ','Name: ')+v('name'),t('الهاتف: ','Phone: ')+v('phone'),t('البريد: ','Email: ')+v('email'),v('note')?t('ملاحظة: ','Note: ')+v('note'):''].filter(Boolean).join('\n');
+    const fd=new FormData();fd.append('name',v('name'));fd.append('phone',v('phone'));fd.append('email',v('email'));fd.append('message',msg);fd.append('subject','طلب تسجيل في كورس مسجل');fd.append('course',c.id);fd.append('website',F.elements.website.value);
+    const sb=F.querySelector('[type=submit]');sb.disabled=true;sb.textContent=t('جارٍ الإرسال…','Sending…');
+    api('send',{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).then(j=>{if(!(j&&j.ok))throw 0;trk('register');
+      F.outerHTML=`<div class="crrf" style="text-align:center"><h3>✓ ${t('تم إرسال طلب تسجيلك','Your registration request has been sent')}</h3><p class="note">${t('سيراجع فريق المركز طلبك، ويصلك كود الدخول على بريدك ','The center team will review it and email your access code to ')}<b dir="ltr">${esc(v('email'))}</b>.</p><button class="btn ghost" type="button" data-close>${t('إغلاق','Close')}</button></div>`})
+      .catch(()=>{sb.disabled=false;sb.textContent=t('إرسال طلب التسجيل','Send registration request');$('crre').innerHTML=t('تعذّر الإرسال، حاول مجدداً أو راسلنا على ','Could not send. Try again or email ')+`<a href="mailto:${MAIL}">${MAIL}</a>`})}}
 function selects(){
   const keep=$('f-prog').value;
   $('f-prog').innerHTML=`<option value="">${t('اختر البرنامج','Choose a program')}</option>`+Object.entries(C).map(([k,c])=>`<optgroup label="${esc(t(c[0],c[1]))}">`+P.map((p,i)=>p[0]===k&&vis(i)?`<option value="${i}">${esc(t(p[3],p[4]))}</option>`:'').join('')+'</optgroup>').join('')+`<option value="custom">${t('برنامج مخصص لجهتنا','A custom program for our organisation')}</option>`;
   /* الكورسات المسجلة في نموذج التسجيل: «ضمن البرامج العامة» تظهر دائماً، و«خاص بالكورس» تظهر فقط لمن جاء من زر «سجّل الآن» في صفحة الكورس */
-  {const cs=(typeof CRS!=='undefined'?CRS:[]).filter(c=>!c.demo&&c.info&&(c.info.reg==='general'||(c.info.reg!=='off'&&REGC===c.id)));if(cs.length)$('f-prog').insertAdjacentHTML('beforeend',`<optgroup label="${esc(t('الكورسات المسجلة','Recorded courses','录播课程'))}">`+cs.map(c=>`<option value="c:${esc(c.id)}">${esc(t(...(c.info.t||[c.id,c.id])))}</option>`).join('')+'</optgroup>')}
+  {const cs=(typeof CRS!=='undefined'?CRS:[]).filter(c=>!c.demo&&c.info&&(c.info.reg==='general'));if(cs.length)$('f-prog').insertAdjacentHTML('beforeend',`<optgroup label="${esc(t('الكورسات المسجلة','Recorded courses','录播课程'))}">`+cs.map(c=>`<option value="c:${esc(c.id)}">${esc(t(...(c.info.t||[c.id,c.id])))}</option>`).join('')+'</optgroup>')}
   $('f-prog').value=keep;
   const lk=$('lvl').value;
   $('lvl').innerHTML=`<option value="">${t('كل المستويات','All levels')}</option>`+Object.entries(LV).map(([k,v])=>`<option value="${k}">${t(...v)}</option>`).join('');$('lvl').value=lk;
@@ -2216,7 +2236,7 @@ document.addEventListener('click',e=>{
   const ln=e.target.closest('a[href^="#"]');
   if(ln&&!e.target.closest('[data-close]')&&!ln.hasAttribute('data-reg')&&!ln.hasAttribute('data-regc')&&!ln.hasAttribute('data-pd')){const h=ln.getAttribute('href');if(h.length>1){e.preventDefault();$('links').classList.remove('open');go(h);return}}
   const s=e.target.closest('.cat');if(s){cat=s.dataset.c;cats();progs();setLoc(cat==='all'?'#programs':'#programs-c-'+cat);return}
-  const rc=e.target.closest('[data-regc]');if(rc){e.preventDefault();REGC=rc.dataset.regc;try{selects()}catch(x){}$('f-prog').value='c:'+REGC;$('done').hidden=true;$('rform').hidden=false;go('#register');setTimeout(()=>$('f-name').focus({preventScroll:true}),300);return}
+  const rc=e.target.closest('[data-regc]');if(rc){e.preventDefault();const cc=CRS.find(x=>x.id===rc.dataset.regc);if(cc&&cc.info&&cc.info.reg!=='general'){crRegOpen(cc);return}REGC=rc.dataset.regc;try{selects()}catch(x){}$('f-prog').value='c:'+REGC;$('done').hidden=true;$('rform').hidden=false;go('#register');setTimeout(()=>$('f-name').focus({preventScroll:true}),300);return}
   const r=e.target.closest('[data-reg]');if(r){{const dl=$('pm');if(dl.open){try{dl.close()}catch(x){dl.removeAttribute('open')}}}$('f-prog').value=r.dataset.reg;$('done').hidden=true;$('rform').hidden=false;if(document.body.classList.contains('pg')||document.body.dataset.v!=='register'){go('#register')}else $('register').scrollIntoView();$('f-name').focus({preventScroll:true});return}
   const sq=e.target.closest('[data-svreq]');if(sq){const v=SV[sq.dataset.svreq];try{$('pm').close()}catch(x){}$('f-prog').value='custom';$('f-type').value='o';ftype();$('f-note').value=t('طلب خدمة: ','Service request: ')+t(...v.t);$('done').hidden=true;$('rform').hidden=false;go('#register');return}
   const svc=e.target.closest('[data-sv]');if(svc){openSV(svc.dataset.sv);return}
