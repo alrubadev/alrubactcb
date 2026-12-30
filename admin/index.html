@@ -792,6 +792,7 @@ V.courses=async()=>{let {items}=await api('courses');
       <p class="note" style="margin:0">ملف الكورس (JSON) يحوي اسم الكورس ووصفه ومحاضراته وأسئلة كل محاضرة والاختبار النهائي. ثم اختر ملفات PDF للمحاضرات دفعة واحدة، فيُطابق كل ملف بمحاضرته من رقمه في بداية اسمه (01، 02 …) ويُرفع مرفقاً لها.</p>
       <label class="f w"><b>1) ملف الكورس (JSON)</b><input type="file" id="impj" accept="application/json,.json"></label>
       <label class="f w"><b>2) ملفات PDF للمحاضرات (اختياري، يمكن اختيارها كلها معاً)</b><input type="file" id="impf" accept="application/pdf" multiple></label>
+      <label class="f w"><b>3) صورة غلاف الكورس (اختياري)</b><input type="file" id="impimg" accept="image/*"></label>
       <div id="impv" class="note"></div><div><button class="btn" id="impgo" disabled>استيراد</button></div></div>`;
     d.querySelector('[data-x]').onclick=()=>d.close();let P=null;
     const num=n=>{const m=/(?:^|[^0-9])(\d{1,2})(?=[^0-9])/.exec(' '+n);return m?+m[1]:0};
@@ -803,7 +804,8 @@ V.courses=async()=>{let {items}=await api('courses');
     $('impf').onchange=show;
     $('impgo').onclick=async()=>{const b=$('impgo');if(items.some(c=>c.id===P.id)&&!confirm('استبدال الكورس الموجود بنفس الرابط؟'))return;b.disabled=true;
       try{const fs=[...$('impf').files],L=P.lessons.map(l=>({...l}));
-        for(let k=0;k<L.length;k++){const f=fs.find(x=>num(x.name)===k+1);if(!f)continue;if(f.size>50*1024*1024)throw new Error('الملف أكبر من 50 ميجابايت: '+f.name);b.textContent=`رفع ${k+1}/${L.length}…`;L[k].att=await uploadFile(f,'courses')}
+        for(let k=0;k<L.length;k++){const f=fs.find(x=>num(x.name)===k+1);if(!f)continue;if(f.size>50*1024*1024)throw new Error('الملف أكبر من 50 ميجابايت: '+f.name);b.textContent=`رفع ${k+1}/${L.length}…`;const u=await uploadFile(f,'courses');if(L[k].kind==='file'&&!L[k].url)L[k].url=u;else L[k].att=u}
+        const cv=$('impimg')&&$('impimg').files[0];if(cv){b.textContent='رفع صورة الكورس…';P.info={...P.info,img:await uploadFile(cv,'courses')}}
         b.textContent='حفظ الكورس…';const id=slugify(P.id||'')||('course-'+Date.now().toString(36));
         await api('courses',{method:'PUT',json:{id,old:items.some(c=>c.id===id)?id:undefined,info:P.info,lessons:L,published:!!P.published,sort:+P.sort||0,exam:P.exam||{}}});
         items=(await api('courses')).items;draw();d.close();toast('تم استيراد الكورس ✓ راجعه ثم انشره من زر العين')}catch(err){toast('تعذّر الاستيراد: '+err.message,1);b.disabled=false;b.textContent='استيراد'}}
@@ -825,10 +827,11 @@ function qzBlock(q,i){q={id:q.id||qRid(),type:q.type||'mc',t:q.t||['',''],o:q.o|
   if(q.type==='tf')q.o=[['صح','True'],['خطأ','False']];const nm='q'+qRid();
   return `<div class="qz" data-id="${esc(q.id)}" data-type="${q.type}"><div class="qzh"><b class="note">س${i+1}</b><select data-qt>${Object.entries(QT).map(([k,l])=>`<option value="${k}"${k===q.type?' selected':''}>${l}</option>`).join('')}</select><span style="flex:1"></span><button type="button" class="btn sm gh" data-qup title="أعلى">↑</button><button type="button" class="btn sm gh" data-qdn title="أسفل">↓</button><button type="button" class="btn sm red" data-qdel title="حذف السؤال">✕</button></div>
   <div class="pair"><input data-qa placeholder="نص السؤال بالعربية" value="${esc(q.t[0])}"><input data-qe dir="ltr" placeholder="Question in English (optional)" value="${esc(q.t[1]===q.t[0]?'':q.t[1])}"></div>
-  <div class="qopts">${q.o.map((_,j)=>qzOpt(q,j,nm)).join('')}</div>${q.type==='tf'?'':'<button type="button" class="btn sm gh" data-oadd style="margin-top:4px">+ خيار</button>'}<small class="note" style="display:block;margin-top:4px">حدّد الإجابة الصحيحة بالدائرة${q.type==='ms'?' (يمكن أكثر من إجابة)':''}.</small></div>`}
+  <div class="qopts">${q.o.map((_,j)=>qzOpt(q,j,nm)).join('')}</div>${q.type==='tf'?'':'<button type="button" class="btn sm gh" data-oadd style="margin-top:4px">+ خيار</button>'}<small class="note" style="display:block;margin-top:4px">حدّد الإجابة الصحيحة بالدائرة${q.type==='ms'?' (يمكن أكثر من إجابة)':''}.</small><input data-qx placeholder="تفسير الإجابة (اختياري): يظهر للمتدرب بعد نجاحه أو استنفاد محاولاته" value="${esc((q.x&&q.x[0])||'')}" style="margin-top:6px;width:100%"></div>`}
 function qzRead(box){return [...box.querySelectorAll(':scope > .qz')].map(z=>{const type=z.dataset.type,qa=z.querySelector('[data-qa]').value.trim(),qe=z.querySelector('[data-qe]').value.trim();
   const rows=[...z.querySelectorAll('.qo')];const o=[],a=[];rows.forEach(r=>{const oa=r.querySelector('[data-oa]').value.trim(),oe=r.querySelector('[data-oe]').value.trim();if(!oa&&!oe)return;if(r.querySelector('[data-ok]').checked)a.push(o.length);o.push([oa||oe,oe||oa])});
-  return {id:z.dataset.id,type,t:[qa||qe,qe||qa],o,a:type==='ms'?a:(a.length?a[0]:-1)}})}
+  const qx=(z.querySelector('[data-qx]')||{}).value;const xx=(qx||'').trim();
+  return {id:z.dataset.id,type,t:[qa||qe,qe||qa],o,a:type==='ms'?a:(a.length?a[0]:-1),...(xx?{x:[xx,xx]}:{})}})}
 const qzValid=q=>q.t[0]&&q.o.length>=2&&(q.type==='ms'?q.a.length>0:q.a>=0);
 // لصق أسئلة من نص: سؤال في سطر ثم خياراته، وعلامة * بجانب الإجابة الصحيحة، وسطر فارغ بين الأسئلة
 function qzParse(txt){return txt.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.split('\n').map(x=>x.trim()).filter(Boolean)).filter(b=>b.length>=2).map(b=>{

@@ -122,7 +122,10 @@ export async function onRequest({ request, env, params }) {
       if (key === 'F') P.F = ns; else P.L[key] = ns;
       delete P.pend[key];
       await save(env, enr, { progress: P }); await finish(env, c, enr);
-      return json({ ok: true, score, passed, right, total: pend.ids.length, pass, res, left: maxT ? Math.max(0, maxT - ns.n) : null, course: view(c, enr) });
+      const lft = maxT ? Math.max(0, maxT - ns.n) : null;
+      // التفسيرات تُعرض بعد النجاح أو بعد استنفاد المحاولات فقط، حتى لا تكشف الإجابات قبل إعادة المحاولة
+      const exp = passed || lft === 0 ? Object.fromEntries(pend.ids.map((id) => { const qq = bank.find((x) => x.id === id); return [id, qq && qq.x ? qq.x : null]; }).filter((e) => e[1])) : null;
+      return json({ ok: true, score, passed, right, total: pend.ids.length, pass, res, ...(exp ? { exp } : {}), left: lft, course: view(c, enr) });
     }
 
     // كورساتي المسجلة (للحساب)

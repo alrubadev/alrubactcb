@@ -16,7 +16,8 @@ export function cleanQ(q) {
   if (type === 'ms') { a = [...new Set((Array.isArray(q.a) ? q.a : [q.a]).map((x) => parseInt(x, 10)).filter((x) => x >= 0 && x < o.length))].sort(); if (!a.length) return null; }
   else { a = parseInt(q.a, 10); if (!(a >= 0 && a < o.length)) return null; }
   const id = /^[a-z0-9]{4,12}$/.test(q.id || '') ? q.id : rid(6);
-  return { id, type, t, o, a };
+  const x = pair(q.x, 600);
+  return { id, type, t, o, a, ...(x[0] ? { x } : {}) };
 }
 export const cleanQs = (L) => (Array.isArray(L) ? L : []).slice(0, 200).map(cleanQ).filter(Boolean);
 const num = (v, d, lo, hi) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
