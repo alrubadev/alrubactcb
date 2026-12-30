@@ -13,13 +13,16 @@ async function save(env, enr, up) {
 // الكورس كما يراه المتدرب: روابط الدروس المفتوحة فقط، وبلا أي إجابات
 const isPdfUrl = (u) => /\.pdf($|\?)/i.test(u || '');
 // «بعد الفيديو» تنطبق فقط على درس له فيديو فعلي؛ الدرس الذي محتواه PDF وحده يبقى ملفه متاحاً
+// ملف «للقراءة فقط»: لا يُرسل رابطه للمتدرب، بل يُعرض داخل الموقع عبر /api/lms/pdf بعد التحقق من التحاقه
+const roSrc = (l) => (l.kind === 'file' || isPdfUrl(l.url) ? l.url || '' : l.att || '');
 const pdfAfter = (c, l) => (c.info && c.info.pdf) === 'after' && !!l.url && l.kind !== 'file' && !isPdfUrl(l.url);
 function view(c, enr) {
   const st = state(c, enr);
   return {
     id: c.id, cfg: { on: c.cfg.on, n: c.cfg.n, pass: c.cfg.pass, tries: c.cfg.tries, fpass: c.cfg.fpass, ftries: c.cfg.ftries, cert: c.cfg.cert },
     // ملف PDF المرافق: متاح دائماً، أو (إن اختارت الإدارة ذلك) لا يُرسل إلا بعد أن يؤكد المتدرب مشاهدة فيديو المحاضرة
-    lessons: c.lessons.map((l, k) => { const s = st.les[k]; const hold = !s.locked && !!l.att && pdfAfter(c, l) && !s.viewed && !s.done; return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...(s.locked ? {} : { url: l.url || '', ...(l.att && !hold ? { att: l.att } : {}) }), ...(hold ? { pdfHold: true } : {}), ...s }; }),
+    lessons: c.lessons.map((l, k) => { const s = st.les[k]; const hold = !s.locked && !!l.att && pdfAfter(c, l) && !s.viewed && !s.done; const ro = !!l.ro && !!roSrc(l), rv = l.kind === 'file' || isPdfUrl(l.url);
+      return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...(s.locked ? {} : { url: ro && rv ? '' : l.url || '', ...(l.att && !hold && !(ro && !rv) ? { att: l.att } : {}) }), ...(ro && !s.locked && !hold ? { ro: rv ? 'url' : 'att' } : {}), ...(hold ? { pdfHold: true } : {}), ...s }; }),
     fin: st.fin, complete: st.complete, pct: st.pct, status: enr.status, cert: enr.cert_code || null, enrolled: enr.created_at,
   };
 }
@@ -45,6 +48,26 @@ export async function onRequest({ request, env, params }) {
     const [m] = (await db(env, `ctcb_members?id=eq.${sess.id}&select=id,email,name,data`)) || [];
     if (!m || m.email !== sess.e) return json({ ok: false, error: 'auth' }, 401);
     const em = m.email.toLowerCase();
+
+    // عرض ملف «للقراءة فقط» داخل الموقع: يُجلب من التخزين في الخادم ويُرسل للمتدرب الملتحق فقط، بلا رابط مباشر
+    if (route === 'pdf' && method === 'GET') {
+      if (!okId(q('id'))) return json({ ok: false, error: 'invalid' }, 400);
+      const c = await loadCourse(env, q('id')); if (!c) return json({ ok: false, error: 'course' }, 404);
+      const enr = await getEnroll(env, em, c.id); if (!enr) return json({ ok: false, error: 'enroll' }, 403);
+      const k = c.lessons.findIndex((l) => l.id === q('lesson')); if (k < 0) return json({ ok: false, error: 'lesson' }, 404);
+      const l = c.lessons[k], s = state(c, enr).les[k];
+      if (s.locked) return json({ ok: false, error: 'locked' }, 403);
+      if (!l.ro) return json({ ok: false, error: 'lesson' }, 404);
+      const rv = l.kind === 'file' || isPdfUrl(l.url);
+      if (!rv && pdfAfter(c, l) && !s.viewed && !s.done) return json({ ok: false, error: 'locked' }, 403);
+      const src = roSrc(l);
+      // حماية من جلب عناوين خارجية: تخزين Supabase الخاص بالمشروع أو نطاق الموقع فقط
+      const base = String(env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+      if (!/^https:\/\//.test(src) || !((base && src.startsWith(base + '/storage/v1/object/')) || src.startsWith(u.origin + '/'))) return json({ ok: false, error: 'file' }, 404);
+      const r = await fetch(src);
+      if (!r.ok) return json({ ok: false, error: 'file' }, 404);
+      return new Response(r.body, { headers: { 'content-type': 'application/pdf', 'content-disposition': 'inline', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } });
+    }
 
     // حالة الكورس للمتدرب (أو «غير ملتحق»)
     if (route === 'course' && method === 'GET') {
