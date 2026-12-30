@@ -3,7 +3,7 @@ import { json, db, upload, authAdmin, clean, sendMail, sendBatch, hmac, certMeta
 import { plan as remPlan, run as remRun } from '../../_remind.js';
 import { cleanQs, cleanExam, lessonId, loadCourse, state, issueCert } from '../../_lms.js';
 import { ordersAdmin, contestsAdmin } from '../../_p3.js';
-import { uploadPrivate } from '../../_lib.js';
+import { uploadPrivate, signedUrl, removePrivate } from '../../_lib.js';
 import { list as bkList, make as bkMake, weekly as bkWeekly, fetchOne as bkOne } from '../../_backup.js';
 import { statsRoutes, hourly } from '../../_p4.js';
 import { trainerAdmin } from '../../_trainer.js';
@@ -17,7 +17,7 @@ const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
 const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'], LIVE: ['content'], WAREM: ['requests'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], cvs: ['members'], reqfile: ['requests'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -91,6 +91,21 @@ async function handle(ctx, admin, route, body) {
       }
       if (m === 'DELETE' && KEYS.includes(q('key')) && !can(admin, keyPerm(q('key')))) return json({ ok: false, error: 'forbidden' }, 403);
       if (m === 'DELETE' && KEYS.includes(q('key'))) { await db(env, `ctcb_content?key=eq.${q('key')}`, { method: 'DELETE' }); return json({ ok: true }); }
+    }
+
+    // مرفقات الطلبات الخاصة (الشهادة وإثبات الهوية): رابط مؤقت للعرض، أو حذفها نهائياً
+    if (route === 'reqfile') {
+      const id = q('id'); if (!uuid(id)) return json({ ok: false, error: 'id' }, 400);
+      const [r] = (await db(env, `ctcb_requests?id=eq.${id}&select=id,files,log`)) || [];
+      if (!r) return json({ ok: false, error: 'not found' }, 404);
+      const F = Array.isArray(r.files) ? r.files : [];
+      if (m === 'GET') { const x = F[parseInt(q('i'), 10)]; if (!x || !x.priv || !x.path) return json({ ok: false, error: 'not found' }, 404); const url = await signedUrl(env, x.path, 900); return url ? json({ ok: true, url }) : json({ ok: false, error: 'store' }, 500); }
+      if (m === 'DELETE') {
+        const P = F.filter((x) => x.priv && x.path); await removePrivate(env, P.map((x) => x.path));
+        const at = new Date().toISOString();
+        await db(env, `ctcb_requests?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ files: F.map((x) => (x.priv ? { name: x.name, kind: x.kind, at: x.at, removed: at } : x)), log: [...(Array.isArray(r.log) ? r.log : []), { at, by: admin.email, act: 'note', msg: `حُذفت المرفقات الخاصة (${P.length})` }] }) });
+        return json({ ok: true, removed: P.length });
+      }
     }
 
     if (route === 'requests' || route === 'reviews') {
@@ -232,6 +247,42 @@ async function handle(ctx, admin, route, body) {
       if (m === 'DELETE' && uuid(q('id'))) { await db(env, `ctcb_ratings?id=eq.${q('id')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
 
+    // الكوادر والسير الذاتية: الأصلية التي رفعها العضو + النسخة المحدثة وفق ATS
+    if (route === 'cvs') {
+      if (m === 'GET' && !q('id')) {
+        const rows = (await db(env, 'ctcb_members?select=id,email,name,cc,phone,data,created_at&order=created_at.desc&limit=10000')) || [];
+        return json({ ok: true, items: rows.filter((r) => r.data && r.data.cv).map((r) => { const cv = r.data.cv; return { id: r.id, name: r.name, email: r.email, phone: r.phone ? `${r.cc || ''}${r.phone}` : '', orig: cv.orig ? { name: cv.orig.name, at: cv.orig.at, size: cv.orig.size } : null, ats: cv.ats ? { pub: !!cv.ats.pub, at: cv.ats.at || null, by: cv.ats.by || '' } : null }; }) });
+      }
+      if (m === 'GET' && uuid(q('id'))) {
+        const [r] = (await db(env, `ctcb_members?id=eq.${q('id')}&select=id,email,name,cc,phone,data`)) || [];
+        if (!r) return json({ ok: false, error: 'not found' }, 404);
+        const cv = (r.data && r.data.cv) || {};
+        const url = cv.orig ? await signedUrl(env, cv.orig.path, 1800).catch(() => null) : null;
+        return json({ ok: true, member: { id: r.id, name: r.name, email: r.email, phone: r.phone ? `${r.cc || ''}${r.phone}` : '' }, orig: cv.orig ? { name: cv.orig.name, at: cv.orig.at, size: cv.orig.size, url } : null, ats: cv.ats || null });
+      }
+      if (m === 'PUT') {
+        const b = await body(); if (!uuid(b.id) || !b.ats || typeof b.ats !== 'object') return json({ ok: false, error: 'invalid' }, 400);
+        const [r] = (await db(env, `ctcb_members?id=eq.${b.id}&select=id,email,name,data`)) || [];
+        if (!r) return json({ ok: false, error: 'not found' }, 404);
+        const data = r.data || {}, cv = data.cv || {};
+        const x = b.ats, T = (v, n) => clean(v, n || 200), L = (v, n, k) => (Array.isArray(v) ? v : []).slice(0, n).map(k).filter((o) => Object.values(o).some((y) => (Array.isArray(y) ? y.length : y)));
+        const lines = (v, n) => String(v || '').split(/\n+/).map((y) => clean(y, 400)).filter(Boolean).slice(0, n || 30).join('\n');
+        const ats = { lang: x.lang === 'en' ? 'en' : 'ar', name: T(x.name, 120), title: T(x.title, 160), phone: T(x.phone, 40), email: T(x.email, 160), city: T(x.city, 120), links: lines(x.links, 5), summary: String(x.summary || '').slice(0, 1500).replace(/<[^>]*>/g, '').trim(),
+          exp: L(x.exp, 15, (e) => ({ role: T(e.role), org: T(e.org), place: T(e.place, 120), from: T(e.from, 30), to: T(e.to, 30), pts: lines(e.pts, 12) })),
+          edu: L(x.edu, 8, (e) => ({ deg: T(e.deg), org: T(e.org), place: T(e.place, 120), from: T(e.from, 30), to: T(e.to, 30), note: lines(e.note, 6) })),
+          skills: lines(x.skills, 40), certs: L(x.certs, 30, (e) => ({ t: T(e.t), org: T(e.org, 160), date: T(e.date, 30) })), langs: L(x.langs, 8, (e) => ({ l: T(e.l, 60), lv: T(e.lv, 60) })), extra: lines(x.extra, 12),
+          pub: !!b.pub, at: new Date().toISOString(), by: admin.name || admin.email || '' };
+        if (!ats.name) return json({ ok: false, error: 'name' }, 400);
+        if (ats.pub && !cv.orig) return json({ ok: false, error: 'orig' }, 409);
+        const firstPub = ats.pub && !(cv.ats && cv.ats.pub);
+        cv.ats = ats;
+        await db(env, `ctcb_members?id=eq.${r.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: { ...data, cv } }) });
+        if (ats.pub && b.notify !== false) { try { const o = new URL(request.url).origin;
+          await sendMail(env, { to: r.email, subject: firstPub ? 'سيرتك الذاتية المحدثة جاهزة · مركز الربى' : 'تم تحديث سيرتك الذاتية · مركز الربى', text: `مرحباً ${r.name}،\n\n${firstPub ? 'جهّز فريق مركز الربى نسخة محدثة من سيرتك الذاتية متوافقة مع أنظمة تتبع المتقدمين (ATS).' : 'حدّث فريق مركز الربى سيرتك الذاتية المتوافقة مع أنظمة ATS.'}\nيمكنك معاينتها وتنزيلها بصيغة PDF أو Word من حسابك:\n${o}/#account\n\nبالتوفيق،\nمركز الربى للتدريب وبناء القدرات` }); } catch (e) {} }
+        return json({ ok: true });
+      }
+    }
+
     if (route === 'members') {
       if (m === 'GET') return json({ ok: true, items: await db(env, 'ctcb_members?select=id,email,name,cc,phone,subscribed,verified,data,created_at,last_login&order=created_at.desc&limit=10000') });
       if (m === 'PATCH') {
@@ -240,7 +291,8 @@ async function handle(ctx, admin, route, body) {
         if (b.subscribed !== undefined) up.subscribed = !!b.subscribed;
         if (b.data && typeof b.data === 'object') {
           const lst = (a) => (Array.isArray(a) ? a : []).slice(0, 200).map((x) => ({ t: clean(x.t, 200), date: clean(x.date, 20), note: clean(x.note, 300) })).filter((x) => x.t);
-          up.data = { done: lst(b.data.done), booked: lst(b.data.booked), note: clean(b.data.note, 1000) };
+          const [cur] = (await db(env, `ctcb_members?id=eq.${b.id}&select=data`)) || [];
+          up.data = { ...((cur && cur.data) || {}), done: lst(b.data.done), booked: lst(b.data.booked), note: clean(b.data.note, 1000) };
         }
         if (b.name !== undefined) up.name = clean(b.name, 120);
         await db(env, `ctcb_members?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(up) });

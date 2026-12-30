@@ -1,6 +1,6 @@
 // حسابات زوار الموقع: إنشاء حساب بالاسم والهاتف والبريد، والدخول برمز يصل إلى البريد (بلا كلمة مرور)
 // هذه الحسابات لمتابعة الأخبار والملف التدريبي فقط، وهي منفصلة عن التسجيل في الدورات وعن دخول لوحة التحكم
-import { json, db, clean, sendMail, hmac, signToken, readToken, page, upload } from '../../_lib.js';
+import { json, db, clean, sendMail, hmac, signToken, readToken, page, upload, uploadPrivate, signedUrl } from '../../_lib.js';
 import { eligibility, isReg, loadCourse, state } from '../../_lms.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -28,7 +28,9 @@ async function sendCode(env, m, lang) {
   return (await sendMail(env, { to: m.email, subject: ar ? `رمز الدخول: ${code} · مركز الربى` : `Sign-in code: ${code} · Al-Ruba Center`, text, html })) ? 'ok' : 'mail';
 }
 
-const pub = (m) => ({ name: m.name, email: m.email, cc: m.cc || '', phone: m.phone || '', subscribed: !!m.subscribed, created_at: m.created_at, data: m.data || {} });
+const pub = (m) => { const { cv, ...data } = m.data || {}; return { name: m.name, email: m.email, cc: m.cc || '', phone: m.phone || '', subscribed: !!m.subscribed, created_at: m.created_at, data }; };
+// السيرة الذاتية: الأصلية التي رفعها العضو، والنسخة المحدثة (ATS) التي يجهزها المركز — لا تظهر المحدثة إلا لمن رفع الأصلية
+const cvPub = (m) => { const cv = (m.data && m.data.cv) || {}, o = cv.orig; return { on: true, orig: o ? { name: o.name, at: o.at, size: o.size } : null, ats: o && cv.ats && cv.ats.pub ? cv.ats : null, state: !o ? 'none' : cv.ats && cv.ats.pub ? 'ready' : 'review' }; };
 
 export async function onRequest({ request, env, params }) {
   const route = [].concat(params.path || []).join('/');
@@ -110,7 +112,28 @@ export async function onRequest({ request, env, params }) {
       return json({ ok: true, member: pub(m), trainer: !!(trAcc && trAcc.length), requests: (rq || []).filter(mine).map((r) => ({ id: r.id, kind: r.kind, reg: isReg(r.kind), p: r.meta && Number.isInteger(r.meta.p) ? r.meta.p : null, status: r.status || 'new', created_at: r.created_at, updated_at: r.updated_at || null, message: String(r.message || '').slice(0, 3000),
         // ما يراه صاحب الطلب من سجله: ردود الإدارة المرسلة له، وردوده هو، وتغييرات الحالة (دون الملاحظات الداخلية وأسماء الموظفين)
         log: (Array.isArray(r.log) ? r.log : []).filter((e) => e.pub || e.by === 'member' || e.act === 'status').map((e) => ({ at: e.at, act: e.act, to: e.to || null, msg: e.pub || e.by === 'member' ? e.msg || '' : '', me: e.by === 'member', file: e.file || null })),
-        files: (Array.isArray(r.files) ? r.files : []).map((f) => ({ url: f.url, name: f.name, at: f.at })) })), feedback: (await fbq) || [], fbOn: (await fbq) !== null, certs: (ce || []).map(({ note, ...c }) => c), lms, lmsOn: en !== null, rate, ratings: rt || [] });
+        files: (Array.isArray(r.files) ? r.files : []).map((f) => ({ url: f.url, name: f.name, at: f.at })) })), feedback: (await fbq) || [], fbOn: (await fbq) !== null, certs: (ce || []).map(({ note, ...c }) => c), lms, lmsOn: en !== null, rate, ratings: rt || [], cv: cvPub(m) });
+    }
+
+    // رفع ملف السيرة الذاتية الأصلية (PDF أو Word) إلى المخزن الخاص
+    if (route === 'cv' && method === 'POST') {
+      const f = await request.formData().catch(() => null), file = f && f.get('file');
+      if (!file || typeof file === 'string') return json({ ok: false, error: 'invalid' }, 400);
+      const ext = { 'application/pdf': 'pdf', 'application/msword': 'doc', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx' }[file.type] || (/\.(pdf|docx?)$/i.exec(file.name || '') || [])[1];
+      if (!ext || file.size > 5 * 1024 * 1024 || file.size < 200) return json({ ok: false, error: 'file' }, 400);
+      const type = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }[ext.toLowerCase()];
+      const rnd = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      let path; try { path = await uploadPrivate(env, `cv/${m.id}/${rnd}.${ext.toLowerCase()}`, await file.arrayBuffer(), type); } catch (e) { return json({ ok: false, error: 'store' }, 500); }
+      const data = m.data || {}, cv = data.cv || {}, first = !cv.orig;
+      cv.orig = { path, name: clean(file.name, 120) || `cv.${ext}`, size: file.size, at: new Date().toISOString() };
+      await db(env, `ctcb_members?id=eq.${m.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data: { ...data, cv } }) });
+      try { await sendMail(env, { subject: `${first ? 'سيرة ذاتية جديدة' : 'تحديث سيرة ذاتية'} - ${m.name}`, text: `رفع ${m.name} (${m.email}) ملف سيرته الذاتية لتجهيز نسخة متوافقة مع أنظمة ATS.\n\nلوحة التحكم ← الكوادر والسير الذاتية`, replyTo: m.email }); } catch (e) {}
+      return json({ ok: true, cv: cvPub({ ...m, data: { ...data, cv } }) });
+    }
+    if (route === 'cv' && method === 'GET') {
+      const o = m.data && m.data.cv && m.data.cv.orig; if (!o) return json({ ok: false, error: 'not found' }, 404);
+      const url = await signedUrl(env, o.path, 600).catch(() => null);
+      return url ? json({ ok: true, url }) : json({ ok: false, error: 'store' }, 500);
     }
 
     // إرفاق إيصال الدفع لطلب تسجيل يخص صاحب الحساب

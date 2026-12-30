@@ -153,6 +153,13 @@ export async function uploadPrivate(env, path, body, type) {
   if (!r.ok) throw new Error('upload ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return path;
 }
+// حذف ملفات من المخزن الخاص (مثل مرفقات التدريب الميداني بعد انتهاء الحاجة إليها)
+export async function removePrivate(env, paths) {
+  const L = (paths || []).filter(Boolean); if (!L.length) return true;
+  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  const r = await fetch(`${sbBase(env)}/storage/v1/object/ctcb-lib`, { method: 'DELETE', headers: { ...sbHeaders(key), 'content-type': 'application/json' }, body: JSON.stringify({ prefixes: L }) });
+  return r.ok;
+}
 export async function signedUrl(env, path, seconds, download) {
   const key = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const r = await fetch(`${sbBase(env)}/storage/v1/object/sign/ctcb-lib/${path}`, { method: 'POST', headers: { ...sbHeaders(key), 'content-type': 'application/json' }, body: JSON.stringify({ expiresIn: seconds || 600 }) });
