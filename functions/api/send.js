@@ -11,7 +11,10 @@ export async function onRequestPost({ request, env }) {
   // رقم البرنامج المختار في نموذج التسجيل: يربط الحجز بالدورة ومدربها في حساب المتدرب
   const pv = parseInt(f.get('prog'), 10), wa = f.get('wa') === '1';
   let meta = Number.isInteger(pv) && pv >= 0 && pv < 1000 ? { p: pv } : null;
-  if (wa) meta = { ...(meta || {}), wa: 1 }; // موافقة المسجّل على تذكيرات واتساب
+  if (wa) meta = { ...(meta || {}), wa: 1 };
+  // التسجيل في كورس مسجل من نموذج التسجيل: يُحفظ معرّف الكورس مع الطلب
+  const crs = String(f.get('course') || '');
+  if (/^[a-z0-9-]{2,80}$/.test(crs)) meta = { ...(meta || {}), c: crs }; // موافقة المسجّل على تذكيرات واتساب
   // حجز جلسات المستشار المهني متوقف حتى تفعيله من لوحة التحكم (التسجيل كمستشار يبقى مفتوحاً)
   if (kind === 'طلب جلسة مستشار مهني') {
     let on = false; try { const [c] = (await db(env, 'ctcb_content?select=data&key=eq.OFF')) || []; on = !!(c && c.data && c.data.adv && c.data.adv.on); } catch (e) {}

@@ -17,7 +17,7 @@ const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
 const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'], LIVE: ['content'], WAREM: ['requests'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], cvs: ['members'], reqfile: ['requests'], certs: ['certs'], courses: ['courses'], codes: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], cvs: ['members'], reqfile: ['requests'], certs: ['certs'], courses: ['courses'], codes: ['courses'], codesend: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -179,6 +179,34 @@ async function handle(ctx, admin, route, body) {
       if (m === 'DELETE') { await db(env, `ctcb_courses?id=eq.${encodeURIComponent(q('id') || '')}`, { method: 'DELETE' }); return json({ ok: true }); }
     }
 
+    // المسجلون في كورس مسجل (من نموذج التسجيل) وإرسال كود الدخول لكل واحد على بريده
+    // إرسال كود دخول الكورس بالبريد مع رابط الكورس وخطوات الدخول
+    const mailCode = async (c, name, email, code) => {
+      const esc = (v) => String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+      const title = (c.info && c.info.t && c.info.t[0]) || c.id, link = `${new URL(request.url).origin}/#course-${c.id}`;
+      return sendMail(env, { to: email, kind: 'course-code', subject: `كود الدخول إلى كورس «${title}» - مركز الربى`,
+        text: `${name || ''}،\n\nمرحباً بك في الكورس المسجل «${title}» في مركز الربى للتدريب وبناء القدرات.\n\nكود الدخول الخاص بك: ${code}\n\nخطوات الدخول:\n1) سجّل الدخول إلى حسابك في الموقع بهذا البريد (${email})، أو أنشئ حساباً مجانياً به إن لم يكن لديك حساب.\n2) افتح صفحة الكورس: ${link}\n3) اكتب الكود مرة واحدة، وبعدها يفتح الكورس من حسابك مباشرة.\n\nالكود خاص بك، فلا تشاركه مع غيرك.\n\nبالتوفيق،\nمركز الربى للتدريب وبناء القدرات`,
+        html: `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.9;color:#1b2b26"><p>${esc(name || '')}،</p><p>مرحباً بك في الكورس المسجل <b>«${esc(title)}»</b> في مركز الربى للتدريب وبناء القدرات.</p><p style="margin:18px 0">كود الدخول الخاص بك:<br><span style="display:inline-block;margin-top:6px;padding:10px 22px;border-radius:10px;background:#16362d;color:#fff;font-size:22px;letter-spacing:2px;font-family:monospace" dir="ltr">${esc(code)}</span></p><p><b>خطوات الدخول:</b><br>1) سجّل الدخول إلى حسابك في الموقع بهذا البريد (<span dir="ltr">${esc(email)}</span>)، أو أنشئ حساباً مجانياً به إن لم يكن لديك حساب.<br>2) افتح صفحة الكورس، ثم اكتب الكود مرة واحدة، وبعدها يفتح الكورس من حسابك مباشرة.</p><p><a href="${esc(link)}" style="display:inline-block;padding:10px 22px;border-radius:10px;background:#f5ad48;color:#16362d;text-decoration:none;font-weight:bold">فتح صفحة الكورس</a></p><p style="font-size:13px;color:#667">الكود خاص بك، فلا تشاركه مع غيرك.</p></div>` });
+    };
+    // حفظ البريد ووقت الإرسال على الكود (يحتاج عمودَي email و sent_at؛ إن لم يُشغَّل ملف SQL يُرسل البريد دون حفظهما)
+    const markCode = async (code, email, sentOk) => { try { await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(code)}`, { method: 'PATCH', body: JSON.stringify({ email, ...(sentOk ? { sent_at: new Date().toISOString() } : {}) }), headers: { Prefer: 'return=minimal' } }); return true; } catch (e) { return false; } };
+    const okMail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
+
+    // إرسال كود موجود (من جدول الأكواد) إلى بريد يكتبه المشرف بجانب اسم المتدرب
+    if (route === 'codesend' && m === 'POST') {
+      const b = await body(); const email = String(b.email || '').trim().toLowerCase();
+      if (!okMail(email)) return json({ ok: false, error: 'email' }, 400);
+      const [cd] = (await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(String(b.code || ''))}&select=*`)) || [];
+      if (!cd) return json({ ok: false, error: 'notfound' }, 404);
+      const [c] = (await db(env, `ctcb_courses?id=eq.${encodeURIComponent(cd.course_id)}&select=id,info`)) || [];
+      if (!c) return json({ ok: false, error: 'course' }, 404);
+      const name = clean(b.name, 120) || cd.name || '';
+      if (name && name !== cd.name) await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(cd.code)}`, { method: 'PATCH', body: JSON.stringify({ name }), headers: { Prefer: 'return=minimal' } }).catch(() => {});
+      const sent = await mailCode(c, name, email, cd.code);
+      const saved = await markCode(cd.code, email, sent);
+      return json({ ok: true, mailed: !!sent, saved });
+    }
+
     if (route === 'codes') {
       if (m === 'GET') return json({ ok: true, items: await db(env, `ctcb_course_codes?course_id=eq.${encodeURIComponent(q('course') || '')}&select=*&order=created_at.desc`) });
       if (m === 'POST') {
@@ -186,8 +214,10 @@ async function handle(ctx, admin, route, body) {
         const names = Array.isArray(b.names) && b.names.length ? b.names.slice(0, 500) : Array(Math.min(500, Math.max(1, parseInt(b.n, 10) || 1))).fill('');
         const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         const gen = () => { const r = crypto.getRandomValues(new Uint8Array(8)); return Array.from(r, (x) => A[x % A.length]).join('').replace(/(.{4})/, '$1-'); };
-        const rows = names.map((nm) => ({ code: gen(), course_id: course, name: clean(nm, 120) || null }));
-        await db(env, 'ctcb_course_codes', { method: 'POST', body: JSON.stringify(rows), headers: { Prefer: 'return=minimal' } });
+        // كل سطر: الاسم، ويمكن إضافة البريد بعده (محمد أحمد, m@x.com) ليُحفظ مع الكود ويُرسل له لاحقاً
+        const rows = names.map((nm) => { const e = (String(nm).match(/[^\s,،;<>]+@[^\s,،;<>]+\.[^\s,،;<>]+/) || [''])[0].toLowerCase(); const n = clean(String(nm).replace(e, '').replace(/[<>,،;]+/g, ' '), 120); return { code: gen(), course_id: course, name: n || null, ...(e ? { email: e } : {}) }; });
+        try { await db(env, 'ctcb_course_codes', { method: 'POST', body: JSON.stringify(rows), headers: { Prefer: 'return=minimal' } }); }
+        catch (e) { if (!rows.some((r) => r.email)) throw e; await db(env, 'ctcb_course_codes', { method: 'POST', body: JSON.stringify(rows.map(({ email, ...r }) => r)), headers: { Prefer: 'return=minimal' } }); }
         return json({ ok: true, items: rows });
       }
       if (m === 'DELETE') { await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(q('code') || '')}`, { method: 'DELETE' }); return json({ ok: true }); }
