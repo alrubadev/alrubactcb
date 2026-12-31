@@ -17,7 +17,7 @@ const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
 const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'], LIVE: ['content'], WAREM: ['requests'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], cvs: ['members'], reqfile: ['requests'], certs: ['certs'], courses: ['courses'], codes: ['courses'], codesend: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], cvs: ['members'], reqfile: ['requests'], certs: ['certs'], courses: ['courses'], codes: ['courses'], codesend: ['courses'], creg: ['courses'], gcode: ['courses'], creg: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -193,6 +193,70 @@ async function handle(ctx, admin, route, body) {
     const okMail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
 
     // إرسال كود موجود (من جدول الأكواد) إلى بريد يكتبه المشرف بجانب اسم المتدرب
+    // الملتحقون بالكورس: كل من سجّل في الكورس من زر «سجّل الآن» (حسابه في الموقع)، مع إرسال كود الدخول وقفله
+    // كود الدخول العام الموحد للكورس: يُنشأ أو يُستبدل أو يُلغى (من دخل به يبقى ملتحقاً)
+    if (route === 'gcode' && m === 'POST') {
+      const b = await body(), course = String(b.course || ''), code = String(b.code || '').trim().toUpperCase(), old = String(b.old || '').trim().toUpperCase();
+      if (!/^[a-z0-9-]{2,80}$/.test(course) || (code && !/^[A-Z0-9-]{4,40}$/.test(code))) return json({ ok: false, error: 'invalid' }, 400);
+      if (code) {
+        const [ex] = (await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(code)}&select=code,course_id`)) || [];
+        if (ex && ex.course_id !== course) return json({ ok: false, error: 'taken' }, 409);
+        if (!ex) await db(env, 'ctcb_course_codes', { method: 'POST', body: JSON.stringify([{ code, course_id: course, name: 'كود عام موحد' }]), headers: { Prefer: 'return=minimal' } });
+      }
+      if (old && old !== code && /^[A-Z0-9-]{4,40}$/.test(old)) await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(old)}&course_id=eq.${encodeURIComponent(course)}`, { method: 'DELETE' }).catch(() => {});
+      return json({ ok: true, code: code || null });
+    }
+
+    if (route === 'creg') {
+      const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from(crypto.getRandomValues(new Uint8Array(8)), (x) => A[x % A.length]).join('').replace(/(.{4})/, '$1-'); };
+      if (m === 'GET') {
+        const course = String(q('course') || '');
+        if (!/^[a-z0-9-]{2,80}$/.test(course)) return json({ ok: false, error: 'invalid' }, 400);
+        let rows = []; try { rows = (await db(env, `ctcb_requests?meta->>c=eq.${encodeURIComponent(course)}&select=id,name,phone,email,created_at,meta&order=created_at.desc&limit=2000`)) || []; } catch (e) { rows = []; }
+        if (!rows.length) { try { rows = (await db(env, `ctcb_requests?select=id,name,phone,email,created_at,meta&order=created_at.desc&limit=2000`)) || []; } catch (e) { rows = []; } }
+        rows = rows.filter((r) => r.meta && r.meta.c === course && r.email);
+        const codes = (await db(env, `ctcb_course_codes?course_id=eq.${encodeURIComponent(course)}&select=*`)) || [];
+        let enr = []; try { enr = (await db(env, `ctcb_enrollments?course_id=eq.${encodeURIComponent(course)}&select=email,code`)) || []; } catch (e) {}
+        const seen = new Set(), items = [];
+        for (const r of rows) {
+          const em = String(r.email).toLowerCase(); if (seen.has(em)) continue; seen.add(em);
+          const en = enr.find((x) => String(x.email || '').toLowerCase() === em);
+          const cd = codes.find((x) => x.code === (en && en.code)) || codes.find((x) => x.code === r.meta.cc) || codes.find((x) => String(x.email || '').toLowerCase() === em);
+          items.push({ id: r.id, name: r.name, phone: r.phone, email: r.email, at: r.created_at, code: cd ? cd.code : null, sent: (cd && cd.sent_at) || r.meta.ccat || null, locked: !!(cd && cd.locked), enrolled: !!en });
+        }
+        return json({ ok: true, items });
+      }
+      if (m === 'POST') {
+        const b = await body();
+        const [r] = (await db(env, `ctcb_requests?id=eq.${encodeURIComponent(String(b.req || ''))}&select=id,name,email,meta`)) || [];
+        if (!r || !r.meta || !r.meta.c) return json({ ok: false, error: 'notfound' }, 404);
+        const em = String(r.email || '').trim().toLowerCase();
+        const codes = (await db(env, `ctcb_course_codes?course_id=eq.${encodeURIComponent(r.meta.c)}&select=*`)) || [];
+        let en = null; try { [en] = (await db(env, `ctcb_enrollments?course_id=eq.${encodeURIComponent(r.meta.c)}&email=eq.${encodeURIComponent(em)}&select=code`)) || []; } catch (e) {}
+        let cd = codes.find((x) => x.code === (en && en.code)) || codes.find((x) => x.code === r.meta.cc) || codes.find((x) => String(x.email || '').toLowerCase() === em);
+        if (b.op === 'lock' || b.op === 'unlock') {
+          if (!cd) return json({ ok: false, error: 'nocode' }, 400);
+          try { await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(cd.code)}`, { method: 'PATCH', body: JSON.stringify({ locked: b.op === 'lock' }), headers: { Prefer: 'return=minimal' } }); }
+          catch (e) { return json({ ok: false, error: 'sql' }, 400); }
+          return json({ ok: true, locked: b.op === 'lock' });
+        }
+        if (!okMail(em)) return json({ ok: false, error: 'email' }, 400);
+        const [c] = (await db(env, `ctcb_courses?id=eq.${encodeURIComponent(r.meta.c)}&select=id,info`)) || [];
+        if (!c) return json({ ok: false, error: 'course' }, 404);
+        if (!cd) {
+          cd = { code: genCode() };
+          const row = { code: cd.code, course_id: c.id, name: clean(r.name, 120) || null };
+          try { await db(env, 'ctcb_course_codes', { method: 'POST', body: JSON.stringify([{ ...row, email: em }]), headers: { Prefer: 'return=minimal' } }); }
+          catch (e) { await db(env, 'ctcb_course_codes', { method: 'POST', body: JSON.stringify([row]), headers: { Prefer: 'return=minimal' } }); }
+        }
+        if (cd.locked) return json({ ok: false, error: 'locked' }, 400);
+        const sent = await mailCode(c, r.name, em, cd.code);
+        await markCode(cd.code, em, sent);
+        await db(env, `ctcb_requests?id=eq.${encodeURIComponent(r.id)}`, { method: 'PATCH', body: JSON.stringify({ meta: { ...r.meta, cc: cd.code, ...(sent ? { ccat: new Date().toISOString() } : {}) } }), headers: { Prefer: 'return=minimal' } });
+        return json({ ok: true, code: cd.code, mailed: !!sent });
+      }
+    }
+
     if (route === 'codesend' && m === 'POST') {
       const b = await body(); const email = String(b.email || '').trim().toLowerCase();
       if (!okMail(email)) return json({ ok: false, error: 'email' }, 400);

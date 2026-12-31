@@ -16,6 +16,11 @@ const isPdfUrl = (u) => /\.pdf($|\?)/i.test(u || '');
 // ملف «للقراءة فقط»: لا يُرسل رابطه للمتدرب، بل يُعرض داخل الموقع عبر /api/lms/pdf بعد التحقق من التحاقه
 const roSrc = (l) => (l.kind === 'file' || isPdfUrl(l.url) ? l.url || '' : l.att || '');
 const pdfAfter = (c, l) => (c.info && c.info.pdf) === 'after' && !!l.url && l.kind !== 'file' && !isPdfUrl(l.url);
+// هل سجّل هذا البريد في الكورس (من حسابه)؟
+async function isReg(env, em, id) {
+  try { const r = (await db(env, `ctcb_requests?email=eq.${encodeURIComponent(em)}&meta->>c=eq.${encodeURIComponent(id)}&select=id&limit=1`)) || []; if (r.length) return true; } catch (e) {}
+  try { const r = (await db(env, `ctcb_requests?email=eq.${encodeURIComponent(em)}&select=meta&order=created_at.desc&limit=200`)) || []; return r.some((x) => x.meta && x.meta.c === id); } catch (e) { return false; }
+}
 function view(c, enr) {
   const st = state(c, enr);
   return {
@@ -73,11 +78,25 @@ export async function onRequest({ request, env, params }) {
     }
 
     // حالة الكورس للمتدرب (أو «غير ملتحق»)
+    // التسجيل في الكورس من الحساب: يظهر المتدرب في قائمة «الملتحقون بالكورس» في لوحة التحكم ليُرسل له كود الدخول
+    if (route === 'register' && method === 'POST') {
+      const b = await body(), id = clean(b.id, 80);
+      if (!okId(id)) return json({ ok: false, error: 'invalid' }, 400);
+      const c = await loadCourse(env, id); if (!c) return json({ ok: false, error: 'course' }, 404);
+      if (await isReg(env, em, c.id)) return json({ ok: true, registered: true, again: true });
+      const title = (c.info && c.info.t && c.info.t[0]) || c.id, ph = `${m.cc || ''} ${m.phone || ''}`.trim();
+      const message = ['طلب تسجيل في كورس مسجل - مركز الربى', `الكورس: ${title}`, `الاسم: ${m.name || ''}`, `الهاتف: ${ph}`, `البريد: ${em}`, '(سجّل من حسابه في الموقع عبر زر «سجّل الآن» في صفحة الكورس)'].join('\n');
+      try { await db(env, 'ctcb_requests', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ kind: 'طلب تسجيل في كورس مسجل', name: m.name || em, phone: ph, email: em, message, meta: { c: c.id, acc: 1 } }) }); }
+      catch (e) { return json({ ok: false, error: 'server' }, 500); }
+      try { await sendMail(env, { subject: `طلب تسجيل في كورس مسجل - ${m.name || em}`, text: message, replyTo: em }); } catch (e) {}
+      return json({ ok: true, registered: true });
+    }
+
     if (route === 'course' && method === 'GET') {
       if (!okId(q('id'))) return json({ ok: false, error: 'invalid' }, 400);
       const c = await loadCourse(env, q('id')); if (!c) return json({ ok: false, error: 'course' }, 404);
       let enr; try { enr = await getEnroll(env, em, c.id); } catch (e) { return json({ ok: false, error: 'nolms' }, 503); }
-      if (!enr) return json({ ok: true, enrolled: false, lms: c.cfg.on });
+      if (!enr) { const reg = await isReg(env, em, c.id); return json({ ok: true, enrolled: false, lms: c.cfg.on, registered: reg }); }
       await finish(env, c, enr);
       return json({ ok: true, enrolled: true, course: view(c, enr) });
     }
@@ -91,12 +110,13 @@ export async function onRequest({ request, env, params }) {
       if (!enr) {
         if (!/^[A-Z0-9-]{4,40}$/.test(code)) return json({ ok: false, error: 'code' }, 403);
         await new Promise((r) => setTimeout(r, 400));
-        const [cc] = (await db(env, `ctcb_course_codes?code=eq.${enc(code)}&course_id=eq.${enc(id)}&select=code,uses`)) || [];
+        const [cc] = (await db(env, `ctcb_course_codes?code=eq.${enc(code)}&course_id=eq.${enc(id)}&select=*`)) || [];
         if (!cc) return json({ ok: false, error: 'code' }, 403);
+        if (cc.locked) return json({ ok: false, error: 'codelocked' }, 403);
         await db(env, `ctcb_course_codes?code=eq.${enc(code)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ uses: (cc.uses || 0) + 1, last_used: new Date().toISOString() }) });
         try { await db(env, 'ctcb_enrollments', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ member_id: m.id, email: em, name: m.name, course_id: id, code, progress: {} }) }); } catch (e) { /* ملتحق مسبقاً */ }
         enr = await getEnroll(env, em, id);
-        if (!enr) return json({ ok: false, error: 'server' }, 500);
+        if (!enr) return json({ ok: false, error: 'codelocked' }, 403);
       }
       return json({ ok: true, course: view(c, enr) });
     }

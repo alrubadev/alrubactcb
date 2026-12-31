@@ -42,7 +42,10 @@ export async function loadCourse(env, id, pub = true) {
 }
 export async function getEnroll(env, email, course) {
   const r = await db(env, `ctcb_enrollments?email=eq.${enc(email)}&course_id=eq.${enc(course)}&select=*`);
-  return r && r[0];
+  const e = r && r[0];
+  // كود دخول مقفول من لوحة التحكم: يُعامل المتدرب كغير ملتحق حتى يُفتح الكود (يبقى تقدّمه محفوظاً)
+  if (e && e.code) { try { const [cc] = (await db(env, `ctcb_course_codes?code=eq.${enc(e.code)}&select=*`)) || []; if (cc && cc.locked) return null; } catch (x) {} }
+  return e;
 }
 const hasQuiz = (c, l) => c.cfg.on && Array.isArray(l.quiz) && l.quiz.length > 0;
 
