@@ -38,7 +38,8 @@ async function finish(env, c, enr) {
   const st = state(c, enr);
   if (!st.complete || enr.status === 'completed') return;
   const up = { status: 'completed', completed_at: new Date().toISOString() };
-  if (c.cfg.cert) { const code = await issueCert(env, enr, c); if (code) up.cert_code = code; }
+  // الإصدار التلقائي (الافتراضي)؛ وإن اختارت الإدارة الإصدار اليدوي تُصدر الشهادة من نافذة «إصدار الشهادات»
+  if (c.cfg.cert && c.cfg.cauto) { const code = await issueCert(env, enr, c); if (code) up.cert_code = code; }
   await save(env, enr, up);
   const title = (c.info.t || [])[0] || c.id;
   await sendMail(env, { to: enr.email, subject: `مبروك! أتممت كورس «${title}» - مركز الربى`, text: `${enr.name || ''}،\n\nنهنئك على إتمام الكورس المسجل «${title}» واجتياز متطلباته في مركز الربى للتدريب وبناء القدرات.${up.cert_code ? `\n\nصدرت شهادة الإتمام برقم التحقق: ${up.cert_code}\nتجدها في «حسابي» على الموقع، ويمكن عرضها وتنزيلها من:\nhttps://alrubactcb.com/c/${up.cert_code}` : ''}\n\nيسعدنا أن تقيّم الكورس ومدربه من صفحة الكورس أو من «حسابي».` }).catch(() => {});

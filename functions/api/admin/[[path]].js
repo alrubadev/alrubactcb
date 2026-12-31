@@ -17,7 +17,7 @@ const keyPerm = (k) => KEYPERM[k] || ['content'];
 // المفاتيح الخاصة لا تُقرأ إلا بصلاحيتها
 const PRIVATE = { DUES: ['finance'], PROPS: ['finance'], FTAPPS: ['requests'], MOUS: ['mous'], COUPONS: ['library'], LIVE: ['content'], WAREM: ['requests'] };
 // صلاحية كل مسار (null = أي عضو في فريق الإدارة)
-const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], cvs: ['members'], reqfile: ['requests'], certs: ['certs'], courses: ['courses'], codes: ['courses'], codesend: ['courses'], creg: ['courses'], gcode: ['courses'], creg: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
+const ROUTE = { me: null, stats: null, notifs: null, content: null, requests: ['requests'], 'requests/reply': ['requests'], reviews: ['reviews'], ratings: ['reviews'], cvs: ['members'], reqfile: ['requests'], certs: ['certs'], courses: ['courses'], codes: ['courses'], codesend: ['courses'], creg: ['courses'], gcode: ['courses'], certauto: ['courses'], creg: ['courses'], enrollments: ['courses'], members: ['members'], newsletter: ['members'], reminders: ['requests'], upload: ['content', 'courses', 'certs', 'finance', 'mous', 'requests', 'settings', 'library', 'contests'], 'lib/upload': ['library'], backups: ['settings'], 'trainers/accounts': ['content'], 'live/zoom': ['content'], 'live/notify': ['content'], 'trainers/doc': null, 'trainers/rename': ['content'], 'trainers/edits': ['content'], 'trainers/msgs': ['content'], 'backups/file': ['settings'], analytics: ['reports', 'settings'], errors: ['settings'], watch: ['content'], 'lib/orders': ['library'], contests: ['contests'], 'contest-entries': ['contests'], staff: ['staff'], audit: ['staff'], feedback: ['feedback'], 'mail/log': ['settings'], 'mail/dns': ['settings'], 'mail/test': ['settings'], translate: ['content', 'courses', 'certs', 'finance', 'mous', 'feedback', 'requests'] };
 const uuid = (v) => /^[0-9a-f-]{36}$/.test(String(v || ''));
 const can = (admin, list) => !list || list.some((p) => admin.perms.has(p));
 
@@ -195,6 +195,16 @@ async function handle(ctx, admin, route, body) {
     // إرسال كود موجود (من جدول الأكواد) إلى بريد يكتبه المشرف بجانب اسم المتدرب
     // الملتحقون بالكورس: كل من سجّل في الكورس من زر «سجّل الآن» (حسابه في الموقع)، مع إرسال كود الدخول وقفله
     // كود الدخول العام الموحد للكورس: يُنشأ أو يُستبدل أو يُلغى (من دخل به يبقى ملتحقاً)
+    // طريقة إصدار شهادات الكورس: تلقائياً عند الإتمام، أو يدوياً من نافذة «إصدار الشهادات»
+    if (route === 'certauto' && m === 'POST') {
+      const b = await body(), course = String(b.course || '');
+      const [c] = (await db(env, `ctcb_courses?id=eq.${encodeURIComponent(course)}&select=id,exam`)) || [];
+      if (!c) return json({ ok: false, error: 'course' }, 404);
+      const exam = { ...(c.exam || {}), cauto: !!b.on };
+      await db(env, `ctcb_courses?id=eq.${encodeURIComponent(course)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ exam, updated_at: new Date().toISOString() }) });
+      return json({ ok: true, cauto: exam.cauto });
+    }
+
     if (route === 'gcode' && m === 'POST') {
       const b = await body(), course = String(b.course || ''), code = String(b.code || '').trim().toUpperCase(), old = String(b.old || '').trim().toUpperCase();
       if (!/^[a-z0-9-]{2,80}$/.test(course) || (code && !/^[A-Z0-9-]{4,40}$/.test(code))) return json({ ok: false, error: 'invalid' }, 400);
@@ -326,7 +336,13 @@ async function handle(ctx, admin, route, body) {
         // إعادة المحاولات: لاختبار محاضرة أو النهائي، دون حذف ما اجتازه
         if (b.reset === 'F') { if (P.F && !P.F.p) P.F = { ...P.F, n: 0 }; up.progress = P; }
         else if (typeof b.reset === 'string' && /^[a-z0-9]{1,12}$/.test(b.reset)) { P.L = P.L || {}; if (P.L[b.reset] && !P.L[b.reset].p) P.L[b.reset] = { ...P.L[b.reset], n: 0 }; up.progress = P; }
-        if (b.cert) { const c = await loadCourse(env, e.course_id, false); if (c && e.status === 'completed' && !e.cert_code) { const code = await issueCert(env, e, c); if (code) up.cert_code = code; } }
+        // إصدار شهادة الكورس لمن أكمل المحاضرات واجتاز الاختبارات والاختبار النهائي، مع إبلاغه بالبريد
+        if (b.cert) { const c = await loadCourse(env, e.course_id, false); const st = c ? state(c, e) : null;
+          if (!c || !(st.complete || e.status === 'completed')) return json({ ok: false, error: 'notcomplete' }, 400);
+          if (!e.cert_code) { const code = await issueCert(env, e, c); if (!code) return json({ ok: false, error: 'cert' }, 500); up.cert_code = code;
+            if (e.status !== 'completed') { up.status = 'completed'; up.completed_at = new Date().toISOString(); }
+            const title = (c.info.t || [])[0] || c.id, link = `${new URL(request.url).origin}/c/${code}`;
+            await sendMail(env, { to: e.email, subject: `شهادة إتمام كورس «${title}» - مركز الربى`, text: `${e.name || ''}،\n\nنهنئك على إتمام الكورس المسجل «${title}» واجتياز اختباراته في مركز الربى للتدريب وبناء القدرات.\n\nصدرت شهادتك برقم ${code}، ويمكنك عرضها وتحميلها من الرابط:\n${link}\n\nبالتوفيق،\nمركز الربى للتدريب وبناء القدرات` }).catch(() => {}); } }
         if (!Object.keys(up).length) return json({ ok: false, error: 'invalid' }, 400);
         await db(env, `ctcb_enrollments?id=eq.${b.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ...up, updated_at: new Date().toISOString() }) });
         return json({ ok: true, ...up });

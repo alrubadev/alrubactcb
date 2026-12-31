@@ -24,7 +24,7 @@ const num = (v, d, lo, hi) => { const n = parseInt(v, 10); return Number.isFinit
 export function cleanExam(e) {
   e = e && typeof e === 'object' ? e : {};
   const on = !!e.on;
-  return { on, n: num(e.n, 5, 1, 50), pass: num(e.pass, 70, 1, 100), tries: num(e.tries, 3, 0, 99), fn: num(e.fn, 10, 1, 100), fpass: num(e.fpass, 70, 1, 100), ftries: num(e.ftries, 3, 0, 99), cert: e.cert === undefined ? on : !!e.cert, q: cleanQs(e.q) };
+  return { on, n: num(e.n, 5, 1, 50), pass: num(e.pass, 70, 1, 100), tries: num(e.tries, 3, 0, 99), fn: num(e.fn, 10, 1, 100), fpass: num(e.fpass, 70, 1, 100), ftries: num(e.ftries, 3, 0, 99), cert: e.cert === undefined ? on : !!e.cert, cauto: e.cauto === undefined ? true : !!e.cauto, q: cleanQs(e.q) };
 }
 // يضمن لكل درس معرّفاً ثابتاً حتى لا يضيع تقدّم المتدرب عند إعادة ترتيب الدروس
 export const lessonId = (l) => (/^[a-z0-9]{4,12}$/.test((l && l.id) || '') ? l.id : rid(6));
