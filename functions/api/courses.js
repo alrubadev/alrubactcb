@@ -31,6 +31,6 @@ export async function onRequestPost({ request, env }) {
     // كورس بنظام الاختبارات: يُفتح بالحساب فقط حتى تُحفظ نتائج المتدرب ويُطبّق التسلسل
     if (course.exam && course.exam.on) return json({ ok: false, error: 'login' }, 403);
     await db(env, `ctcb_course_codes?code=eq.${encodeURIComponent(code)}`, { method: 'PATCH', body: JSON.stringify({ uses: (c.uses || 0) + 1, last_used: new Date().toISOString() }), headers: { Prefer: 'return=minimal' } });
-    return json({ ok: true, lessons: (course.lessons || []).map(({ quiz, ...l }) => (l.soon ? { ...l, url: '', att: '' } : l.ro ? { ...l, ...(l.kind === 'file' || /\.pdf($|\?)/i.test(l.url || '') ? { url: '' } : {}), att: '', ro: 1 } : l)) });
+    return json({ ok: true, lessons: (course.lessons || []).map(({ quiz, ...l }) => (l.soon ? { ...l, url: '', att: '' } : l.ro ? { ...l, ...(l.kind === 'file' || /\.pdf($|\?)/i.test(l.url || '') ? { url: '' } : {}), att: '', alt: '', ro: 1 } : l)) });
   } catch (e) { return json({ ok: false, error: 'server' }, 500); }
 }

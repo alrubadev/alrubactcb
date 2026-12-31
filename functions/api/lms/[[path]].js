@@ -22,7 +22,9 @@ function view(c, enr) {
     id: c.id, cfg: { on: c.cfg.on, n: c.cfg.n, pass: c.cfg.pass, tries: c.cfg.tries, fpass: c.cfg.fpass, ftries: c.cfg.ftries, cert: c.cfg.cert },
     // ملف PDF المرافق: متاح دائماً، أو (إن اختارت الإدارة ذلك) لا يُرسل إلا بعد أن يؤكد المتدرب مشاهدة فيديو المحاضرة
     lessons: c.lessons.map((l, k) => { const s = st.les[k]; const hold = !s.locked && !!l.att && pdfAfter(c, l) && !s.viewed && !s.done; const ro = !!l.ro && !!roSrc(l), rv = l.kind === 'file' || isPdfUrl(l.url);
-      return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...(s.locked ? {} : { url: ro && rv ? '' : l.url || '', ...(l.att && !hold && !(ro && !rv) ? { att: l.att } : {}) }), ...(ro && !s.locked && !hold ? { ro: rv ? 'url' : 'att' } : {}), ...(hold ? { pdfHold: true } : {}), ...s }; }),
+      // ملف بلغة ثانية: يُرسل رابطه، أو يُعرض داخل الموقع فقط إن كانت المحاضرة «للقراءة فقط»
+      const alt = !s.locked && !hold && l.alt ? (l.ro ? { altRo: 1, alL: l.alL || 'ar' } : { alt: l.alt, alL: l.alL || 'ar' }) : {};
+      return { id: l.id, t: l.t, kind: l.kind || 'video', dur: l.dur || '', ...alt, ...(s.locked ? {} : { url: ro && rv ? '' : l.url || '', ...(l.att && !hold && !(ro && !rv) ? { att: l.att } : {}) }), ...(ro && !s.locked && !hold ? { ro: rv ? 'url' : 'att' } : {}), ...(hold ? { pdfHold: true } : {}), ...s }; }),
     fin: st.fin, complete: st.complete, pct: st.pct, status: enr.status, cert: enr.cert_code || null, enrolled: enr.created_at,
   };
 }
@@ -60,11 +62,12 @@ export async function onRequest({ request, env, params }) {
       if (!l.ro) return json({ ok: false, error: 'lesson' }, 404);
       const rv = l.kind === 'file' || isPdfUrl(l.url);
       if (!rv && pdfAfter(c, l) && !s.viewed && !s.done) return json({ ok: false, error: 'locked' }, 403);
-      const src = roSrc(l);
+      const src = q('v') === 'alt' ? l.alt || '' : roSrc(l);
       // حماية من جلب عناوين خارجية: تخزين Supabase الخاص بالمشروع أو نطاق الموقع فقط
       const base = String(env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
-      if (!/^https:\/\//.test(src) || !((base && src.startsWith(base + '/storage/v1/object/')) || src.startsWith(u.origin + '/'))) return json({ ok: false, error: 'file' }, 404);
-      const r = await fetch(src);
+      if (!/^https:\/\//.test(src) || !((base && src.startsWith(base + '/storage/v1/object/')) || (() => { try { const x = new URL(src), h = (v) => v.replace(/^www\./, ''); return x.protocol === 'https:' && h(x.hostname) === h(u.hostname) && x.pathname.startsWith('/assets/'); } catch (e) { return false; } })())) return json({ ok: false, error: 'file' }, 404);
+      // ملف داخل الموقع نفسه (/assets/...) يُقرأ من ملفات الموقع مباشرة
+      let r; try { const x = new URL(src); r = env.ASSETS && !src.startsWith(base + '/') ? await env.ASSETS.fetch(new URL(x.pathname, u.origin)) : await fetch(src); } catch (e) { r = { ok: false }; }
       if (!r.ok) return json({ ok: false, error: 'file' }, 404);
       return new Response(r.body, { headers: { 'content-type': 'application/pdf', 'content-disposition': 'inline', 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' } });
     }

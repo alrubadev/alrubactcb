@@ -872,6 +872,7 @@ html.en .sv>div::after{content:"→"}
 .crc .lk{position:absolute;inset-inline-start:10px;bottom:10px;display:inline-flex;align-items:center;gap:5px;background:#16362de6;color:#fff;font-size:12px;padding:3px 9px;border-radius:999px}
 .crc .demo{position:absolute;top:10px;inset-inline-end:10px;font-size:11px;padding:2px 8px;border-radius:999px;background:#f5ad48;color:#16362d;font-weight:700}
 .crc .cb{padding:12px 14px;display:flex;flex-direction:column;gap:4px;flex:1}.crc h3{font-size:16px;margin:0}.crc .m{font-size:13px;color:var(--mut)}
+.crlang{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;font-size:14px}.crlang button{font:inherit;padding:6px 14px;border-radius:999px;border:1px solid var(--line,#e5e2d8);background:#fff;cursor:pointer;color:var(--ink)}.crlang button[aria-pressed=true]{background:#f5ad48;border-color:#f5ad48;color:#16362d;font-weight:700}
 #pmbody .crrf{display:grid;gap:10px;padding:18px 26px 24px;max-width:640px;margin:0 auto;box-sizing:border-box}#pmbody .crrf .btn{justify-self:start}.crrf label{display:grid;gap:4px}.crrf label>span{font-weight:600;font-size:14px}.crrf input,.crrf textarea{font:inherit;padding:10px 12px;border:1px solid var(--line,#e5e2d8);border-radius:10px;width:100%;box-sizing:border-box}
 .crro{border:1px solid var(--line,#e5e2d8);border-radius:12px;background:#f4f1ea;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .crro-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line,#e5e2d8);position:sticky;top:0;z-index:2;font-size:14px}.crro-sp{flex:1}
@@ -2506,20 +2507,20 @@ function crSoon(l){return `<div class="lockbox"><b style="font-size:18px">⏳ ${
 function crPlayer(l){if(l&&l.soon)return crSoon(l);if(l&&l.ro&&!l.url)return `<div class="lockbox"><p>👁 ${t('ملف هذه المحاضرة للقراءة داخل الموقع للمتدربين الملتحقين بالكورس.','This lecture file is read-only on the site for enrolled trainees.')}</p></div>`;if(l&&!l.url&&l.att)return crPdf(l.att);return crPlayer0(l)+crAtt(l)}
 /* عرض ملف PDF داخل الصفحة مع رابط فتحه/تحميله (المتصفحات على الهاتف قد لا تعرضه داخل الصفحة) */
 const crIsPdf=l=>!!l&&(l.kind==='file'||/\.pdf($|\?)/i.test(l.url||''));
-function crPdf(u){if(/^ro:/.test(u||'')){queueMicrotask(roMountAll);return `<div class="crro" data-rov="${esc(u.slice(3))}" oncontextmenu="return false"><div class="crro-bar"><span data-ropg>${t('جارٍ تحميل الملف…','Loading the file…','正在加载…')}</span><span class="crro-sp"></span><button type="button" class="crro-b" data-roz="-1" aria-label="${t('تصغير','Zoom out')}">−</button><button type="button" class="crro-b" data-roz="1" aria-label="${t('تكبير','Zoom in')}">+</button><button type="button" class="crro-b" data-rofs>⛶ ${t('ملء الشاشة','Full screen','全屏')}</button></div><div class="crro-pages"></div><p class="crro-note">👁 ${t('هذا الملف للقراءة داخل الموقع فقط.','This file can only be read on the site.','此文件仅可在网站内阅读。')}</p></div>`}
+function crPdf(u){if(/^roa?:/.test(u||'')){queueMicrotask(roMountAll);const va=/^roa:/.test(u);return `<div class="crro" data-rov="${esc(u.slice(va?4:3))}"${va?' data-rova="1"':''} oncontextmenu="return false"><div class="crro-bar"><span data-ropg>${t('جارٍ تحميل الملف…','Loading the file…','正在加载…')}</span><span class="crro-sp"></span><button type="button" class="crro-b" data-roz="-1" aria-label="${t('تصغير','Zoom out')}">−</button><button type="button" class="crro-b" data-roz="1" aria-label="${t('تكبير','Zoom in')}">+</button><button type="button" class="crro-b" data-rofs>⛶ ${t('ملء الشاشة','Full screen','全屏')}</button></div><div class="crro-pages"></div><p class="crro-note">👁 ${t('هذا الملف للقراءة داخل الموقع فقط.','This file can only be read on the site.','此文件仅可在网站内阅读。')}</p></div>`}
   if(!/^https:/.test(u||''))return `<div class="lockbox"><p>${t('لم يُرفع ملف هذه المحاضرة بعد.','The lecture file has not been uploaded yet.')}</p></div>`;
   return `<div class="crpdf"><iframe src="${esc(u)}#view=FitH" title="PDF" loading="lazy"></iframe></div><div class="lmsact" style="justify-content:flex-start"><a class="btn ghost" href="${esc(u)}" target="_blank" rel="noopener">📄 ${t('فتح الملف في نافذة جديدة / تحميله','Open in a new tab / download','在新窗口打开 / 下载')} ↗</a></div>`}
 /* قارئ «للقراءة فقط»: يجلب الملف من /api/lms/pdf بحساب المتدرب ويرسم الصفحات بـ pdf.js، بلا رابط مباشر أو زر تحميل */
 let PDFJS=null;const RODOC={};
 const pdfjsLoad=()=>PDFJS||(PDFJS=import('/assets/pdfjs/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='/assets/pdfjs/pdf.worker.min.mjs';return m}));
 function roMountAll(){document.querySelectorAll('.crro[data-rov]:not([data-on])').forEach(roMount)}
-async function roMount(el){el.dataset.on=1;const lid=el.dataset.rov,c=CRS.find(x=>curHash==='#course-'+x.id),bar=el.querySelector('[data-ropg]'),box=el.querySelector('.crro-pages');
+async function roMount(el){el.dataset.on=1;const lid=el.dataset.rov,va=el.dataset.rova?'alt':'',c=CRS.find(x=>curHash==='#course-'+x.id),bar=el.querySelector('[data-ropg]'),box=el.querySelector('.crro-pages');
   const fail=m=>{bar.textContent=m||t('تعذّر عرض الملف، حاول لاحقاً.','Could not display the file. Try again later.')};
   if(!c)return fail();
-  try{let D=RODOC[c.id+'/'+lid];
-    if(!D){const [lib,r]=await Promise.all([pdfjsLoad(),fetch('/api/lms/pdf?id='+encodeURIComponent(c.id)+'&lesson='+encodeURIComponent(lid),{headers:MTOK?{authorization:'Bearer '+MTOK}:{},cache:'no-store'})]);
+  try{const dk=c.id+'/'+lid+(va?'/alt':'');let D=RODOC[dk];
+    if(!D){const [lib,r]=await Promise.all([pdfjsLoad(),fetch('/api/lms/pdf?id='+encodeURIComponent(c.id)+'&lesson='+encodeURIComponent(lid)+(va?'&v=alt':''),{headers:MTOK?{authorization:'Bearer '+MTOK}:{},cache:'no-store'})]);
       if(!r.ok){let j={};try{j=await r.json()}catch(e){}return fail(j.error==='locked'?LMSE.locked():null)}
-      const doc=await lib.getDocument({data:new Uint8Array(await r.arrayBuffer()),isEvalSupported:false}).promise;D=RODOC[c.id+'/'+lid]={doc,z:1}}
+      const doc=await lib.getDocument({data:new Uint8Array(await r.arrayBuffer()),isEvalSupported:false}).promise;D=RODOC[dk]={doc,z:1}}
     if(!el.isConnected)return;
     const n=D.doc.numPages,wm=esc((ME&&(ME.email||ME.name))||'');bar.textContent=t(`${n} صفحة`,`${n} pages`,`${n} 页`);
     const first=await D.doc.getPage(1),vp0=first.getViewport({scale:1}),ratio=vp0.height/vp0.width;
@@ -2533,16 +2534,21 @@ async function roMount(el){el.dataset.on=1;const lid=el.dataset.rov,c=CRS.find(x
     el.querySelectorAll('[data-roz]').forEach(b=>b.onclick=()=>{D.z=Math.min(2.5,Math.max(1,D.z+(+b.dataset.roz)*.25));apply()});
     el.querySelector('[data-rofs]').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else (el.requestFullscreen||el.webkitRequestFullscreen||(()=>{})).call(el)};
   }catch(e){fail()}}
+/* ملف المحاضرة بلغتين: يختار المتدرب لغة العرض (الملف الأساسي أو ملف اللغة الثانية) */
+const CRLN={ar:['العربية','Arabic','阿拉伯语'],en:['English','English','English'],fr:['Français','French','法语'],zh:['中文','Chinese','中文']};let CRPL={};
+function crPdfLang(l,main){const alt=l.altRo?'roa:'+l.id:l.alt||'';if(!alt||!main)return crPdf(main);
+  const aL=l.alL||'ar',mL=aL==='ar'?'en':'ar',useAlt=CRPL[l.id]==='alt',nm=k=>esc(t(...(CRLN[k]||[k,k])));
+  return `<div class="crlang" role="group" aria-label="${t('لغة الملف','File language','文件语言')}"><span>${t('لغة الملف:','File language:','文件语言：')}</span><button type="button" data-crpl="main" aria-pressed="${!useAlt}">${nm(mL)}</button><button type="button" data-crpl="alt" aria-pressed="${useAlt}">${nm(aL)}</button></div>`+crPdf(useAlt?alt:main)}
 /* محاضرة بنظام الاختبارات: تبويب للفيديو وتبويب لملف PDF، ويمكن للإدارة جعل الملف يُفتح بعد مشاهدة الفيديو */
 let CRTAB={};
 function crLmsPlayer(l){if(l.soon)return crSoon(l);
   const vid=l.url&&!crIsPdf(l)?l.url:'',pdf=l.ro?'ro:'+l.id:l.att||(crIsPdf(l)?l.url:'');
-  if(!vid)return pdf?crPdf(pdf):crPlayer0(l);
+  if(!vid)return pdf?crPdfLang(l,pdf):crPlayer0(l);
   if(!pdf&&!l.pdfHold)return crPlayer0(l);
   const tab=CRTAB[l.id]==='pdf'&&!l.pdfHold?'pdf':'vid';
   const tabs=`<div class="crtabs" role="tablist"><button type="button" role="tab" data-crtab="vid" aria-selected="${tab==='vid'}">▶ ${t('الفيديو','Video','视频')}</button><button type="button" role="tab" data-crtab="pdf" aria-selected="${tab==='pdf'}"${l.pdfHold?' class="hold"':''}>${l.pdfHold?'🔒':'📄'} ${t('ملف المحاضرة PDF','Lecture PDF','讲义 PDF')}</button></div>`;
   const hold=l.pdfHold?`<div class="crhold">🔒 ${t('يُفتح ملف المحاضرة بعد مشاهدة الفيديو.','The lecture file opens after you watch the video.')} <button class="btn sm" type="button" data-crseen="${esc(l.id)}">${t('شاهدت الفيديو ✓','I watched the video ✓')}</button></div>`:'';
-  return tabs+(tab==='pdf'?crPdf(pdf):crPlayer0(l)+hold)}
+  return tabs+(tab==='pdf'?crPdfLang(l,pdf):crPlayer0(l)+hold)}
 function crPlayer0(l){if(!l||!l.url)return `<div class="lockbox"><p>${t('لا يوجد رابط لهذا الدرس بعد.','No link for this lesson yet.')}</p></div>`;
   if(l.kind==='file'||/\.pdf($|\?)/i.test(l.url))return `<div class="lockbox"><p>${esc(t(...l.t))}</p><a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${t('فتح الملف وتحميله','Open & download file','打开并下载文件')} ↗</a></div>`;
   if(/\.(mp4|webm)($|\?)/i.test(l.url))return `<video class="cplay" src="${esc(l.url)}" controls controlslist="nodownload" playsinline></video>`;
@@ -2629,6 +2635,7 @@ document.addEventListener('click',e=>{
       if(!r.ok){const er=$('lmse')||$('qze');if(er)er.textContent=lmsMsg(r);else alert(lmsMsg(r));if(r.error==='passed'||r.error==='locked')lmsLoad(c);return}
       c.Q=r;c.R=null;coursePage(c.id);$('crview').scrollIntoView({block:'start',behavior:'smooth'})});return}
   const x=e.target.closest('[data-qzx]');if(x){const c=c0;const nx=x.dataset.qzx==='next';c.Q=null;c.R=null;if(nx||c.L.complete)c.cur=lmsFirst(c);coursePage(c.id);return}
+  const pl=e.target.closest('[data-crpl]');if(pl){const c=c0,l=c.L&&c.L.lessons[c.cur];if(!l)return;CRPL[l.id]=pl.dataset.crpl;coursePage(c.id);return}
   const tb=e.target.closest('[data-crtab]');if(tb){const c=c0,l=c.L&&c.L.lessons[c.cur];if(!l)return;if(tb.dataset.crtab==='pdf'&&l.pdfHold){siteToast(t('يُفتح ملف المحاضرة بعد مشاهدة الفيديو.','The lecture file opens after you watch the video.'));return}CRTAB[l.id]=tb.dataset.crtab;coursePage(c.id);return}
   const sn=e.target.closest('[data-crseen]');if(sn){const c=c0,lid=sn.dataset.crseen;sn.disabled=true;lmsApi('done',{method:'POST',json:{id:c.id,lesson:lid}}).then(r=>{sn.disabled=false;if(!r.ok){$('lmse').textContent=lmsMsg(r);return}c.L=r.course;CRTAB[lid]='pdf';if(c.L.complete&&ME)acLoad();coursePage(c.id)});return}
   const d=e.target.closest('[data-crdone]');if(d){const c=c0;d.disabled=true;lmsApi('done',{method:'POST',json:{id:c.id,lesson:d.dataset.crdone}}).then(r=>{d.disabled=false;if(!r.ok){$('lmse').textContent=lmsMsg(r);return}c.L=r.course;const n=c.cur+1;if(n<c.L.lessons.length&&!c.L.lessons[n].locked)c.cur=n;else c.cur=lmsFirst(c);if(c.L.complete&&ME)acLoad();coursePage(c.id)});return}
