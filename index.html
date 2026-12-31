@@ -2559,6 +2559,10 @@ function crPlayer0(l){if(!l||!l.url)return `<div class="lockbox"><p>${t('لا ي
   if(/\.(mp4|webm)($|\?)/i.test(l.url))return `<video class="cplay" src="${esc(l.url)}" controls controlslist="nodownload" playsinline></video>`;
   const e=embedUrl(l.url);return e?`<iframe class="cplay" src="${esc(e)}" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="lockbox"><a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${t('فتح الدرس','Open lesson')} ↗</a></div>`}
 const crKey=id=>'ctcb-code-'+id;
+/* «عن الكورس»: فيديو تعريفي مفتوح للجميع قبل المحاضرة الأولى، ويمكن قفله من لوحة التحكم */
+const crHasIntro=c=>!!(c&&c.info&&c.info.intro&&!c.info.introOff&&/^https:\/\//.test(c.info.intro));
+const crIntroBtn=c=>crHasIntro(c)?`<button type="button" data-crl="I"${c.cur==='I'?' aria-current="true"':''}><span class="n ok">▶</span><span><b>${t('عن الكورس','About the course','课程介绍')}</b></span><span class="d">${t('مفتوح','Free','免费')}</span></button>`:'';
+const crIntroView=c=>`<div class="crintro">${crPlayer0({url:c.info.intro,kind:'video',t:['','']})}<p class="note" style="margin:8px 2px 0">${t('فيديو تعريفي بمحتوى الكورس، مفتوح للجميع.','An introduction to the course content, open to everyone.')}</p></div>`;
 /* ---- منظومة التعلّم: الالتحاق بالحساب، تسلسل المحاضرات، الاختبارات، الشهادة ---- */
 const lmsApi=(path,o={})=>fetch('/api/lms/'+path,{method:o.method||'GET',headers:{'content-type':'application/json',...(MTOK?{authorization:'Bearer '+MTOK}:{})},body:o.json?JSON.stringify(o.json):undefined,cache:'no-store'}).then(async r=>{let j={};try{j=await r.json()}catch(e){}return {status:r.status,...j}}).catch(()=>({ok:false,error:'net'}));
 const crHere=c=>curHash==='#course-'+c.id;
@@ -2579,6 +2583,7 @@ function crLessonList(c){const L=c.L.lessons;const it=L.map((l,k)=>{const ic=l.d
   const f=c.L.fin;return it+(f.on?`<button type="button" data-crl="F"${f.open?'':' disabled'}${c.cur==='F'?' aria-current="true"':''}><span class="n${f.done?' ok':f.open?'':' lk'}">${f.done?'✓':f.open?'★':'🔒'}</span><span><b>${t('الاختبار النهائي الشامل','Final comprehensive exam','期末综合考试')}</b></span></button>`:'')}
 function crMain(c){const L=c.L.lessons,cfg=c.L.cfg;
   if(c.Q)return crQuiz(c);
+  if(c.cur==='I'&&crHasIntro(c))return crIntroView(c);
   if(c.cur==='F'){const f=c.L.fin;return `<div class="quiz"><h3>${t('الاختبار النهائي الشامل','Final comprehensive exam')}</h3>${f.done?`<div class="qres ok"><b>${f.best}%</b>${t('اجتزت الاختبار النهائي','You passed the final exam')}</div>`:!f.open?`<p>${t('يُفتح بعد إكمال جميع المحاضرات واجتياز اختباراتها.','Opens after you complete all lectures and pass their quizzes.')}</p>`:`<p>${t(`${qnA(f.n)} من محتوى الكورس كاملاً. نسبة النجاح ${f.pass}%.`,`${qnE(f.n)} covering the whole course. Pass mark ${f.pass}%.`)} ${f.left===null?t('المحاولات غير محدودة.','Unlimited attempts.'):t(`المحاولات المتبقية: ${f.left}.`,`Attempts left: ${f.left}.`)}${f.best!==null?' '+t(`أفضل نتيجة سابقة: ${f.best}%.`,`Best previous score: ${f.best}%.`):''}</p>${f.left===0?`<p class="err">${LMSE.tries()}</p>`:`<div class="lmsact"><button class="btn" type="button" data-qzgo="F">${t('ابدأ الاختبار النهائي','Start the final exam')}</button></div>`}`}</div>`}
   const l=L[c.cur];if(!l)return '';
   if(l.soon||l.locked)return l.soon?crSoon(l):`<div class="lockbox"><p>🔒 ${t('أكمل المحاضرات السابقة أولاً لفتح هذه المحاضرة.','Complete the previous lectures first to unlock this one.')}</p></div>`;
@@ -2613,7 +2618,7 @@ function coursePage(id){const c=CRS.find(x=>x.id===id);if(!c)return false;const 
   <div class="tag" style="color:var(--gold);font-weight:600;margin-top:8px">${t('كورس مسجل','Recorded course','录播课程')}${gated?` · ${t('اختبارات وشهادة إتمام','Quizzes & certificate')}`:''}${c.demo?` · <span class="dnbadge">${t('نموذج','Sample','示例')}</span>`:''}</div><h1>${esc(t(...(c.info.t||['',''])))}${rtBtn('course','rc:'+c.id)}</h1>
   ${tr?`<p class="prole"><a href="#trainer-${esc(tr.s)}">${esc(t(...tr.n))}</a>${rtBtn('trainer',tr.s,'rc:'+c.id)}${P[c.info.p]?` · <a href="#programs" data-pd="${c.info.p}">${esc(t(P[c.info.p][3],P[c.info.p][4]))}</a>`:''}</p>`:''}
   ${c.info.d?`<p>${esc(t(...c.info.d))}</p>`:''}${lms?crProg(c):''}
-  <div class="cgrid"><div id="crview">${lms?crMain(c):open?crPlayer(L[cur]):lock}</div><div class="clist">${list||`<p style="padding:12px">${t('لا توجد دروس بعد.','No lessons yet.')}</p>`}</div></div></article>`;
+  <div class="cgrid"><div id="crview">${lms?crMain(c):c.cur==='I'&&crHasIntro(c)?crIntroView(c):open?crPlayer(L[cur]):(crHasIntro(c)?crIntroView(c)+'<div style="height:14px"></div>':'')+lock}</div><div class="clist">${crIntroBtn(c)}${list||`<p style="padding:12px">${t('لا توجد دروس بعد.','No lessons yet.')}</p>`}</div></div></article>`;
   if(!lms&&!open&&!gated&&!MTOK){const saved=(()=>{try{return localStorage.getItem(crKey(id))}catch(e){return null}})();if(saved&&!c.tried){c.tried=1;crOpen(c,saved,true)}}
   return true}
 function crOpen(c,code,silent,legacy){if(c.demo){if(!silent)$('cre').textContent=t('هذه معاينة: تُفتح الكورسات الحقيقية بأكوادها بعد إضافتها من لوحة التحكم.','Preview only: real courses unlock with their codes once added from the admin panel.');return}
@@ -2623,8 +2628,13 @@ function crOpen(c,code,silent,legacy){if(c.demo){if(!silent)$('cre').textContent
     else if(d&&d.error==='login'){c.lms=c.lms||{};try{localStorage.setItem(crKey(c.id),code)}catch(e){}if(crHere(c))coursePage(c.id)}
     else{try{localStorage.removeItem(crKey(c.id))}catch(e){}if(!silent&&$('cre'))$('cre').textContent=t('الكود غير صحيح لهذا الكورس.','This code is not valid for this course.','访问码无效。')}}).catch(()=>{if(!silent&&$('cre'))$('cre').textContent=t('تعذّر التحقق، حاول مجدداً.','Could not verify, try again.')})}
 const crNow=()=>{const m=curHash.match(/^#course-([a-z0-9-]+)$/);return m&&CRS.find(x=>x.id===m[1])};
+/* لصق كود الدخول يفتح الكورس مباشرة دون الضغط على «فتح الكورس» */
+const crCodeNorm=v=>String(v||'').toUpperCase().replace(/[\s\u200e\u200f\u202a-\u202e]+/g,'').replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g,'').replace(/^([A-Z0-9]{4})([A-Z0-9]{4})$/,'$1-$2');
+document.addEventListener('input',e=>{if(e.target.id!=='crc')return;const v=crCodeNorm(e.target.value);if(!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(v)||e.target.dataset.auto===v)return;
+  if(e.inputType&&!/^insertFromPaste|insertReplacementText|insertFromDrop/.test(e.inputType)&&e.target.value.length<9)return;
+  e.target.dataset.auto=v;e.target.value=v;const c=crNow();if(c)crOpen(c,v)});
 document.addEventListener('submit',e=>{
-  if(e.target.id==='crf'){e.preventDefault();const c=crNow();if(c)crOpen(c,$('crc').value.trim().toUpperCase());return}
+  if(e.target.id==='crf'){e.preventDefault();const c=crNow();if(c)crOpen(c,crCodeNorm($('crc').value)||$('crc').value.trim().toUpperCase());return}
   if(e.target.id==='qzf'){e.preventDefault();const c=crNow();if(!c||!c.Q||c.R)return;const Q=c.Q,ans={};let miss=0;
     for(const q of Q.qs){const ch=[...e.target.querySelectorAll(`[name="q_${CSS.escape(q.id)}"]:checked`)].map(i=>+i.value);if(!ch.length)miss++;ans[q.id]=q.type==='ms'?ch:ch[0]}
     if(miss){$('qze').textContent=t(`أجب عن جميع الأسئلة (بقي ${miss}).`,`Answer all questions (${miss} left).`);return}
@@ -2646,6 +2656,7 @@ document.addEventListener('click',e=>{
   const sn=e.target.closest('[data-crseen]');if(sn){const c=c0,lid=sn.dataset.crseen;sn.disabled=true;lmsApi('done',{method:'POST',json:{id:c.id,lesson:lid}}).then(r=>{sn.disabled=false;if(!r.ok){$('lmse').textContent=lmsMsg(r);return}c.L=r.course;CRTAB[lid]='pdf';if(c.L.complete&&ME)acLoad();coursePage(c.id)});return}
   const d=e.target.closest('[data-crdone]');if(d){const c=c0;d.disabled=true;lmsApi('done',{method:'POST',json:{id:c.id,lesson:d.dataset.crdone}}).then(r=>{d.disabled=false;if(!r.ok){$('lmse').textContent=lmsMsg(r);return}c.L=r.course;const n=c.cur+1;if(n<c.L.lessons.length&&!c.L.lessons[n].locked)c.cur=n;else c.cur=lmsFirst(c);if(c.L.complete&&ME)acLoad();coursePage(c.id)});return}
   const b=e.target.closest('[data-crl]');if(!b||b.disabled)return;const c=c0;
+  if(b.dataset.crl==='I'){if(c.Q&&!c.R&&!confirm(t('مغادرة الاختبار؟ لن تُحتسب هذه المحاولة.','Leave the quiz? This attempt will not count.')))return;c.Q=null;c.R=null;c.cur='I';coursePage(c.id);return}
   if(c.L){if(c.Q&&!c.R&&!confirm(t('مغادرة الاختبار؟ لن تُحتسب هذه المحاولة.','Leave the quiz? This attempt will not count.')))return;c.Q=null;c.R=null;c.cur=b.dataset.crl==='F'?'F':+b.dataset.crl;coursePage(c.id);if(matchMedia('(max-width:860px)').matches)$('crview').scrollIntoView({block:'start',behavior:'smooth'});return}
   if(!c.open)return;c.cur=+b.dataset.crl;$('crview').innerHTML=crPlayer(c.open[c.cur]);document.querySelectorAll('[data-crl]').forEach(y=>y.setAttribute('aria-current',y===b))});
 
