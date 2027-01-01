@@ -4,7 +4,7 @@ import { json, db, clean } from '../../_lib.js';
 import {
   uuid, eduSet, publicSet, normUno, cleanStudent, stuPub, student, stuToken, courseById, enrolled, eligible, lecOpen,
   examWindow, buildOrder, qsForStudent, finalize, gradeAttempt, examTotal, showScore, showAnswers, markAtt, summary, notifFor,
-  sendOtp, checkOtp, maskMail, saveFile, fileUrl, certUrl,
+  sendOtp, checkOtp, maskMail, saveFile, fileUrl, certUrl, autoEnroll, gates, courseGates,
 } from '../../_edu.js';
 
 const enc = encodeURIComponent;
@@ -74,6 +74,7 @@ export async function onRequest(ctx) {
     if (!s) return bad('انتهت الجلسة، سجّل الدخول من جديد.', 401, 'auth');
     const myEnroll = await rows(env, `ctcb_edu_enroll?student_id=eq.${s.id}&select=course_id,created_at`);
     const myIds = myEnroll.map((e) => e.course_id);
+    if (['me', 'courses', 'course'].includes(route)) await autoEnroll(env, s, myIds).catch(() => {});
     const myCourses = async (sel = '*') => (myIds.length ? (await rows(env, `ctcb_edu_courses?id=${inList(myIds)}&select=${sel}`)).filter((c) => c.published) : []);
     const mustCourse = async (id) => { if (!uuid(id) || !myIds.includes(id)) return null; const c = await courseById(env, id); return c && c.published ? c : null; };
 
@@ -109,24 +110,27 @@ export async function onRequest(ctx) {
     if (route === 'course' && m === 'GET') {
       const c = await mustCourse(q('id')); if (!c) return bad('المقرر غير متاح لك.', 404, 'not found');
       const AT = await rows(env, `ctcb_edu_att?course_id=eq.${c.id}&student_id=eq.${s.id}&select=lecture_id,status,at,prog`);
-      const X = await rows(env, `ctcb_edu_exams?course_id=eq.${c.id}&published=eq.true&select=id,title,lecture_id,cfg,questions`);
+      const X = await rows(env, `ctcb_edu_exams?course_id=eq.${c.id}&published=eq.true&select=id,title,lecture_id,cfg,questions,published`);
       const A = X.length ? await rows(env, `ctcb_edu_attempts?student_id=eq.${s.id}&exam_id=${inList(X.map((x) => x.id))}&select=*`) : [];
       for (const a of A) if (a.status === 'open') await finalize(env, X.find((x) => x.id === a.exam_id), a).catch(() => {});
       const SB = await rows(env, `ctcb_edu_subs?course_id=eq.${c.id}&student_id=eq.${s.id}&select=lecture_id,body,file,mark,fb,created_at`);
       const now = Date.now();
+      const G = gates(c, X, A);
       const exams = X.map((x) => { const mine = A.filter((a) => a.exam_id === x.id); const best = mine.filter((a) => a.status === 'graded').reduce((b, a) => (b === null || +a.score > +b.score ? a : b), null);
         return { id: x.id, title: x.title, lecture_id: x.lecture_id, win: examWindow(x, now), start: x.cfg.start, end: x.cfg.end, time: x.cfg.time, tries: x.cfg.tries, used: mine.length, open: mine.some((a) => a.status === 'open'), nq: x.cfg.n && x.cfg.n < x.questions.length ? x.cfg.n : x.questions.length, pass: x.cfg.pass,
-          score: best && showScore(x) ? +best.score : null, out: best ? examTotal(x, best).out : x.cfg.total || null, pending: mine.some((a) => a.status === 'pending') }; });
+          score: best && showScore(x) ? +best.score : null, out: best ? examTotal(x, best).out : x.cfg.total || null, pending: mine.some((a) => a.status === 'pending'), lock: G.exam[x.id] || null }; });
       const lectures = c.lectures.map((l, i) => {
         if (!lecOpen(l, now)) return { id: l.id, i, t: l.t, locked: true, from: l.from && l.pub ? l.from : '' };
+        if (G.lec[l.id]) return { id: l.id, i, t: l.t, locked: true, seq: G.lec[l.id] };
         const a = AT.find((x) => x.lecture_id === l.id), sb = SB.find((x) => x.lecture_id === l.id);
         return { id: l.id, i, t: l.t, d: l.d, video: l.video, files: l.files.map((f, j) => ({ j, n: f.n, k: f.k, dl: f.dl, sz: f.sz, ext: !!f.u })), links: l.links, quiz: l.quiz, assign: l.assign.on ? { t: l.assign.t, due: l.assign.due, max: l.assign.max, file: l.assign.file, sub: sb || null } : null, att: l.att, status: a ? a.status : null, at: a ? a.at : null };
       });
-      return ok({ course: { id: c.id, name: c.name, code: c.code, descr: c.descr, teacher: c.teacher, term: c.term, year: c.year, dept: c.dept, major: c.major }, lectures, exams });
+      return ok({ course: { id: c.id, name: c.name, code: c.code, descr: c.descr, teacher: c.teacher, term: c.term, year: c.year, dept: c.dept, major: c.major, seq: G.on }, lectures, exams });
     }
     if (route === 'prog' && m === 'POST') { // تسجيل التقدّم والحضور في المحاضرة
       const b = await body(); const c = await mustCourse(b.course); if (!c) return bad('المقرر غير متاح لك.', 404, 'not found');
       const l = c.lectures.find((x) => x.id === b.lecture); if (!l || !lecOpen(l)) return bad('المحاضرة غير متاحة.', 404, 'not found');
+      if ((await courseGates(env, c, s.id)).lec[l.id]) return bad('هذه المحاضرة مقفلة حتى تجتاز اختبار المحاضرة السابقة.', 403, 'seq');
       const ev = String(b.ev || '');
       if (ev === 'open') { const r = await markAtt(env, c.id, l.id, s.id, l.att === 'open' ? 'p' : 'i', null, 'open'); return ok({ status: r.status }); }
       if (ev === 'video') { const pct = Math.min(100, Math.max(0, +b.pct || 0)); const done = pct >= 90; const r = await markAtt(env, c.id, l.id, s.id, l.att === 'video' && done ? 'p' : (l.att === 'open' ? 'p' : 'i'), null, done ? 'video' : null, { vp: pct }); return ok({ status: r.status }); }
@@ -140,6 +144,7 @@ export async function onRequest(ctx) {
     if (route === 'file' && m === 'GET') { // رابط مؤقت لملف محاضرة بعد التحقق من التسجيل في المقرر
       const c = await mustCourse(q('c')); if (!c) return bad('المقرر غير متاح لك.', 404, 'not found');
       const l = c.lectures.find((x) => x.id === q('l')); if (!l || !lecOpen(l)) return bad('المحاضرة غير متاحة.', 404, 'not found');
+      if ((await courseGates(env, c, s.id)).lec[l.id]) return bad('هذه المحاضرة مقفلة حتى تجتاز اختبار المحاضرة السابقة.', 403, 'seq');
       const f = l.files[parseInt(q('f'), 10)]; if (!f) return bad('الملف غير موجود.', 404, 'not found');
       if (f.u) return ok({ url: f.u, ext: true });
       const dl = q('dl') === '1'; if (dl && !f.dl) return bad('تنزيل هذا الملف غير متاح، يمكنك عرضه فقط.', 403, 'nodl');
@@ -149,6 +154,7 @@ export async function onRequest(ctx) {
     if (route === 'sub' && m === 'POST') { // تسليم واجب (نص و/أو ملف)
       const fd = await request.formData(); const c = await mustCourse(String(fd.get('course') || '')); if (!c) return bad('المقرر غير متاح لك.', 404, 'not found');
       const l = c.lectures.find((x) => x.id === String(fd.get('lecture') || '')); if (!l || !lecOpen(l) || !l.assign.on) return bad('لا يوجد واجب لهذه المحاضرة.', 404, 'not found');
+      if ((await courseGates(env, c, s.id)).lec[l.id]) return bad('هذه المحاضرة مقفلة حتى تجتاز اختبار المحاضرة السابقة.', 403, 'seq');
       if (l.assign.due && Date.now() > new Date(l.assign.due).getTime()) return bad('انتهى موعد تسليم هذا الواجب.', 403, 'late');
       const [old] = await rows(env, `ctcb_edu_subs?course_id=eq.${c.id}&lecture_id=eq.${enc(l.id)}&student_id=eq.${s.id}&select=*`);
       if (old && old.mark !== null && old.mark !== undefined) return bad('صُحّح واجبك، ولا يمكن تعديل التسليم.', 403, 'graded');
@@ -169,14 +175,15 @@ export async function onRequest(ctx) {
     }
 
     // ===== الاختبارات =====
+    const examLock = async (ex) => { const c = await courseById(env, ex.course_id); return c ? (await courseGates(env, c, s.id)).exam[ex.id] || null : null; };
     const getExam = async (id) => { if (!uuid(id)) return null; const [x] = await rows(env, `ctcb_edu_exams?id=eq.${id}&published=eq.true&select=*`); return x && myIds.includes(x.course_id) ? x : null; };
     if (route === 'exam' && m === 'GET') {
       const ex = await getExam(q('id')); if (!ex) return bad('الاختبار غير متاح لك.', 404, 'not found');
       const A = await rows(env, `ctcb_edu_attempts?exam_id=eq.${ex.id}&student_id=eq.${s.id}&select=*&order=created_at.asc`);
       for (const a of A) if (a.status === 'open') await finalize(env, ex, a);
       const [c] = await rows(env, `ctcb_edu_courses?id=eq.${ex.course_id}&select=name`);
-      const sa = showAnswers(ex), sc = showScore(ex);
-      return ok({ exam: { id: ex.id, title: ex.title, course: ex.course_id, cname: c && c.name, desc: ex.cfg.desc, time: ex.cfg.time, start: ex.cfg.start, end: ex.cfg.end, tries: ex.cfg.tries, pass: ex.cfg.pass, nq: ex.cfg.n && ex.cfg.n < ex.questions.length ? ex.cfg.n : ex.questions.length, total: ex.cfg.total, win: examWindow(ex), show: ex.cfg.show },
+      const sa = showAnswers(ex), sc = showScore(ex), lock = await examLock(ex);
+      return ok({ exam: { id: ex.id, title: ex.title, course: ex.course_id, cname: c && c.name, desc: ex.cfg.desc, time: ex.cfg.time, start: ex.cfg.start, end: ex.cfg.end, tries: ex.cfg.tries, pass: ex.cfg.pass, nq: ex.cfg.n && ex.cfg.n < ex.questions.length ? ex.cfg.n : ex.questions.length, total: ex.cfg.total, win: examWindow(ex), show: ex.cfg.show, lock },
         attempts: A.map((a) => { const t = examTotal(ex, a); const g = a.status !== 'open' && sa ? gradeAttempt(ex, a) : null;
           return { id: a.id, n: a.n, status: a.status, started_at: a.started_at, submitted_at: a.submitted_at, deadline: a.deadline, score: a.status === 'graded' && sc ? +a.score : null, out: t.out,
             review: g ? qsForStudent(ex, a, true).map((x) => ({ ...x, mine: (a.answers || {})[x.id] ?? null, got: g.per[x.id] })) : null }; }) });
@@ -187,6 +194,7 @@ export async function onRequest(ctx) {
       for (const a of A) if (a.status === 'open') await finalize(env, ex, a);
       const cur = A.find((a) => a.status === 'open');
       if (!cur) {
+        const lk = await examLock(ex); if (lk) return bad(lk.fin ? 'يُفتح الاختبار الشامل بعد اجتياز اختبارات جميع المحاضرات.' : 'هذا الاختبار مقفل حتى تجتاز اختبار المحاضرة السابقة.', 403, 'seq');
         const w = examWindow(ex); if (w !== 'open') return bad(w === 'soon' ? 'لم يبدأ الاختبار بعد.' : 'انتهى وقت الاختبار.', 403, w);
         if (ex.cfg.tries && A.length >= ex.cfg.tries) return bad('استنفدت عدد المحاولات المسموح بها.', 403, 'tries');
         if (!ex.questions.length) return bad('الاختبار بلا أسئلة بعد.', 403, 'empty');

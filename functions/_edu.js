@@ -78,7 +78,7 @@ export function cleanCourse(b) {
   return {
     code: clean(b.code, 40), name: clean(b.name, 200), descr: clean(b.descr, 4000), dept: clean(b.dept, 120), major: clean(b.major, 120), year: clean(b.year, 80), term: clean(b.term, 80), teacher: clean(b.teacher, 160),
     branch: ['m', 'f'].includes(b.branch) ? b.branch : 'all', code_on: !!b.code_on, published: b.published !== false, lectures: L,
-    settings: { pass: num(b.settings && b.settings.pass, 50, 1, 100), elig: !!(b.settings && b.settings.elig), certAuto: !!(b.settings && b.settings.certAuto) },
+    settings: { pass: num(b.settings && b.settings.pass, 50, 1, 100), elig: !!(b.settings && b.settings.elig), certAuto: !!(b.settings && b.settings.certAuto), auto: !!(b.settings && b.settings.auto), seq: !!(b.settings && b.settings.seq) },
   };
 }
 export const lecOpen = (l, now = Date.now()) => l.pub && (!l.from || new Date(l.from).getTime() <= now);
@@ -90,6 +90,42 @@ export function eligible(c, s) {
   if (!(c.settings && c.settings.elig)) return true;
   for (const k of ['year', 'dept', 'major']) if (c[k] && s[k] && c[k] !== s[k]) return false;
   return true;
+}
+
+// التسجيل التلقائي: مقرر مفعّل فيه «التسجيل التلقائي» يُفتح لكل طالب في القائمة تطابق فرقته وقسمه (وتخصصه إن حُدد) بيانات المقرر
+const normK = (v) => String(v || '').trim().replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ');
+export function autoMatch(c, s) {
+  if (!(c.settings && c.settings.auto) || !c.published || !c.year || !c.dept) return false;
+  if (c.branch !== 'all' && c.branch !== s.branch) return false;
+  if (normK(c.year) !== normK(s.year) || normK(c.dept) !== normK(s.dept)) return false;
+  return !c.major || normK(c.major) === normK(s.major);
+}
+export async function autoEnroll(env, s, have) {
+  const C = ((await db(env, 'ctcb_edu_courses?select=id,dept,year,major,branch,published,settings').catch(() => [])) || []).filter((c) => !have.includes(c.id) && autoMatch(c, s));
+  for (const c of C) { try { await db(env, 'ctcb_edu_enroll', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ course_id: c.id, student_id: s.id, via: 'auto' }) }); have.push(c.id); } catch (e) { /* مسجّل للتو */ } }
+  return have;
+}
+// التسلسل: مع تفعيل settings.seq لا تُفتح المحاضرة إلا بعد اجتياز اختبار المحاضرة السابقة بدرجة نجاحه، ولا يُفتح الاختبار الشامل إلا بعد اجتياز كل اختبارات المحاضرات
+export function gates(c, exams, attempts) {
+  const lec = {}, exam = {};
+  if (!(c.settings && c.settings.seq)) return { lec, exam, on: false };
+  const passed = (ex) => attempts.some((a) => a.exam_id === ex.id && a.status === 'graded' && (() => { const t = examTotal(ex, a); return t.out > 0 && (+a.score / t.out) * 100 >= (+ex.cfg.pass || 0); })());
+  let ok = true, prev = null;
+  for (const l of c.lectures) {
+    if (!lecOpen(l)) continue;
+    if (!ok) lec[l.id] = prev;
+    const qs = exams.filter((x) => x.published && x.lecture_id === l.id);
+    for (const x of qs) if (!ok) exam[x.id] = prev;
+    if (ok && qs.length && !qs.some(passed)) { ok = false; prev = { t: l.t, pass: qs[0].cfg.pass || 0 }; }
+  }
+  for (const x of exams.filter((e) => e.published && !e.lecture_id)) if (!ok) exam[x.id] = { ...prev, fin: true };
+  return { lec, exam, on: true };
+}
+export async function courseGates(env, c, sid) {
+  if (!(c.settings && c.settings.seq)) return { lec: {}, exam: {}, on: false };
+  const X = (await db(env, `ctcb_edu_exams?course_id=eq.${c.id}&published=eq.true&select=id,lecture_id,cfg,questions,published`)) || [];
+  const A = X.length ? (await db(env, `ctcb_edu_attempts?student_id=eq.${sid}&exam_id=in.(${X.map((x) => x.id).join(',')})&status=eq.graded&select=exam_id,status,score,qorder`)) || [] : [];
+  return gates(c, X, A);
 }
 
 // ---------- الاختبارات ----------
