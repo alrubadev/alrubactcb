@@ -3326,8 +3326,8 @@ const LIBDEF={cfg:{cur:'USD',access:'public'},cats:[
   {id:'management',n:['كتب الإدارة والأعمال','Management & business'],d:['القيادة والتخطيط وإدارة المشاريع والموارد البشرية وريادة الأعمال.','Leadership, planning, project management, HR and entrepreneurship.'],ic:'mgt',subs:[]},
   {id:'computing',n:['كتب الحاسوب وتقنية المعلومات','Computing & IT'],d:['البرمجة والشبكات وقواعد البيانات وتحليل البيانات والأمن السيبراني.','Programming, networks, databases, data analysis and cyber security.'],ic:'it',subs:[]},
   {id:'research',n:['كتب البحث العلمي','Scientific research'],d:['مناهج البحث والكتابة العلمية والإحصاء والنشر الأكاديمي.','Research methods, academic writing, statistics and publishing.'],ic:'res',subs:[]}],books:[]};
-let LIB=LIBDEF,LIBO=[],LIBOT=0,libSub='',libQ='',libF='';
-const LIBIC={eng:'<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>',mgt:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',it:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',res:'<circle cx="10" cy="10" r="6"/><path d="m21 21-6.5-6.5M10 7v6M7 10h6"/>',bk:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>'};
+let LIB=LIBDEF,LIBO=[],LIBOT=0,libSub='',libGr='',libQ='',libF='';
+const LIBIC={eng:'<path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>',mgt:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',it:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',res:'<circle cx="10" cy="10" r="6"/><path d="m21 21-6.5-6.5M10 7v6M7 10h6"/>',bk:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>',sch:'<path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/>'};
 const libIc=(k,s=26)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LIBIC[k]||LIBIC.bk}</svg>`;
 const libCats=()=>(Array.isArray(LIB.cats)&&LIB.cats.length?LIB.cats:LIBDEF.cats).filter(c=>c&&c.id&&c.on!==false);
 const libBooks=()=>(Array.isArray(LIB.books)?LIB.books:[]).filter(b=>b&&b.id&&b.st!=='draft');
@@ -3376,16 +3376,19 @@ function libPage(h){let m;libLoadMine();libRLoad();
     ${ME?`<p class="lbmine"><a href="#account-books">${t('كتبي وطلبات الشراء في «حسابي»','My books and purchase requests are in “My account”')}</a></p>`:''}</article>`;return true}
   if((m=h.match(/^#library-c-([a-z0-9-]+)$/))){const c=cats.find(x=>x.id===m[1]);if(!c){if(LIVE&&!LIB._ld){$('bbody').innerHTML=`<article class="schp"><p class="acempty">${t('جارٍ التحميل…','Loading…')}</p></article>`;return true}return false}
     PGT=t(...c.n);const subs=Array.isArray(c.subs)?c.subs.filter(s=>s&&s.id):[];if(libSub&&!subs.some(s=>s.id===libSub))libSub='';
-    const L=books.filter(b=>b.cat===c.id&&(!libSub||b.sub===libSub)&&libMatch(b));
+    /* الصفوف داخل التخصص الفرعي (مثل: الأول أساس إلى السادس) */
+    const cs=subs.find(s=>s.id===libSub),grs=cs&&Array.isArray(cs.g)?cs.g.filter(g=>g&&g.id):[];if(libGr&&!grs.some(g=>g.id===libGr))libGr='';
+    const L=books.filter(b=>b.cat===c.id&&(!libSub||b.sub===libSub)&&(!libGr||b.gr===libGr)&&libMatch(b));
     $('bbody').innerHTML=`<article class="schp lbp">${p3crumbs([[t('المكتبة الإلكترونية','E-Library'),'/library'],[t(...c.n)]])}${libHero(t(...c.n),c.d&&c.d[0]?t(...c.d):'')}
     ${subs.length?`<div class="schct lbsubs" role="group">${[{id:'',n:[ 'كل التخصصات','All fields']},...subs].map(s=>`<button type="button" class="chip" data-libsub="${esc(s.id)}" aria-pressed="${libSub===s.id}">${esc(t(...s.n))}</button>`).join('')}</div>`:''}
+    ${grs.length?`<div class="schct lbsubs lbgrs" role="group">${[{id:'',n:['كل الصفوف','All grades']},...grs].map(g=>`<button type="button" class="chip" data-libgr="${esc(g.id)}" aria-pressed="${libGr===g.id}">${esc(t(...g.n))}</button>`).join('')}</div>`:''}
     ${libFilterBar()}${libGrid(L)}
     <h2 class="schsec">${t('أقسام أخرى','Other categories')}</h2><div class="schct">${cats.filter(x=>x!==c).map(x=>`<a class="chip" href="/library/${esc(x.id)}">${esc(t(...x.n))}</a>`).join('')}</div></article>`;return true}
   if((m=h.match(/^#book-([a-z0-9-]+)$/))){let b=books.find(x=>libSlug(x)===m[1]||x.id===m[1]);if(!b){b=books.find(x=>(x.al||[]).includes(m[1]));if(b){curHash='#book-'+libSlug(b);try{setLoc(curHash)}catch(e){}}}if(!b){if(LIVE&&!LIB._ld){$('bbody').innerHTML=`<article class="schp"><p class="acempty">${t('جارٍ التحميل…','Loading…')}</p></article>`;return true}$('bbody').innerHTML=`<article class="schp">${p3crumbs([[t('المكتبة الإلكترونية','E-Library'),'/library'],[t('غير متاح','Unavailable')]])}<p class="acempty">${t('هذا الكتاب غير متاح حالياً.','This book is not available.')}</p></article>`;return true}
     const c=cats.find(x=>x.id===b.cat),sub=c&&(c.subs||[]).find(s=>s.id===b.sub);PGT=t(...b.t);
     const own=libOwn(b),pend=libPend(b),acc=b.free?(libAcc(b)==='members'&&!ME?'login':'ok'):(own?'ok':ME?'buy':'login');
     const canDl=b.dl!==false&&b.hasFile!==false;
-    const meta=[[t('القسم','Category'),c?t(...c.n)+(sub?' · '+t(...sub.n):''):''],[t('عدد الصفحات','Pages'),b.pages||''],[t('سنة النشر','Year'),b.year||''],[t('اللغة','Language'),b.lang==='en'?t('الإنجليزية','English'):b.lang==='ar'?t('العربية','Arabic'):b.lang==='both'?t('العربية والإنجليزية','Arabic & English'):''],['ISBN',b.isbn||''],[t('الناشر','Publisher'),p3pair(b.pub)]].filter(x=>x[1]);
+    const meta=[[t('القسم','Category'),c?t(...c.n)+(sub?' · '+t(...sub.n):'')+((()=>{const g=sub&&Array.isArray(sub.g)&&sub.g.find(x=>x.id===b.gr);return g?' · '+t(...g.n):''})()):''],[t('عدد الصفحات','Pages'),b.pages||''],[t('سنة النشر','Year'),b.year||''],[t('اللغة','Language'),b.lang==='en'?t('الإنجليزية','English'):b.lang==='ar'?t('العربية','Arabic'):b.lang==='both'?t('العربية والإنجليزية','Arabic & English'):''],['ISBN',b.isbn||''],[t('الناشر','Publisher'),p3pair(b.pub)]].filter(x=>x[1]);
     let act='';
     if(acc==='ok'){const LNM={ar:t('العربية','Arabic','阿拉伯语'),en:t('الإنجليزية','English','英语'),zh:t('الصينية','Chinese','中文'),fr:t('الفرنسية','French','法语')};
       act=b.hasFile2?[[1,b.fl1||'ar'],[2,b.fl2||'en']].map(([v,l])=>`<span class="lbver"><b>${t('نسخة','Version','版本')} ${esc(LNM[l]||l)}</b><button class="btn" type="button" data-libread="${esc(b.id)}" data-libv="${v}">${libIc('bk',18)} ${t('اقرأ','Read','阅读')}</button>${canDl?`<button class="btn ghost" type="button" data-libdl="${esc(b.id)}" data-libv="${v}">${t('تحميل','Download','下载')}</button>`:''}</span>`).join('')
@@ -3436,7 +3439,8 @@ async function libDraw(){if(!libRd)return;const {pdf,n,z}=libRd,box=$('lbrb');if
 document.addEventListener('click',async e=>{
   const rd=e.target.closest('[data-rd]');if(rd&&libRd){const k=rd.dataset.rd;if(k==='x'){$('lbrd').close();libRd=null;return}if(k==='prev'&&libRd.n>1)libRd.n--;else if(k==='next'&&libRd.n<libRd.pdf.numPages)libRd.n++;else if(k==='in')libRd.z=Math.min(3,libRd.z+.2);else if(k==='out')libRd.z=Math.max(.5,libRd.z-.2);else return;libDraw();return}
   if(rd&&rd.dataset.rd==='x'){$('lbrd').close();return}
-  const s=e.target.closest('[data-libsub]');if(s){libSub=s.dataset.libsub;route(false);return}
+  const s=e.target.closest('[data-libsub]');if(s){libSub=s.dataset.libsub;libGr='';route(false);return}
+  const gq=e.target.closest('[data-libgr]');if(gq){libGr=gq.dataset.libgr;route(false);return}
   const f=e.target.closest('[data-libf]');if(f){libF=f.dataset.libf;route(false);return}
   const r=e.target.closest('[data-libread]');if(r){const b=libBooks().find(x=>x.id===r.dataset.libread);if(b)libRead(b,+r.dataset.libv||1);return}
   const dl=e.target.closest('[data-libdl]');if(dl){dl.disabled=true;const F=await libFile(dl.dataset.libdl,'download',+dl.dataset.libv||1);if(F)trk('book_dl',dl.dataset.libdl);if(F&&F.wm){const lb=dl.textContent;dl.textContent=t('جارٍ تجهيز نسختك…','Preparing your copy…');try{await libDlWm(F)}catch(err){siteToast(t('تعذّر تجهيز الملف، حاول مرة أخرى.','Could not prepare the file, please try again.'))}dl.textContent=lb}else if(F){const a=document.createElement('a');a.href=F.url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}dl.disabled=false;return}
